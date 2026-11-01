@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-02",
+  "matchedFiles": 24,
+  "mismatches": 0,
+  "deletions": 0,
+  "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+  "cloudUploadVerified": false,
+  "selfHash": "This result is copied and checked separately to avoid a recursive digest.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "0ace3437c6aaed79eba1c9c5784faaec6cee84e6a2712ba1c3011267be081ba4",
+      "matched": true
+    },
+    {
+      "path": "STATUS.md",
+      "sha256": "0e945fc0a61e431e3eeaad8b4d91fff228003ffeb0bffef843f82576c5bc9b12",
+      "matched": true
+    },
+    {
+      "path": "addon/doc/ar/readme.html",
+      "sha256": "852a346abcfbcaa86b80149e6543a3226c019df93af93c4887b5b3c1fc3037e6",
+      "matched": true
+    },
+    {
+      "path": "addon/doc/ar/readme.md",
+      "sha256": "58fbfe7fc22de92e520dc79c2cd2e769b68d16ea7dd4f8733630331209b6dc9e",
+      "matched": true
+    },
+    {
+      "path": "addon/doc/en/readme.html",
+      "sha256": "d623a8f008e791e3a9e47efbe5c65452e1c07a912de2db16fa005589a90be333",
+      "matched": true
+    },
+    {
+      "path": "addon/doc/en/readme.md",
+      "sha256": "0a6e1ef06d8d5d1bfd1463312336835e2199cc9bcec2f7dc113f1f002089b8e1",
+      "matched": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/stopwatch.py",
+      "sha256": "627805c0193304102999b08db1baf69557bf28234e003d012c02a74465750c0d",
+      "matched": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
+      "sha256": "37a47ec992e1ae5c4989e6b6e5922bc7c8208aa131504c3a9970cff0f485c7df",
+      "matched": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/stopwatch_control.py",
+      "sha256": "d26be6dcb5dc6c59e0663ee1474af39c12f8878851ff03fca23406272784ff8f",
+      "matched": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/stopwatch_dialog.py",
+      "sha256": "229e2604a1ec9c73bfe73839ce85595e6783f10086648b17d9dd1ffe122c9b3a",
+      "matched": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/stopwatch_formatter.py",
+      "sha256": "90d1b81f1c7ed3cf5d1b4e1af2c7bfffa71cba61b2bf1688f32930ab480f07a7",
+      "matched": true
+    },
+    {
+      "path": "addon/locale/ar/LC_MESSAGES/nvda.po",
+      "sha256": "c69d723de3037137cea1577867230e209d6f6ef4a4d9c103b24a917a098110a2",
+      "matched": true
+    },
+    {
+      "path": "buildVars.py",
+      "sha256": "2bdb5f27cd2c5bb6a798875f2ab00da6ac3e234ff03c880caf7042e1c88c2b63",
+      "matched": true
+    },
+    {
+      "path": "changelog.md",
+      "sha256": "e59fd2052f313649e8a012d5e29eb24ad83a9d35526c2d99db46b0cf54ab3b99",
+      "matched": true
+    },
+    {
+      "path": "dist/awqati-5.0.0-dev8.nvda-addon",
+      "sha256": "ebe08340e7e08af6d772e6e95e8418a6d80fe8baffdaeec25d4acc8929db171b",
+      "matched": true
+    },
+    {
+      "path": "docs/stopwatch_followup.md",
+      "sha256": "18ef06a2a663bf117781d5a67955938dec81432ec1be672141c7f68b88b48202",
+      "matched": true
+    },
+    {
+      "path": "docs/stopwatch_followup_acceptance.json",
+      "sha256": "d39e334125e3d3fcdd73a2e0fe7e46daa9bf039885cd85d295e07b2570059acf",
+      "matched": true
+    },
+    {
+      "path": "docs/stopwatch_task21.md",
+      "sha256": "153f42cd527205cf03ce24d843672919c99651b31399ef07ea401feea523a7bd",
+      "matched": true
+    },
+    {
+      "path": "docs/دليل_أوقاتي_العربي_المعتمد.md",
+      "sha256": "b5c00494e07887a51c94e0aba01bfb6c54c2e4b545b440c1fb888a6ebfe65e9f",
+      "matched": true
+    },
+    {
+      "path": "tests/test_corrective_followup.py",
+      "sha256": "f7ee7d725e2782efcfbcab0292ed5073bb5d96d3e06fc6689cd9000b1dc1c69a",
+      "matched": true
+    },
+    {
+      "path": "tests/test_stopwatch.py",
+      "sha256": "8ab85b2847e1e8df71b1c3773107316a9eeb4ba9c3bb8770b0b0bb60502e9888",
+      "matched": true
+    },
+    {
+      "path": "tests/test_stopwatch_followup.py",
+      "sha256": "144484ea80e905bc77c4a29ab3036fd2724b8be18b7f5e82eeea61943c4416a9",
+      "matched": true
+    },
+    {
+      "path": "tests/test_task51_contract.py",
+      "sha256": "e7d915938b309044f34959b4ddc07fba6ca5541f3c00965072a3b473e2d933c7",
+      "matched": true
+    }
+  ]
+}

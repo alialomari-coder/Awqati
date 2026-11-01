@@ -486,14 +486,15 @@ class SoundTests(unittest.TestCase):
 def controller_driver(language="en"):
     """Run production controller methods without pretending to provide a GUI."""
     from tests.test_corrective_followup import Translator
-    from awqati.nvda_adapter.stopwatch_formatter import STATE_LABELS
+    from awqati.nvda_adapter.stopwatch_formatter import STATE_LABELS, lap_ordinal
+    from awqati.application.alert_presenter import OutputResult
     path = ROOT / "addon/globalPlugins/awqati/nvda_adapter/stopwatch_control.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     definition = next(node for node in tree.body if isinstance(node, ast.ClassDef))
     messages, clipboard, tones, confirms = [], [], [], []
     wx = SimpleNamespace(YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8)
     wx.MessageBox = lambda *args: (confirms.append(args) or 0)
-    namespace = dict(_=Translator(language), spoken=spoken, results=results, STATE_LABELS=STATE_LABELS,
+    namespace = dict(_=Translator(language), spoken=spoken, results=results, lap_ordinal=lap_ordinal, STATE_LABELS=STATE_LABELS,
         ui=SimpleNamespace(message=messages.append), wx=wx, gui=SimpleNamespace(mainFrame=object()),
         api=SimpleNamespace(copyToClip=lambda text: (clipboard.append(text) or True)))
     exec(compile(ast.fix_missing_locations(ast.Module(body=[definition], type_ignores=[])), str(path), "exec"), namespace)
@@ -501,10 +502,18 @@ def controller_driver(language="en"):
     clock, repo = Clock(), MemoryRepository()
     control.watch = Stopwatch(clock, repo)
     control.mode, control.dialog = 0, None
+    control._closed, control._feedback_generation = False, 0
     control.preferences = MemoryRepository()
     control.audio = SimpleNamespace(cancel=lambda: tones.append("cancel"), close=lambda: tones.append("close"))
     control.runtime = SimpleNamespace(presenter=SimpleNamespace(current=None))
     control.preview = tones.append
+    def play_tone(action, on_finished):
+        if control.runtime.presenter.current:
+            return False
+        tones.append(action)
+        on_finished(OutputResult(True, True))
+        return True
+    control._play_tone = play_tone
     return control, clock, repo, namespace, messages, clipboard, tones, confirms
 
 
@@ -530,9 +539,12 @@ class ControllerTests(unittest.TestCase):
         control.mode = 2
         control.toggle()
         clock.advance(3)
-        def slow_tone(action):
+        def slow_tone(action, on_finished):
             clock.advance(2.2)
-        control.preview = slow_tone
+            from awqati.application.alert_presenter import OutputResult
+            on_finished(OutputResult(True, True))
+            return True
+        control._play_tone = slow_tone
         control.lap()
         self.assertEqual(3000000000, control.watch.laps[0].total_ns)
         self.assertIn("3 seconds", messages[-1])
@@ -599,10 +611,10 @@ class ControllerTests(unittest.TestCase):
         gestures = [keyword.value.value for method in methods for decorator in method.decorator_list
             for keyword in decorator.keywords if keyword.arg == "gesture"]
         self.assertEqual({"kb:NVDA+j", "kb:NVDA+shift+j", "kb:NVDA+alt+j"}, set(gestures))
-        self.assertEqual(11, len(methods))
+        self.assertEqual(12, len(methods))
         mappings = {node.name: ast.unparse(node) for node in methods}
         self.assertIn("(self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status)", mappings["script_stopwatchInfo"])
-        self.assertIn("(self._stopwatch.lap, self._stopwatch.last_lap, self._stopwatch.reset)", mappings["script_stopwatchLaps"])
+        self.assertIn("(self._stopwatch.lap, self._stopwatch.current_lap, self._stopwatch.reset)", mappings["script_stopwatchLaps"])
 
 
 if __name__ == "__main__":

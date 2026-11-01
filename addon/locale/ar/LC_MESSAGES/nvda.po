@@ -4681,10 +4681,10 @@ msgid "Stopwatch started."
 msgstr "بدأت ساعة الإيقاف."
 
 msgid "Stopwatch paused."
-msgstr "توقفت ساعة الإيقاف مؤقتًا."
+msgstr "تم إيقاف الساعة مؤقتا."
 
 msgid "Stopwatch resumed."
-msgstr "استُؤنفت ساعة الإيقاف."
+msgstr "تم الاستئناف."
 
 msgid "Lap {number}: {duration}. Total: {total}."
 msgstr "الجولة {number}: {duration}. الزمن الإجمالي: {total}."
@@ -4781,3 +4781,48 @@ msgstr "قيد التشغيل"
 
 msgid "Paused"
 msgstr "متوقفة مؤقتًا"
+
+msgid "Press once to record a lap, twice for the current lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."
+msgstr "اضغط مرة لتسجيل الجولة الجارية، ومرتين لمدة الجولة الجارية، وثلاثًا لتصفير ساعة الإيقاف المتوقفة مؤقتًا مع التأكيد. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
+
+msgid "Announce current stopwatch lap."
+msgstr "الإعلان عن مدة الجولة الجارية لساعة الإيقاف."
+
+msgid "Lap {number} recorded. Duration: {duration}."
+msgstr "تم تسجيل الجولة {number}. مدتها {duration}."
+
+msgid "The stopwatch has not started yet."
+msgstr "ساعة الإيقاف لم تبدأ بعد."
+
+msgid "Current lap: {duration}."
+msgstr "الجولة الجارية: {duration}."
+
+msgid "first"
+msgstr "الأولى"
+
+msgid "second"
+msgstr "الثانية"
+
+msgid "third"
+msgstr "الثالثة"
+
+msgid "fourth"
+msgstr "الرابعة"
+
+msgid "fifth"
+msgstr "الخامسة"
+
+msgid "sixth"
+msgstr "السادسة"
+
+msgid "seventh"
+msgstr "السابعة"
+
+msgid "eighth"
+msgstr "الثامنة"
+
+msgid "ninth"
+msgstr "التاسعة"
+
+msgid "tenth"
+msgstr "العاشرة"

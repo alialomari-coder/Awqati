@@ -169,8 +169,8 @@ class InputGestureDescriptionTests(unittest.TestCase):
 		descriptions = self.descriptions()
 		legacy = {name: value for name, value in descriptions.items() if not name.startswith("script_stopwatch")}
 		self.assertEqual(25, len(legacy))
-		self.assertEqual(36, len(descriptions))
-		self.assertEqual(36, len({english for english, _arabic in descriptions.values()}))
+		self.assertEqual(37, len(descriptions))
+		self.assertEqual(37, len({english for english, _arabic in descriptions.values()}))
 		for method, (english, arabic) in descriptions.items():
 			with self.subTest(method=method):
 				self.assertTrue(english.endswith("."))

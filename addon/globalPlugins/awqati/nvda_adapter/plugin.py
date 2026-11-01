@@ -298,12 +298,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@scriptHandler.script(description=_("Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+j")
 	def script_stopwatchInfo(self, gesture):
 		if self._stopwatch:
+			self._stopwatch.cancel_feedback()
 			self._stopwatch_presses.submit((self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status))
 
-	@scriptHandler.script(description=_("Press once to record a lap, twice for the last lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+shift+j")
+	@scriptHandler.script(description=_("Press once to record a lap, twice for the current lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+shift+j")
 	def script_stopwatchLaps(self, gesture):
 		if self._stopwatch:
-			self._stopwatch_presses.submit((self._stopwatch.lap, self._stopwatch.last_lap, self._stopwatch.reset))
+			self._stopwatch.cancel_feedback()
+			self._stopwatch_presses.submit((self._stopwatch.lap, self._stopwatch.current_lap, self._stopwatch.reset))
+
+	@scriptHandler.script(description=_("Announce current stopwatch lap."), category=CATEGORY)
+	def script_stopwatchCurrentLap(self, gesture): self._stopwatch.current_lap()
 
 	@scriptHandler.script(description=_("Open stopwatch."), category=CATEGORY, gesture="kb:NVDA+alt+j")
 	def script_stopwatchWindow(self, gesture):

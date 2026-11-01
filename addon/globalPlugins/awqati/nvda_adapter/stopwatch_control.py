@@ -8,7 +8,7 @@ import wx
 from ..application.stopwatch import Stopwatch
 from ..infrastructure.stopwatch import InterruptClock, StopwatchRepository
 from .audio_service import AudioService
-from .stopwatch_formatter import spoken, results, MODE_LABELS, STATE_LABELS
+from .stopwatch_formatter import spoken, results, lap_ordinal, MODE_LABELS, STATE_LABELS
 
 addonHandler.initTranslation()
 
@@ -16,11 +16,15 @@ class StopwatchControl:
     def __init__(self, root, runtime, addon_root):
         self.runtime, self.addon_root = runtime, Path(addon_root)
         self.dialog = None
+        self._feedback_generation = 0
+        self._closed = False
         self.audio = AudioService(runtime.audio.files)
-        runtime.previews.add(self.audio)
+        # Runtime alert claims cancel both audio and any completion already
+        # queued on the main thread, even if the alert ends before it runs.
+        runtime.previews.add(self)
         self.repository = StopwatchRepository(root / "stopwatch_state.json")
         self.preferences = StopwatchRepository(root / "stopwatch_preferences.json")
-        self.mode = 0
+        self.mode = 2  # New profiles only; a valid saved choice always wins below.
         self.error = None
         try:
             self.watch = Stopwatch(InterruptClock(), self.repository)
@@ -43,6 +47,9 @@ class StopwatchControl:
             wx.CallAfter(ui.message, _("Stopwatch data could not be read. The existing file was preserved; other Awqati features remain available."))
 
     def perform(self, operation):
+        self.cancel_feedback()
+        if self._closed:
+            return
         if self.watch is None:
             ui.message(_("Stopwatch data could not be read. The existing file was preserved; other Awqati features remain available."))
             return
@@ -57,6 +64,7 @@ class StopwatchControl:
                 self.dialog.refresh()
 
     def set_mode(self, mode):
+        self.cancel_feedback()
         try:
             self.preferences.save({"version": 1, "mode": mode})
         except OSError:
@@ -65,21 +73,52 @@ class StopwatchControl:
         self.mode = mode
         return True
 
-    def preview(self, action):
+    def cancel_feedback(self):
+        """Invalidate queued speech before cancelling its asynchronous tone."""
+        self._feedback_generation += 1
         self.audio.cancel()
+
+    def cancel(self):
+        """Participate in the existing runtime's preview cancellation hook."""
+        self.cancel_feedback()
+
+    def _play_tone(self, action, on_finished):
         if self.runtime.presenter.current:
-            ui.message(_("Stopwatch tones are unavailable during an Awqati alert."))
-            return
+            return False
         AudioService.cancel_previews()
-        self.audio.play_preview(None, self.addon_root / "sounds" / "stopwatch" / (action + ".wav"),
-            lambda: None, lambda result: None)
+        return self.audio.play_preview(None, self.addon_root / "sounds" / "stopwatch" / (action + ".wav"),
+            lambda: None, on_finished)
+
+    def preview(self, action):
+        self.cancel_feedback()
+        if not self._play_tone(action, lambda result: None):
+            ui.message(_("Stopwatch tones are unavailable during an Awqati alert."))
 
     def feedback(self, action, message):
-        self.audio.cancel()
-        if self.mode in (0, 2) and not self.runtime.presenter.current:
-            self.preview(action)
-        if self.mode in (1, 2):
+        self.cancel_feedback()
+        if self._closed:
+            return
+        generation = self._feedback_generation
+        if self.mode == 1:
             ui.message(message)
+        elif self.mode in (0, 2):
+            speak = self.mode == 2
+            def finished(result):
+                # AudioService dispatches after WavePlayer.idle() on NVDA's
+                # main thread. Cancellation and newer commands suppress stale
+                # success speech, including callbacks already queued by wx.
+                if self._closed or generation != self._feedback_generation:
+                    return
+                self._feedback_generation += 1  # Consume the completion once.
+                if result.cancelled:
+                    return
+                if speak and not self.runtime.presenter.current:
+                    # The operation already succeeded, even if the tone failed.
+                    ui.message(message)
+            accepted = self._play_tone(action, finished)
+            if not accepted and speak and not self._closed and generation == self._feedback_generation:
+                # No tone can play (e.g. an automatic alert owns audio).
+                ui.message(message)
 
     def toggle(self):
         def action():
@@ -95,7 +134,17 @@ class StopwatchControl:
     def lap(self):
         def action():
             lap = self.watch.record_lap()
-            self.feedback("lap", self.lap_text(lap))
+            self.feedback("lap", _("Lap {number} recorded. Duration: {duration}.").format(
+                number=lap_ordinal(lap.number, _), duration=spoken(lap.duration_ns, _)))
+        self.perform(action)
+
+    def current_lap(self):
+        def action():
+            if self.watch.state == "idle":
+                ui.message(_("The stopwatch has not started yet."))
+            else:
+                duration = self.watch.current_lap_ns()
+                ui.message(_("Current lap: {duration}.").format(duration=spoken(duration, _)))
         self.perform(action)
 
     def last_lap(self):
@@ -139,6 +188,7 @@ class StopwatchControl:
         self.perform(action)
 
     def open(self):
+        self.cancel_feedback()
         if self.watch is None:
             self.perform(lambda: None)
             return
@@ -158,6 +208,10 @@ class StopwatchControl:
             gui.mainFrame.postPopup()
 
     def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        self.cancel_feedback()
         self.audio.close()
         if self.watch:
             try:

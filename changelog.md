@@ -1,3 +1,7 @@
+## 5.0.0-dev8 — 2026-11-02
+
+- Correct current-lap queries, shorten stopwatch confirmations, sequence speech after existing tones with stale-message cancellation, and default only new preferences to tones and speech. Preserve approved sound files, native repeat timing and saved preferences. Final owner acceptance remains pending.
+
 ## 5.0.0-dev7 — 2026-11-01
 
 - Close personal alarm task 1.1 following owner acceptance. Add independent stopwatch, laps, accessible dialog, atomic recovery, deferred native-repeat commands and cancellable confirmation previews. Live stopwatch acceptance remains pending.

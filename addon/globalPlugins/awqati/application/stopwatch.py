@@ -67,6 +67,10 @@ class Stopwatch:
             "measurement": {"state": state, "elapsed_ns": elapsed},
             "laps": [dict(number=lap.number, duration_ns=lap.duration_ns, total_ns=lap.total_ns) for lap in laps]})
 
+    def current_lap_ns(self):
+        """Read the unfinished lap without saving or changing its boundary."""
+        return self.elapsed_ns() - (self.laps[-1].total_ns if self.laps else 0)
+
     def toggle(self):
         now = self.clock()  # Capture before storage or any output.
         if self.state == "running":

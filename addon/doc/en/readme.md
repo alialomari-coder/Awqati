@@ -433,12 +433,21 @@ Snooze success states the actual saved and scheduled duration. Missing alarms, u
 Open with NVDA+Alt+J or Open stopwatch in Alarms and timers. Closing the window keeps the measurement running. States are Not started, Running and Paused.
 
 - NVDA+J once: start/pause/resume; twice: current elapsed time; three times: status, elapsed time and lap count.
-- NVDA+Shift+J once: record a lap while running; twice: last lap; three times: reset a paused stopwatch after a Yes/No confirmation (default No). Running measurements cannot be reset.
+- NVDA+Shift+J once: record a lap while running; twice: current unfinished lap without recording it; three times: reset a paused stopwatch after a Yes/No confirmation (default No). Running measurements cannot be reset.
 - NVDA 2026.3 also assigns NVDA+Alt+J to decreasing braille auto-scroll speed. Awqati keeps the requested shortcut and overrides that default; reassign either command in Input gestures if you use both.
 - Only the final action executes after NVDA's configured multi-press timeout. Time is captured when that action executes, before storage, speech or tones. A fourth press cancels the sequence. Personal alarm shortcuts keep their immediate behavior. Separate unbound commands are available in Input gestures.
 - The native lap list shows number, duration and total. Copy results copies elapsed time and laps as text. Display updates are silent.
-- Confirmation modes are Tones only (default), Speech only, Tones and speech, and No confirmation sounds. Explicit queries always speak. Select any of the five preview tones and play/stop it without changing the measurement. Starting plays 440/550/660 Hz tones for a total of 2.2 seconds. Human listening approval remains pending.
+- Confirmation modes are Tones only, Speech only, Tones and speech (default for new preferences), and No confirmation sounds. Existing saved choices are preserved. The operation runs first, then the tone, then the short success message; a newer command cancels pending old speech. Explicit queries always speak. Select any of the five preview tones and play/stop it without changing the measurement. Starting plays 440/550/660 Hz tones for a total of 2.2 seconds. The owner approved the dev7 tones; dev8 uses the identical files.
 - Windows QueryInterruptTimePrecise counts sleep and is independent of wall time. After restarting NVDA, a running measurement is restored paused at its last saved value with an explanatory message; time while NVDA was absent is never guessed. Clean shutdown saves a checkpoint; a crash can lose time since the last state change or lap.
 - Preferences and state/laps live in separate stopwatch_preferences.json and stopwatch_state.json files under the NVDA configuration's awqati folder. Alarm data and existing settings are independent. Update, disable or remove the add-on in NVDA's Add-on Store/manager and restart; data files are retained. Pause the stopwatch to stop measuring.
 
 Task 1.1 is closed following owner acceptance. Task 2.1 remains a development build pending live Arabic/English keyboard, speech/braille and physical-sleep acceptance. Countdown timers are outside this task.
+
+
+### Stopwatch corrections in dev8
+
+Success messages are: Stopwatch started; Stopwatch paused; Stopwatch resumed; Stopwatch reset. Recording announces the completed lap number and duration, such as “Lap 3 recorded. Duration: 1 minute, 15 seconds”, without its cumulative total. Saved totals remain in the lap list and copied results.
+
+NVDA+Shift+J twice now announces the current unfinished lap: current elapsed time minus the last saved lap total, or the entire elapsed time before the first lap. Paused time is excluded. Querying never records a lap or changes saved results. Before starting or after resetting: “The stopwatch has not started yet.” The separate last-saved-lap command remains assignable, with a new unbound current-lap command as well. No tone files or native multi-press timing were changed.
+
+The owner accepted dev7 tone quality and shortcut responsiveness. Task 2.1 remains open until the owner accepts dev8 messages and lap behavior; automated tests do not replace live NVDA acceptance.

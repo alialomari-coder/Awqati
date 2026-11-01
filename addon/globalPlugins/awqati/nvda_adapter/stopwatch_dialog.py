@@ -49,7 +49,7 @@ class StopwatchDialog(wx.Dialog):
         play.Bind(wx.EVT_BUTTON, lambda event: control.preview(("start", "pause", "resume", "lap", "reset")[self.preview.GetSelection()]))
         stop = wx.Button(self, label=_("Stop preview"))
         box.Add(stop, flag=wx.ALL, border=4)
-        stop.Bind(wx.EVT_BUTTON, lambda event: control.audio.cancel())
+        stop.Bind(wx.EVT_BUTTON, lambda event: control.cancel_feedback())
         close = wx.Button(self, wx.ID_CANCEL, label=_("Close"))
         box.Add(close, flag=wx.ALL, border=8)
         self.SetSizerAndFit(box)
@@ -91,5 +91,5 @@ class StopwatchDialog(wx.Dialog):
 
     def on_close(self, event):
         self.timer.Stop()
-        self.control.audio.cancel()
+        self.control.cancel_feedback()
         self.EndModal(wx.ID_CANCEL)

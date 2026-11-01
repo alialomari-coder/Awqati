@@ -5,6 +5,14 @@ N_ = lambda message: message
 MODE_LABELS = (N_("Tones only"), N_("Speech only"), N_("Tones and speech"), N_("No confirmation sounds"))
 STATE_LABELS = {"idle": N_("Not started"), "running": N_("Running"), "paused": N_("Paused")}
 ACTION_LABELS = {"idle": N_("Start"), "running": N_("Pause"), "paused": N_("Resume")}
+LAP_ORDINALS = (N_("first"), N_("second"), N_("third"), N_("fourth"), N_("fifth"),
+    N_("sixth"), N_("seventh"), N_("eighth"), N_("ninth"), N_("tenth"))
+
+
+def lap_ordinal(number, translate):
+    if translate("Duration formatting language: English") != "Duration formatting language: English" and 1 <= number <= len(LAP_ORDINALS):
+        return translate(LAP_ORDINALS[number - 1])
+    return str(number)
 
 
 def numeric(ns):

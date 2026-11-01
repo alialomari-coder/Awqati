@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-02",
+  "build": "5.0.0-dev8",
+  "baseCommit": "320be27",
+  "branch": "codex/5.0-personal-alarms",
+  "scope": "Stopwatch task 2.1 corrective followup only; task 2.2 not started; no publication",
+  "ownerAcceptance": {
+    "dev7Tones": "accepted by owner",
+    "dev7ShortcutResponsiveness": "owner reported no noticeable delay",
+    "dev8": "pending; task 2.1 not finally closed"
+  },
+  "automated": {
+    "passed": 968,
+    "failed": 0,
+    "newFollowupTests": 31,
+    "stopwatchTotal": 88,
+    "gate": "ALL REQUIRED CHECKS PASSED",
+    "python": "C:\\Users\\alial\\AppData\\Local\\AnkiProgramFiles\\python\\cpython-3.13.5-windows-x86_64-none\\python.exe",
+    "nativeEngineSubcases": 12,
+    "nativeEngineMethod": "Production stopwatch scripts with actual installed NVDA 2026.3 executeScript/getLastScriptRepeatCount bytecode outside NVDA; Arabic/English; two scripts; 1/2/3 presses. Not live keyboard input.",
+    "timing": "Fake clock: 120s running + 180s paused + 120s running = 240s elapsed/current; 100 successive exact lap/current/elapsed invariant checks; no wall clock change needed.",
+    "feedback": "Deferred completions, newer actions/queries/failure/preview/termination/runtime cancellation, duplicate suppression, background real AudioService pipeline with controlled Player.idle and queued main-thread callback.",
+    "preferences": "All saved modes 0/1/2/3 preserved byte-for-byte without writes; absent preference defaults to 2.",
+    "legacyTests": "No tests removed. Update expected current-lap binding, asynchronous test driver, and command count 36 to 37 while retaining 25 legacy command assertions."
+  },
+  "messages": {
+    "start": {
+      "en": "Stopwatch started.",
+      "ar": "بدأت ساعة الإيقاف."
+    },
+    "pause": {
+      "en": "Stopwatch paused.",
+      "ar": "تم إيقاف الساعة مؤقتا."
+    },
+    "resume": {
+      "en": "Stopwatch resumed.",
+      "ar": "تم الاستئناف."
+    },
+    "lap": {
+      "en": "Lap {number} recorded. Duration: {duration}.",
+      "ar": "تم تسجيل الجولة {number}. مدتها {duration}."
+    },
+    "reset": {
+      "en": "Stopwatch reset.",
+      "ar": "تم تصفير ساعة الإيقاف."
+    },
+    "currentLap": {
+      "en": "Current lap: {duration}.",
+      "ar": "الجولة الجارية: {duration}."
+    },
+    "idle": {
+      "en": "The stopwatch has not started yet.",
+      "ar": "ساعة الإيقاف لم تبدأ بعد."
+    }
+  },
+  "audioOrder": "Successful operation/time capture first, existing asynchronous tone next, message from completion after WavePlayer.idle on main-thread dispatch; stale and cancelled completions suppressed. Saved operation still announced if audio unavailable/fails. No duration timer/sleep on NVDA thread.",
+  "currentLap": "elapsed_ns() minus last saved total_ns, or all elapsed before first saved lap. Read only; paused intervals excluded; cumulative saved totals unchanged.",
+  "timingPolicy": "Unchanged QueryInterruptTimePrecise and dev7 paused-on-NVDA-restart policy. Capture at action execution after original multiPressTimeout, before persistence/audio; not first physical press.",
+  "sounds": [
+    {
+      "file": "addon/globalPlugins/awqati/sounds/stopwatch/lap.wav",
+      "sha256": "92f7c1a09ea787e7f234ca32aa23bdec9af4ca33742ac59f61fe462488f068ad",
+      "identicalToDev7": true
+    },
+    {
+      "file": "addon/globalPlugins/awqati/sounds/stopwatch/pause.wav",
+      "sha256": "d430ab034a8052a3f79075fbaaec7b37f4efd543c7329fdc79241728a69c4d92",
+      "identicalToDev7": true
+    },
+    {
+      "file": "addon/globalPlugins/awqati/sounds/stopwatch/reset.wav",
+      "sha256": "a7804a36ebe11dc6f14c5951dab46b2d4811daa34921e293d21d912990fe3d1f",
+      "identicalToDev7": true
+    },
+    {
+      "file": "addon/globalPlugins/awqati/sounds/stopwatch/resume.wav",
+      "sha256": "71e3c936a89661f907161422266355ef8ba052a8cf632e210914d9e83ab22438",
+      "identicalToDev7": true
+    },
+    {
+      "file": "addon/globalPlugins/awqati/sounds/stopwatch/start.wav",
+      "sha256": "e172e66240a1ee6e9500051059cd87f6654ae12eb22112fdc38f2e7d156a9aee",
+      "identicalToDev7": true
+    }
+  ],
+  "repeatMechanismSha256": "fc5a7d8d9b78a433bca17d533949ee75c34788455cbcaaad8e62b5fcd1cff97b",
+  "repeatMechanismIdenticalToDev7": true,
+  "unchangedFilesVerified": [
+    "addon/globalPlugins/awqati/nvda_adapter/audio_service.py",
+    "addon/globalPlugins/awqati/nvda_adapter/runtime.py",
+    "addon/globalPlugins/awqati/application/personal_alarms.py",
+    "addon/globalPlugins/awqati/infrastructure/alarm_repository.py",
+    "addon/globalPlugins/awqati/nvda_adapter/alarm_dialogs.py",
+    "addon/globalPlugins/awqati/infrastructure/stopwatch.py",
+    "tools/build_stopwatch_sounds.py"
+  ],
+  "shortcutConflict": {
+    "gesture": "NVDA+Alt+J",
+    "installedNVDA": "2026.3",
+    "stockCommand": "script_decreaseBrailleAutoScrollRate",
+    "verified": "Installed globalCommands.pyc disassembly",
+    "action": "Requested mapping preserved; both commands reassignable"
+  },
+  "liveNVDA": {
+    "status": "not performed for dev8",
+    "methodAvailability": "Computer Use list_windows again returned no targetable NVDA window",
+    "languagesKeyboardSpeechFocus": "not tested",
+    "installUpgrade": "not tested live",
+    "humanListening": "dev7 owner acceptance retained; no sound changes or new listening claimed",
+    "minimumVersion": "2026.1.0 declared unchanged; nvwave idle/sync checked in official 2026.1 source; no live minimum-version claim",
+    "personalConfig": "Not modified; NVDA process not replaced"
+  },
+  "package": {
+    "path": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev8.nvda-addon",
+    "bytes": 13946720,
+    "sha256": "ebe08340e7e08af6d772e6e95e8418a6d80fe8baffdaeec25d4acc8929db171b",
+    "zipIntegrity": "passed",
+    "addonSourceFilesMatched": 965,
+    "mismatches": 0
+  },
+  "stableRelease": "4.0.0 and v4.0.0 unchanged; no push or publication",
+  "sync": {
+    "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+    "status": "local copy verified by SHA-256; cloud upload not verified",
+    "cloudUploadVerified": false,
+    "deletionsRequested": false,
+    "matchedFiles": 24
+  },
+  "git": {
+    "commit": "Final local hash recorded in final response and git log, avoiding self-reference",
+    "preexistingUntrackedFile": ".task-4.1-request.txt preserved",
+    "push": false
+  }
+}
