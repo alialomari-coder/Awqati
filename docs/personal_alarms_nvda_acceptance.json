@@ -96,5 +96,14 @@
       }
     }
   ],
-  "reviewSync": "Not performed: explicit export approval to G: pending after auto-review rejection."
+  "reviewSync": {
+    "status": "completed",
+    "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+    "sourceCommit": "ef5b586",
+    "verifiedFiles": 44,
+    "mismatches": 0,
+    "package": "awqati-5.0.0-dev5.nvda-addon",
+    "cloudUploadVerified": false,
+    "note": "Approved commit snapshot copied. This subsequent local sync receipt was not additionally exported."
+  }
 }
