@@ -61,4 +61,9 @@ No automatic network request is made at NVDA startup or when settings are opened
 
 ## Detailed provenance
 
+The five stopwatch confirmation WAVs are original synthesized sine tones generated
+by `tools/build_stopwatch_sounds.py`, licensed with Awqati under GPL-2.0-or-later.
+They contain no external recordings. Their short PCM files reuse the existing
+cancellable background AudioService; the personal alarm recording is unchanged.
+
 Exact versions, pinned URLs, hashes, transformation steps, license files, and validation rules are maintained in `docs/data_sources.md` and the metadata and notice files shipped beside each dataset.

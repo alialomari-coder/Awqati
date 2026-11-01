@@ -15,12 +15,13 @@ class Task51ContractTests(unittest.TestCase):
 
 	def test_exact_default_gestures_are_unique(self):
 		gestures = re.findall(r'gesture="kb:([^"]+)"', self.source)
-		self.assertEqual(14, len(gestures))
-		self.assertEqual(14, len(set(value.lower() for value in gestures)))
+		self.assertEqual(17, len(gestures))
+		self.assertEqual(17, len(set(value.lower() for value in gestures)))
 		self.assertEqual({
 			"nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
 			"nvda+shift+f11", "nvda+shift+f12", "nvda+alt+f12", "nvda+g", "nvda+h",
 			"nvda+shift+h", "nvda+control+h", "nvda+shift+p", "nvda+f8", "nvda+alt+f8",
+			"nvda+j", "nvda+shift+j", "nvda+alt+j",
 		}, {value.lower() for value in gestures})
 
 	def test_nine_commands_are_visible_without_default_gestures(self):
@@ -35,6 +36,8 @@ class Task51ContractTests(unittest.TestCase):
 			"script_toggleDhikrAlerts", "script_togglePrayerAlerts", "script_toggleClockAlert",
 			"script_toggleQuietHours", "script_diagnostics", "script_dataUpdates",
 			"script_stopPersonalAlarm", "script_snoozePersonalAlarm",
+			"script_stopwatchCopy", "script_stopwatchReset", "script_stopwatchStatus", "script_stopwatchCount",
+			"script_stopwatchLap", "script_stopwatchToggle", "script_stopwatchTotal", "script_stopwatchLastLap",
 		}, set(methods))
 
 	def test_native_repeat_dispatch_is_single_and_has_no_private_wait_timer(self):

@@ -187,7 +187,9 @@ class ReleaseMetadataTests(unittest.TestCase):
 				self.assertFalse(parts & {".git", "tests", "build", "dist", "__pycache__", "logs", "harness", "scratchpad"}, name)
 				self.assertFalse(name.lower().endswith((".pyc", ".pyo", ".log", ".ini.bak")), name)
 			sounds = [name for name in names if name.lower().endswith((".wav", ".mp3", ".ogg"))]
-			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/alarms/alarm.wav", "globalPlugins/awqati/sounds/clock/clock.wav"])
+			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/alarms/alarm.wav", "globalPlugins/awqati/sounds/clock/clock.wav"] + [
+				"globalPlugins/awqati/sounds/stopwatch/" + name + ".wav"
+				for name in ("lap", "pause", "reset", "resume", "start")])
 
 	def test_full_official_license_is_present(self) -> None:
 		license_text = (ROOT / "COPYING.txt").read_text(encoding="utf-8")

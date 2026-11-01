@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-01",
+  "newPackage": "awqati-5.0.0-dev7.nvda-addon",
+  "policy": "Only top-level package files explicitly listed here; no source/data/history deletion. Copy and hash dev7 first; retain delivery.json. No cloud deletion claim.",
+  "stableOfficial": {
+    "tag": "v4.0.0",
+    "size": 12419137,
+    "sha256": "938c99ea08346c94d944325eaa5646144041e6abcfcea4d3cf85a8122abb1baa",
+    "verified": "GitHub release API: uploaded asset digest and size matched preserved local copy",
+    "url": "https://github.com/alialomari-coder/Awqati/releases/tag/v4.0.0"
+  },
+  "localDistRemovedByCleanBuild": [
+    "awqati-4.0.0.nvda-addon",
+    "awqati-5.0.0-dev5.nvda-addon",
+    "awqati-5.0.0-dev6.nvda-addon"
+  ],
+  "rollbackPreservedAt": "development_baseline/stopwatch-package-backup",
+  "syncDistTargets": [
+    {
+      "name": "awqati-0.4.2.11.nvda-addon",
+      "bytes": 12269393,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.2.14.nvda-addon",
+      "bytes": 12282036,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.2.2.nvda-addon",
+      "bytes": 11894334,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.2.4.nvda-addon",
+      "bytes": 11919311,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.2.5.nvda-addon",
+      "bytes": 11919369,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.2.9.nvda-addon",
+      "bytes": 11950804,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.3.2.nvda-addon",
+      "bytes": 12287592,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.4.4.2.nvda-addon",
+      "bytes": 12347297,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.1.2.nvda-addon",
+      "bytes": 12359133,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.1.4.nvda-addon",
+      "bytes": 12363911,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.2.3.nvda-addon",
+      "bytes": 12370424,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.3.1.nvda-addon",
+      "bytes": 12385508,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.3.2.nvda-addon",
+      "bytes": 12385637,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.3.3.nvda-addon",
+      "bytes": 12386191,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.3.4.nvda-addon",
+      "bytes": 12386527,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.3.7.nvda-addon",
+      "bytes": 12387446,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.4.1.nvda-addon",
+      "bytes": 12387875,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-0.5.4.2.nvda-addon",
+      "bytes": 12388124,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-4.0.0.nvda-addon",
+      "bytes": 12419137,
+      "reason": "Redundant local stable package: official uploaded asset verified; local baseline reference retained."
+    },
+    {
+      "name": "awqati-5.0.0-dev5.nvda-addon",
+      "bytes": 13897092,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    },
+    {
+      "name": "awqati-5.0.0-dev6.nvda-addon",
+      "bytes": 13900746,
+      "reason": "Development build superseded by verified dev7 and published stable 4.0.0."
+    }
+  ],
+  "deletionStatus": "completed locally; rechecked after transient remaining files; no cloud deletion verification",
+  "deletedSyncPackages": [
+    "awqati-0.4.2.11.nvda-addon",
+    "awqati-0.4.2.14.nvda-addon",
+    "awqati-0.4.2.2.nvda-addon",
+    "awqati-0.4.2.4.nvda-addon",
+    "awqati-0.4.2.5.nvda-addon",
+    "awqati-0.4.2.9.nvda-addon",
+    "awqati-0.4.3.2.nvda-addon",
+    "awqati-0.4.4.2.nvda-addon",
+    "awqati-0.5.1.2.nvda-addon",
+    "awqati-0.5.1.4.nvda-addon",
+    "awqati-0.5.2.3.nvda-addon",
+    "awqati-0.5.3.1.nvda-addon",
+    "awqati-0.5.3.2.nvda-addon",
+    "awqati-0.5.3.3.nvda-addon",
+    "awqati-0.5.3.4.nvda-addon",
+    "awqati-0.5.3.7.nvda-addon",
+    "awqati-0.5.4.1.nvda-addon",
+    "awqati-0.5.4.2.nvda-addon",
+    "awqati-4.0.0.nvda-addon",
+    "awqati-5.0.0-dev5.nvda-addon",
+    "awqati-5.0.0-dev6.nvda-addon"
+  ],
+  "retainedSyncDistFiles": [
+    "awqati-0.4.2.14-delivery.json",
+    "awqati-5.0.0-dev7.nvda-addon"
+  ],
+  "remainingOldPackages": []
+}

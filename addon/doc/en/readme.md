@@ -419,7 +419,7 @@ Open Personal Alarms with NVDA+Alt+F8 or the Manage personal alarms button in th
 - No alert is guaranteed with the computer off or NVDA stopped. No Windows service is installed.
 - Install development packages through NVDA Add-on Store/Manage add-ons and restart. Disable or remove Awqati through the same manager. Alarm data is saved separately in awqati/personal_alarms.json within the NVDA configuration directory; upgrading does not change the 4.0 settings schema.
 
-This is a local development build. Final keyboard and bilingual NVDA UI acceptance remains open. The owner approved the derived eleven-second alarm sound after listening.
+This is a local development build. Task 1.1 is closed following owner acceptance; unperformed live test cases remain documented in the task report. The owner approved the derived eleven-second alarm sound after listening.
 
 
 ### Corrective update: personal alarm commands
@@ -427,3 +427,18 @@ This is a local development build. Final keyboard and bilingual NVDA UI acceptan
 NVDA+F8 now announces the next alarm on the first press, the enabled count on the second, snoozes on the third, and stops on the fourth. Each press takes effect immediately through NVDA's native repeat handling, so a four-press sequence can snooze on the third press before stopping on the fourth. Stop also cancels the most recently snoozed pending cycle in the same session when no personal alarm is ringing. Independent Stop and Snooze commands remain assignable without default gestures. NVDA+Alt+F8 is unchanged.
 
 Snooze success states the actual saved and scheduled duration. Missing alarms, unavailable snooze, read errors and write failures have distinct messages. The native multiple-selection weekday list is retained; selected-state wording is controlled by NVDA. No additional speech is injected. The internal snooze-count limit remains 1000000; values beyond it are rejected without displaying this implementation limit in validation messages.
+
+## Stopwatch in 5.0 development (task 2.1)
+
+Open with NVDA+Alt+J or Open stopwatch in Alarms and timers. Closing the window keeps the measurement running. States are Not started, Running and Paused.
+
+- NVDA+J once: start/pause/resume; twice: current elapsed time; three times: status, elapsed time and lap count.
+- NVDA+Shift+J once: record a lap while running; twice: last lap; three times: reset a paused stopwatch after a Yes/No confirmation (default No). Running measurements cannot be reset.
+- NVDA 2026.3 also assigns NVDA+Alt+J to decreasing braille auto-scroll speed. Awqati keeps the requested shortcut and overrides that default; reassign either command in Input gestures if you use both.
+- Only the final action executes after NVDA's configured multi-press timeout. Time is captured when that action executes, before storage, speech or tones. A fourth press cancels the sequence. Personal alarm shortcuts keep their immediate behavior. Separate unbound commands are available in Input gestures.
+- The native lap list shows number, duration and total. Copy results copies elapsed time and laps as text. Display updates are silent.
+- Confirmation modes are Tones only (default), Speech only, Tones and speech, and No confirmation sounds. Explicit queries always speak. Select any of the five preview tones and play/stop it without changing the measurement. Starting plays 440/550/660 Hz tones for a total of 2.2 seconds. Human listening approval remains pending.
+- Windows QueryInterruptTimePrecise counts sleep and is independent of wall time. After restarting NVDA, a running measurement is restored paused at its last saved value with an explanatory message; time while NVDA was absent is never guessed. Clean shutdown saves a checkpoint; a crash can lose time since the last state change or lap.
+- Preferences and state/laps live in separate stopwatch_preferences.json and stopwatch_state.json files under the NVDA configuration's awqati folder. Alarm data and existing settings are independent. Update, disable or remove the add-on in NVDA's Add-on Store/manager and restart; data files are retained. Pause the stopwatch to stop measuring.
+
+Task 1.1 is closed following owner acceptance. Task 2.1 remains a development build pending live Arabic/English keyboard, speech/braille and physical-sleep acceptance. Countdown timers are outside this task.

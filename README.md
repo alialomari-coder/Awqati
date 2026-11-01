@@ -43,6 +43,12 @@ The package is written to `dist/`. Build dependencies and generated `build/` and
 
 The data repository is used only for optional manual data updates; it is not the add-on's source repository or homepage.
 
+The local 5.0.0-dev7 build adds an independent stopwatch with laps, copying,
+native accessible controls and confirmation previews. See
+`docs/stopwatch_task21.md` for commands, recovery policy and pending live acceptance.
+Personal alarm task 1.1 is closed following owner acceptance. No countdown timers
+or official 5.0 release are included in this task.
+
 ## License
 
 Awqati is licensed under GNU GPL-2.0-or-later. See `COPYING.txt` for the complete GNU GPL version 2 text and `DATA_SOURCES.md` for third-party data notices.

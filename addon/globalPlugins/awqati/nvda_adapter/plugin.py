@@ -41,6 +41,8 @@ from . import compat
 from .commands import CommandContent
 from .runtime import AwqatiRuntime
 from .alarm_dialogs import AlarmManager, next_alarm_text
+from .stopwatch_control import StopwatchControl
+from .stopwatch_gestures import StopwatchGestures
 from .duration_formatter import format_minutes
 from .settings_panel import AwqatiSettingsPanel
 from .settings_sections import supported_language
@@ -64,6 +66,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		super().__init__()
 		self._context = self._runtime = self._content = self._monitor = self._actions = None
 		self._terminated = False
+		self._stopwatch = None
+		self._stopwatch_presses = StopwatchGestures()
 		try:
 			self._compose()
 		except (SettingsRepositoryError, SettingsValidationError) as error:
@@ -147,7 +151,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			check_data_updates=self._actions.check_data_updates,
 			verify_prayer_times=self._actions.verify_online,
 			show_personal_alarms=self._showAlarms,
+			show_stopwatch=self._showStopwatch,
 		)
+		self._stopwatch = StopwatchControl(root, self._runtime, addon_root)
 		configure(self._context)
 		if AwqatiSettingsPanel not in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.append(AwqatiSettingsPanel)
@@ -285,6 +291,48 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		parent = focus.GetTopLevelParent() if focus else gui.mainFrame
 		AlarmManager.open(parent, self._runtime)
 
+	def _showStopwatch(self):
+		if self._stopwatch and not self._terminated:
+			self._stopwatch.open()
+
+	@scriptHandler.script(description=_("Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+j")
+	def script_stopwatchInfo(self, gesture):
+		if self._stopwatch:
+			self._stopwatch_presses.submit((self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status))
+
+	@scriptHandler.script(description=_("Press once to record a lap, twice for the last lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+shift+j")
+	def script_stopwatchLaps(self, gesture):
+		if self._stopwatch:
+			self._stopwatch_presses.submit((self._stopwatch.lap, self._stopwatch.last_lap, self._stopwatch.reset))
+
+	@scriptHandler.script(description=_("Open stopwatch."), category=CATEGORY, gesture="kb:NVDA+alt+j")
+	def script_stopwatchWindow(self, gesture):
+		wx.CallAfter(self._showStopwatch)
+
+	@scriptHandler.script(description=_("Copy stopwatch results."), category=CATEGORY)
+	def script_stopwatchCopy(self, gesture): self._stopwatch.copy()
+
+	@scriptHandler.script(description=_("Reset stopwatch with confirmation."), category=CATEGORY)
+	def script_stopwatchReset(self, gesture): wx.CallAfter(self._stopwatch.reset)
+
+	@scriptHandler.script(description=_("Announce stopwatch status."), category=CATEGORY)
+	def script_stopwatchStatus(self, gesture): self._stopwatch.status()
+
+	@scriptHandler.script(description=_("Announce stopwatch lap count."), category=CATEGORY)
+	def script_stopwatchCount(self, gesture): self._stopwatch.count()
+
+	@scriptHandler.script(description=_("Record stopwatch lap."), category=CATEGORY)
+	def script_stopwatchLap(self, gesture): self._stopwatch.lap()
+
+	@scriptHandler.script(description=_("Start, pause or resume stopwatch."), category=CATEGORY)
+	def script_stopwatchToggle(self, gesture): self._stopwatch.toggle()
+
+	@scriptHandler.script(description=_("Announce stopwatch elapsed time."), category=CATEGORY)
+	def script_stopwatchTotal(self, gesture): self._stopwatch.total()
+
+	@scriptHandler.script(description=_("Announce last stopwatch lap."), category=CATEGORY)
+	def script_stopwatchLastLap(self, gesture): self._stopwatch.last_lap()
+
 	@scriptHandler.script(description=_("Open personal alarms."), category=CATEGORY, gesture="kb:NVDA+alt+f8")
 	def script_personalAlarms(self, gesture):
 		wx.CallAfter(self._showAlarms)
@@ -348,6 +396,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._terminated:
 			return
 		self._terminated = True
+		self._stopwatch_presses.close()
+		if self._stopwatch: self._stopwatch.close()
 		if self._actions: self._actions.close()
 		if self._monitor: self._monitor.close()
 		if self._runtime: self._runtime.close()

@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-01",
+  "build": "5.0.0-dev7",
+  "baseCommit": "bf5e8c9",
+  "branch": "codex/5.0-personal-alarms",
+  "task11": {
+    "status": "closed",
+    "basis": "Owner accepted alarms and dev6 third/fourth NVDA+F8 presses",
+    "previousTestsPassed": 880,
+    "alarmFunctionalCodeChanged": false
+  },
+  "task21": {
+    "status": "implemented; live acceptance pending, not fully closed",
+    "task22Started": false
+  },
+  "automatedTests": {
+    "passed": 937,
+    "failed": 0,
+    "newStopwatchTests": 57,
+    "gate": "ALL REQUIRED CHECKS PASSED",
+    "python": "C:\\Users\\alial\\AppData\\Local\\AnkiProgramFiles\\python\\cpython-3.13.5-windows-x86_64-none\\python.exe",
+    "stages": [
+      "compile",
+      "clean build",
+      "1330 gettext messages",
+      "unit/import/architecture/package/regression",
+      "git diff --check"
+    ],
+    "firstGate": "935 tests: 4 failures in outdated exact inventories; inventories extended while retaining legacy assertions; final gate passed"
+  },
+  "package": {
+    "path": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev7.nvda-addon",
+    "bytes": 13944091,
+    "sha256": "81eb0800b9f6f03da3a09a0f3acb9668c4f3cff44ecf1a4dd35c78d4584b2065",
+    "zipIntegrity": "passed",
+    "addonSourceFilesMatched": 965,
+    "sourceMismatches": 0
+  },
+  "timing": {
+    "source": "Windows QueryInterruptTimePrecise via public API-set realtime-l1-1-1",
+    "units": "integer ns converted from 100 ns units",
+    "realWindowsReads": "100 increasing/nondecreasing calls verified; no physical sleep or system clock modification",
+    "fakeClockCases": [
+      "state changes",
+      "laps",
+      "queries",
+      "365 days and 100 pause/resume cycles",
+      "1200 laps",
+      "wall time independence",
+      "simulated 8 hour sleep jump",
+      "running and paused restart",
+      "negative/corrupt values"
+    ],
+    "restartPolicy": "Restore running as paused at last checkpoint, announce; never invent elapsed time while NVDA was absent; clean shutdown checkpoints; crash may lose time since last state/lap write"
+  },
+  "gestures": {
+    "approval": "Owner approved deferred selection with NVDA original multiPressTimeout; only stopwatch commands changed",
+    "map": {
+      "NVDA+J": [
+        "toggle",
+        "current elapsed",
+        "status/elapsed/count"
+      ],
+      "NVDA+Shift+J": [
+        "lap",
+        "last lap",
+        "confirmed paused reset"
+      ],
+      "NVDA+Alt+J": [
+        "open dialog"
+      ]
+    },
+    "engineAudit": "Actual executeScript/getLastScriptRepeatCount bytecode from installed NVDA 2026.3, outside NVDA with minimal dependencies; six subcases cover two maps and three repeat counts; NOT live keys",
+    "shutdownCancellation": "tested, including stale and duplicate callback suppression",
+    "conflict": "Installed NVDA 2026.3 binds NVDA+Alt+J to script_decreaseBrailleAutoScrollRate. Requested map preserved, reassignable. No globalCommands constant for the other two gestures. User/add-on overrides not audited.",
+    "latency": "One native multiPressTimeout after last press; start/lap captured at action execution before disk/audio/speech; standalone commands/buttons do not defer"
+  },
+  "audio": {
+    "generatedPCM": "5 reproducible mono 22050 Hz 16-bit WAVs; amplitude <=6500; 10 ms attack/release",
+    "start": "440 Hz/500 ms, silence/100 ms, 550 Hz/500 ms, silence/100 ms, 660 Hz/1000 ms = 2.2 s",
+    "pause": "550/100 + 440/140 ms",
+    "resume": "440/100 + 660/140 ms",
+    "lap": "550/90 + silence/70 + 550/90 ms (sample rounding <0.1 ms)",
+    "reset": "330/180 ms",
+    "digitalTests": "passed: PCM bytes/duration/amplitude/zero endpoints/distinctness; shared background streaming/cancel/automatic priority; state capture before slow output",
+    "humanListening": "not performed; owner approval pending",
+    "existingAlarmChanged": false
+  },
+  "liveNVDA": {
+    "installedVersionAudited": "2026.3",
+    "minimumDeclaredVersion": "2026.1.0",
+    "liveMinimumVersionTest": "not performed",
+    "keyboardArEn": "not performed",
+    "speechBraille": "not performed",
+    "focusAndTab": "not performed",
+    "installAndUpgrade": "not performed; archive/source/manifest checks passed only",
+    "physicalSleep": "not performed",
+    "computerUse": "App inventory and list_windows returned no NVDA target. launch_app on returned NVDA id reported: launched app did not expose a targetable window. Existing NVDA was not replaced and personal configuration was not modified."
+  },
+  "cleanup": {
+    "plan": "docs/stopwatch_package_cleanup.json",
+    "syncFolderStatus": "completed: 21 superseded packages removed; historic delivery.json retained"
+  },
+  "synchronization": {
+    "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+    "status": "local copy verified by SHA-256; cloud upload not verified",
+    "cloudUploadVerified": false,
+    "matchedFiles": 37
+  },
+  "git": {
+    "commit": "Final local commit recorded in Git log and final response (self-referential hash not embedded)",
+    "push": false,
+    "preexistingUntrackedPreserved": ".task-4.1-request.txt",
+    "upstream": "none configured for current branch"
+  }
+}

@@ -1,3 +1,7 @@
+## 5.0.0-dev7 — 2026-11-01
+
+- Close personal alarm task 1.1 following owner acceptance. Add independent stopwatch, laps, accessible dialog, atomic recovery, deferred native-repeat commands and cancellable confirmation previews. Live stopwatch acceptance remains pending.
+
 ## 5.0.0-dev6 — Personal alarm corrective follow-up (local development)
 
 - Clarify Arabic validation, storage, interruption, stop and snooze messages; announce the saved and scheduled snooze duration through the shared duration formatter.

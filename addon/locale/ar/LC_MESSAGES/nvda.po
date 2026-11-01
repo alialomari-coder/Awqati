@@ -4619,3 +4619,165 @@ msgstr "أدخل عددًا صحيحًا موجبًا للغفوات، أو اخ
 
 msgid "The changes were saved, but the alarm schedule could not be updated. Restart NVDA before relying on the changed alarms."
 msgstr "تم حفظ التغييرات، لكن تعذر تحديث جدول المنبهات. أعد تشغيل NVDA قبل الاعتماد على المنبهات المعدلة."
+
+msgid "Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."
+msgstr "اضغط مرة لبدء ساعة الإيقاف أو إيقافها مؤقتًا أو استئنافها، ومرتين للزمن المنقضي، وثلاثًا للحالة. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
+
+msgid "Press once to record a lap, twice for the last lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."
+msgstr "اضغط مرة لتسجيل جولة، ومرتين لآخر جولة، وثلاثًا لتصفير ساعة الإيقاف المتوقفة مؤقتًا مع التأكيد. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
+
+msgid "Open stopwatch."
+msgstr "فتح ساعة الإيقاف."
+
+msgid "Copy stopwatch results."
+msgstr "نسخ نتائج ساعة الإيقاف."
+
+msgid "Reset stopwatch with confirmation."
+msgstr "تصفير ساعة الإيقاف مع التأكيد."
+
+msgid "Announce stopwatch status."
+msgstr "الإعلان عن حالة ساعة الإيقاف."
+
+msgid "Announce stopwatch lap count."
+msgstr "الإعلان عن عدد جولات ساعة الإيقاف."
+
+msgid "Record stopwatch lap."
+msgstr "تسجيل جولة في ساعة الإيقاف."
+
+msgid "Start, pause or resume stopwatch."
+msgstr "بدء ساعة الإيقاف أو إيقافها مؤقتًا أو استئنافها."
+
+msgid "Announce stopwatch elapsed time."
+msgstr "الإعلان عن الزمن المنقضي لساعة الإيقاف."
+
+msgid "Announce last stopwatch lap."
+msgstr "الإعلان عن آخر جولة لساعة الإيقاف."
+
+msgid "Open stopwatch"
+msgstr "فتح ساعة الإيقاف"
+
+msgid "Stopwatch preferences could not be read. The existing file was preserved."
+msgstr "تعذرت قراءة تفضيلات ساعة الإيقاف. تم الاحتفاظ بالملف الموجود دون تغيير."
+
+msgid "The stopwatch was restored paused at its last saved value. Time while NVDA was closed was not added."
+msgstr "استُعيدت ساعة الإيقاف متوقفة مؤقتًا عند آخر قيمة محفوظة. لم تُضف مدة إغلاق NVDA."
+
+msgid "Stopwatch data could not be read. The existing file was preserved; other Awqati features remain available."
+msgstr "تعذرت قراءة بيانات ساعة الإيقاف. تم الاحتفاظ بالملف الموجود دون تغيير، وتبقى وظائف أوقاتي الأخرى متاحة."
+
+msgid "The stopwatch change could not be saved. The previous state was preserved."
+msgstr "تعذر حفظ التغيير في ساعة الإيقاف. تم الاحتفاظ بالحالة السابقة."
+
+msgid "A lap can only be recorded while the stopwatch is running. The safety limit is 100000 laps."
+msgstr "لا يمكن تسجيل جولة إلا أثناء تشغيل ساعة الإيقاف. حد الحماية مئة ألف جولة."
+
+msgid "Stopwatch preferences could not be saved. The previous preference was preserved."
+msgstr "تعذر حفظ تفضيلات ساعة الإيقاف. تم الاحتفاظ بالتفضيل السابق."
+
+msgid "Stopwatch tones are unavailable during an Awqati alert."
+msgstr "نغمات ساعة الإيقاف غير متاحة أثناء تنبيه من أوقاتي."
+
+msgid "Stopwatch started."
+msgstr "بدأت ساعة الإيقاف."
+
+msgid "Stopwatch paused."
+msgstr "توقفت ساعة الإيقاف مؤقتًا."
+
+msgid "Stopwatch resumed."
+msgstr "استُؤنفت ساعة الإيقاف."
+
+msgid "Lap {number}: {duration}. Total: {total}."
+msgstr "الجولة {number}: {duration}. الزمن الإجمالي: {total}."
+
+msgid "No laps have been recorded."
+msgstr "لا توجد جولات مسجلة."
+
+msgid "Total elapsed: {time}."
+msgstr "الزمن المنقضي: {time}."
+
+msgid "{state}. Total elapsed: {time}. Recorded laps: {count}."
+msgstr "{state}. الزمن المنقضي: {time}. عدد الجولات المسجلة: {count}."
+
+msgid "Recorded laps: {count}."
+msgstr "عدد الجولات المسجلة: {count}."
+
+msgid "Pause the stopwatch before resetting it."
+msgstr "أوقف ساعة الإيقاف مؤقتًا قبل تصفيرها."
+
+msgid "The stopwatch has not started."
+msgstr "لم تبدأ ساعة الإيقاف."
+
+msgid "Reset the stopwatch and delete all recorded laps?"
+msgstr "هل تريد تصفير ساعة الإيقاف وحذف جميع الجولات المسجلة؟"
+
+msgid "Stopwatch"
+msgstr "ساعة الإيقاف"
+
+msgid "Stopwatch reset."
+msgstr "تم تصفير ساعة الإيقاف."
+
+msgid "Stopwatch results copied."
+msgstr "تم نسخ نتائج ساعة الإيقاف."
+
+msgid "Stopwatch results could not be copied."
+msgstr "تعذر نسخ نتائج ساعة الإيقاف."
+
+msgid "Elapsed time"
+msgstr "الزمن المنقضي"
+
+msgid "Start"
+msgstr "بدء"
+
+msgid "Record lap"
+msgstr "تسجيل جولة"
+
+msgid "Reset stopwatch"
+msgstr "تصفير ساعة الإيقاف"
+
+msgid "Recorded laps"
+msgstr "الجولات المسجلة"
+
+msgid "Lap number"
+msgstr "رقم الجولة"
+
+msgid "Lap duration"
+msgstr "مدة الجولة"
+
+msgid "Total elapsed"
+msgstr "الزمن الإجمالي"
+
+msgid "Copy results"
+msgstr "نسخ النتائج"
+
+msgid "Confirmation sounds"
+msgstr "أصوات التأكيد"
+
+msgid "Preview tone"
+msgstr "النغمة المراد تجربتها"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Resume"
+msgstr "استئناف"
+
+msgid "Play preview"
+msgstr "تشغيل المعاينة"
+
+msgid "Tones only"
+msgstr "نغمات فقط"
+
+msgid "Tones and speech"
+msgstr "نغمات ونطق"
+
+msgid "No confirmation sounds"
+msgstr "دون أصوات تأكيد"
+
+msgid "Not started"
+msgstr "لم تبدأ"
+
+msgid "Running"
+msgstr "قيد التشغيل"
+
+msgid "Paused"
+msgstr "متوقفة مؤقتًا"
