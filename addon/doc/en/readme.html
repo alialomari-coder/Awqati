@@ -281,5 +281,8 @@
 <li>Install development packages through NVDA Add-on Store/Manage add-ons and restart. Disable or remove Awqati through the same manager. Alarm data is saved separately in awqati/personal_alarms.json within the NVDA configuration directory; upgrading does not change the 4.0 settings schema.</li>
 </ul>
 <p>This is a local development build. Final keyboard and bilingual NVDA UI acceptance remains open. The owner approved the derived eleven-second alarm sound after listening.</p>
+<h3>Corrective update: personal alarm commands</h3>
+<p>NVDA+F8 now announces the next alarm on the first press, the enabled count on the second, snoozes on the third, and stops on the fourth. Each press takes effect immediately through NVDA's native repeat handling, so a four-press sequence can snooze on the third press before stopping on the fourth. Stop also cancels the most recently snoozed pending cycle in the same session when no personal alarm is ringing. Independent Stop and Snooze commands remain assignable without default gestures. NVDA+Alt+F8 is unchanged.</p>
+<p>Snooze success states the actual saved and scheduled duration. Missing alarms, unavailable snooze, read errors and write failures have distinct messages. The native multiple-selection weekday list is retained; selected-state wording is controlled by NVDA. No additional speech is injected. The internal snooze-count limit remains 1000000; values beyond it are rejected without displaying this implementation limit in validation messages.</p>
 </body>
 </html>

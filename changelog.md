@@ -1,3 +1,10 @@
+## 5.0.0-dev6 — Personal alarm corrective follow-up (local development)
+
+- Clarify Arabic validation, storage, interruption, stop and snooze messages; announce the saved and scheduled snooze duration through the shared duration formatter.
+- Extend NVDA+F8 to immediate next/count/snooze/stop actions using NVDA native repeat counts. The owner explicitly accepted earlier actions taking effect before later presses. Preserve the independent commands and other gestures.
+- Stop can cancel the most recently snoozed pending cycle. Keep the native weekday list without synthetic speech; document NVDA's selected-state filtering and live-test limits.
+- Preserve the approved alarm audio and prior packages. No release publication.
+
 # Awqati changes
 
 ## 4.0.0 — owner-acceptance candidate

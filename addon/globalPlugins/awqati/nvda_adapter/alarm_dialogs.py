@@ -25,6 +25,7 @@ DURATION_NAMES = (N_("30 seconds"), N_("One minute"), N_("Two minutes"), N_("Fiv
 SNOOZE_NAMES = (N_("One minute"), N_("Two minutes"), N_("Five minutes"), N_("Ten minutes"), N_("Fifteen minutes"), N_("Thirty minutes"))
 OUTCOME_LABELS = {
     "interruptedByPrayer": N_("Last cycle interrupted by a prayer alert."),
+    "interruptedByTimeAlert": N_("Last cycle interrupted by a higher-priority time alert."),
     "expiredInQueue": N_("Last cycle expired while waiting for another alert."),
     "expiredSnooze": N_("The previous snooze expired."),
     "quietHours": N_("Last cycle suppressed by quiet hours."),
@@ -34,6 +35,15 @@ OUTCOME_LABELS = {
 
 def set_direction(window):
     window.SetLayoutDirection(wx.Layout_RightToLeft if is_rtl_language(languageHandler.getLanguage()) else wx.Layout_LeftToRight)
+
+
+def reschedule_saved_changes(parent, runtime):
+    """A scheduling failure after persistence must never be called a failed save."""
+    try:
+        runtime.alarms_changed()
+    except (OSError, ValueError, RuntimeError):
+        wx.MessageBox(_("The changes were saved, but the alarm schedule could not be updated. Restart NVDA before relying on the changed alarms."),
+            _("Personal alarm error"), wx.OK | wx.ICON_ERROR, parent)
 
 
 def next_alarm_text(runtime):
@@ -220,7 +230,7 @@ class AlarmEditor(wx.Dialog):
             if limit is not None and not 1 <= limit <= 1000000:
                 raise ValueError()
         except ValueError:
-            self.error(_("Enter a snooze count between 1 and 1000000, or choose unlimited."), self.limit)
+            self.error(_("Enter a positive whole number of snoozes, or choose unlimited."), self.limit)
             return
         name = self.name.GetValue().strip()
         if not name:
@@ -246,7 +256,7 @@ class AlarmEditor(wx.Dialog):
             self.error(_("The alarm could not be saved. Existing data has been preserved."), self.name)
             return
         self.staging.complete(commit)  # No global cleanup: settings and other alarms own files too.
-        self.runtime.alarms_changed()
+        reschedule_saved_changes(self, self.runtime)
         self.saved = True
         self.EndModal(wx.ID_OK)
 
@@ -287,7 +297,10 @@ class AlarmManager(wx.Dialog):
         self.runtime = runtime
         outer = wx.BoxSizer(wx.VERTICAL)
         if runtime.alarms.storage_error:
-            outer.Add(wx.StaticText(self, label=_("Personal alarm storage needs recovery. Existing data has been preserved.")), 0, wx.ALL, 12)
+            message = (_("Some personal alarm data could not be read. Existing data has been preserved unchanged.")
+                if runtime.alarms.repository.read_only else
+                _("Personal alarm data could not be saved safely. Automatic personal alarms are paused; existing files are preserved. Other Awqati alerts remain available."))
+            outer.Add(wx.StaticText(self, label=message), 0, wx.ALL, 12)
         self.list = wx.ListBox(self, name=_("Saved personal alarms"))
         outer.Add(self.list, 1, wx.ALL | wx.EXPAND, 12)
         row = wx.FlexGridSizer(cols=2, hgap=8, vgap=8)
@@ -352,9 +365,10 @@ class AlarmManager(wx.Dialog):
     def change(self, operation):
         try:
             operation()
-            self.runtime.alarms_changed()
         except (OSError, ValueError):
             wx.MessageBox(_("The alarm could not be saved. Existing data has been preserved."), _("Personal alarm error"), wx.OK | wx.ICON_ERROR, self)
+        else:
+            reschedule_saved_changes(self, self.runtime)
         self.refresh()
         self.list.SetFocus()
 

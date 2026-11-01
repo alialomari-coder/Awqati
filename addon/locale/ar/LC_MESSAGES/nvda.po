@@ -4459,7 +4459,7 @@ msgid "The sound file could not be loaded. Choose a valid PCM WAV file."
 msgstr "تعذر تحميل الملف الصوتي. اختر ملف WAV صالحًا بترميز PCM."
 
 msgid "Specify an alarm time and at least one day of the week."
-msgstr "يجب تحديد وقت المنبه ويوم واحد على الأقل من أيام الأسبوع."
+msgstr "يجب تحديد وقت المنبه واختيار يوم واحد على الأقل من أيام الأسبوع"
 
 msgid "Enter a valid alarm time: hour 0–23 and minute 0–59."
 msgstr "يجب إدخال وقت صحيح للمنبه: الساعة من 0 إلى 23، والدقيقة من 0 إلى 59."
@@ -4471,13 +4471,13 @@ msgid "Wait for the sound file to finish loading."
 msgstr "انتظر حتى يكتمل تحميل الملف الصوتي."
 
 msgid "Enter a snooze count between 1 and 1000000, or choose unlimited."
-msgstr "أدخل عدد غفوات من 1 إلى 1000000، أو اختر دون حد."
+msgstr "أدخل عددًا صحيحًا موجبًا للغفوات، أو اختر دون حد"
 
 msgid "Personal alarm"
 msgstr "منبه شخصي"
 
 msgid "The alarm could not be saved. Existing data has been preserved."
-msgstr "تعذر حفظ المنبه. احتُفظ بالبيانات السابقة."
+msgstr "تعذر حفظ المنبه. تم الاحتفاظ بالبيانات السابقة"
 
 msgid "Personal Alarms"
 msgstr "إدارة المنبهات الشخصية"
@@ -4537,7 +4537,7 @@ msgid "Stop the current personal alarm."
 msgstr "إيقاف المنبه الجاري."
 
 msgid "Personal alarm stopped."
-msgstr "أُوقف المنبه الشخصي."
+msgstr "تم إيقاف المنبه الجاري"
 
 msgid "No personal alarm is active."
 msgstr "لا يوجد منبه شخصي نشط."
@@ -4567,10 +4567,10 @@ msgid "Personal alarm data could not be saved or restored safely. Personal alarm
 msgstr "تعذر حفظ بيانات المنبهات الشخصية أو استعادتها بأمان. أُوقفت المنبهات الشخصية مؤقتًا مع الاحتفاظ بالملفات السابقة. تظل تنبيهات أوقاتي الأخرى متاحة."
 
 msgid "The snooze could not be saved. The alarm has not been postponed."
-msgstr "تعذر حفظ الغفوة. لم يُؤجل المنبه."
+msgstr "تعذر حفظ الغفوة. لن يتم تأجيل المنبه"
 
 msgid "Last cycle interrupted by a prayer alert."
-msgstr "قوطعت الدورة السابقة لتنبيه صلاة."
+msgstr "توقف رنين المنبه السابق بسبب تنبيه الصلاة"
 
 msgid "Last cycle expired while waiting for another alert."
 msgstr "انتهت صلاحية الدورة السابقة أثناء انتظار تنبيه آخر."
@@ -4586,3 +4586,36 @@ msgstr "تحتاج حالة هذا المنبه إلى الاسترداد قبل
 
 msgid "Personal alarm storage needs recovery. Existing data has been preserved."
 msgstr "تحتاج بيانات المنبهات الشخصية إلى الاسترداد. احتُفظ بالبيانات السابقة."
+
+msgid "Some personal alarm data could not be read. Existing data has been preserved unchanged."
+msgstr "تعذر قراءة بعض بيانات المنبهات الشخصية. تم الاحتفاظ بالبيانات السابقة دون تغيير"
+
+msgid "Personal alarm data could not be saved safely. Automatic personal alarms are paused; existing files are preserved. Other Awqati alerts remain available."
+msgstr "تعذر حفظ بيانات المنبهات الشخصية بأمان. أُوقفت المنبهات الشخصية مؤقتًا مع الاحتفاظ بالملفات السابقة. تظل تنبيهات أوقاتي الأخرى متاحة."
+
+msgid "Personal alarm snoozed. The alarm will ring again in {duration}."
+msgstr "تم تفعيل الغفوة. سيعود المنبه بعد {duration}"
+
+msgid "Snooze is unavailable. It may be disabled or exhausted."
+msgstr "الغفوة غير متاحة. قد تكون معطلة أو استُنفد عددها"
+
+msgid "There is no current personal alarm to snooze."
+msgstr "لا يوجد منبه جارٍ لتأجيله"
+
+msgid "Thirty minutes after a preposition"
+msgstr "ثلاثين دقيقة"
+
+msgid "Last cycle interrupted by a higher-priority time alert."
+msgstr "توقف رنين المنبه السابق بسبب تنبيه وقت ذي أولوية أعلى."
+
+msgid "The pending snooze could not be cancelled. No successful stop was recorded."
+msgstr "تعذر إلغاء الغفوة المعلقة. لم يُسجل نجاح الإيقاف."
+
+msgid "Press once to announce the next personal alarm, twice for the enabled alarm count, three times to snooze, or four times to stop the current alarm. Each press takes effect immediately."
+msgstr "اضغط مرة للإعلان عن المنبه الشخصي القادم، ومرتين لمعرفة عدد المنبهات المفعلة، وثلاث مرات للغفوة، وأربع مرات لإيقاف المنبه الجاري. تُنفذ كل ضغطة فورًا."
+
+msgid "Enter a positive whole number of snoozes, or choose unlimited."
+msgstr "أدخل عددًا صحيحًا موجبًا للغفوات، أو اختر دون حد"
+
+msgid "The changes were saved, but the alarm schedule could not be updated. Restart NVDA before relying on the changed alarms."
+msgstr "تم حفظ التغييرات، لكن تعذر تحديث جدول المنبهات. أعد تشغيل NVDA قبل الاعتماد على المنبهات المعدلة."

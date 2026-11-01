@@ -163,8 +163,10 @@ class PersonalAlarmService:
         try:
             if identity in self.alarms:
                 state = deepcopy(self.state)
-                state.setdefault(identity, {}).update(outcome=outcome)
-                self._commit(dict(self.alarms), state)
+                row = state.setdefault(identity, {})
+                if row.get("outcome") != outcome:
+                    row.update(outcome=outcome)
+                    self._commit(dict(self.alarms), state)
         finally:
             if self.active and self.active.event_id == event.event_id:
                 self.active = None
@@ -198,6 +200,16 @@ class PersonalAlarmService:
         state = deepcopy(self.state)
         state[identity].update(snooze=(utc(now) + timedelta(minutes=alarm.snooze_minutes)).isoformat(),
             count=count + 1, outcome="snoozed")
+        self._commit(dict(self.alarms), state)
+        return True
+
+    def cancel_snooze(self, identity, expected_when):
+        """Stop only the pending cycle created by the last successful snooze."""
+        row = self.state.get(identity, {})
+        if not expected_when or row.get("snooze") != expected_when:
+            return False
+        state = deepcopy(self.state)
+        state[identity].update(snooze=None, outcome="stopped")
         self._commit(dict(self.alarms), state)
         return True
 

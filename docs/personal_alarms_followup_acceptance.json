@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-01",
+  "build": "5.0.0-dev6",
+  "baseCommit": "02c14c3",
+  "branch": "codex/5.0-personal-alarms",
+  "ownerDecision": "Immediate execution accepted, including snooze on third press before fourth. No custom timer or new repeat counter.",
+  "automatedTests": {
+    "passed": 880,
+    "failed": 0,
+    "newFollowupTests": 18,
+    "gate": "ALL REQUIRED CHECKS PASSED"
+  },
+  "nativeEngineAudit": {
+    "method": "Actual executeScript/getLastScriptRepeatCount code from installed NVDA 2026.3 library.zip, executed outside the NVDA process with minimal dependencies. No keyboard injection or live NVDA acceptance claimed.",
+    "results": [
+      {
+        "language": "ar",
+        "repeatCounts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "messages": [
+          "next alarm",
+          "عدد المنبهات الشخصية المفعلة: 1.",
+          "تم تفعيل الغفوة. سيعود المنبه بعد خمس دقائق",
+          "تم إيقاف المنبه الجاري"
+        ],
+        "pendingSnoozeCancelled": true
+      },
+      {
+        "language": "en",
+        "repeatCounts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "messages": [
+          "next alarm",
+          "Enabled personal alarms: 1.",
+          "Personal alarm snoozed. The alarm will ring again in 5 minutes.",
+          "Personal alarm stopped."
+        ],
+        "pendingSnoozeCancelled": true
+      }
+    ],
+    "errors": []
+  },
+  "liveNvda": {
+    "performedThisFollowup": false,
+    "keyboardAndSpeechArabic": "Not executed",
+    "keyboardAndSpeechEnglish": "Not executed",
+    "installOrUpgrade": "Not executed",
+    "reason": "Previous Computer Use app-access restrictions are recorded in task 1.1. No new bypass attempt or alternative launcher/control method used. Native engine audit ran outside NVDA and is not counted as live acceptance."
+  },
+  "weekdays": {
+    "controlChanged": false,
+    "manualSpeechAdded": false,
+    "sourceEvidence": "Installed NVDA 2026.3 _processPositiveStates drops SELECTED for selectable LISTITEM on non-CHANGE reasons. Native selection/state-change speech remains NVDA-owned.",
+    "liveStatesReadThisFollowup": false,
+    "ownerReport": "dev5 used several times and alarms work efficiently; repeat-every list works with asymmetric selected/unselected wording."
+  },
+  "package": {
+    "path": "dist/awqati-5.0.0-dev6.nvda-addon",
+    "size": 13900746,
+    "sha256": "98a2f6595fe4c53d81c1d014066634feb8f29cd1c08bd0488ff06068ca826094",
+    "sourceMismatches": 0
+  },
+  "approvedAudio": {
+    "unchanged": true,
+    "sha256": "6aad549639847a80ed4dce0b14309c1c3ca2fb0e19d30ae696730cbafe5f1753"
+  },
+  "priorPackages": "4.0.0 and dev5 restored byte-identical after clean build; no previous package deleted",
+  "sync": {
+    "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+    "copiedFiles": 20,
+    "mismatches": 0,
+    "cloudUploadVerified": false,
+    "priorPackagesDeleted": false
+  }
+}

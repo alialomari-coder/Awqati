@@ -27,7 +27,7 @@ class AwqatiRuntime:
 
 	def __init__(self, settings, now, zones, prayers, *, user_data_root: Path,
 			addon_root: Path, language_provider, on_error, on_alarm_fallback=None,
-			on_alarm_data_error=None) -> None:
+			on_alarm_data_error=None, on_alarm_read_error=None) -> None:
 		self.settings, self.now, self.zones = settings, now, zones
 		runtime_settings = lambda: settings.runtime_settings
 		self._alarm_error_reported = False
@@ -37,8 +37,18 @@ class AwqatiRuntime:
 				self._alarm_error_reported = True
 				compat.call_after(on_alarm_data_error)
 		self._alarm_error = alarm_error
-		self.alarms = PersonalAlarmService(AlarmRepository(user_data_root / "personal_alarms.json", alarm_error),
-			ComputerTimezone(zones), now, alarm_error)
+		self._alarm_read_error_reported = False
+		def read_error(error):
+			on_error(error)
+			notice = on_alarm_read_error or on_alarm_data_error
+			if not self._alarm_read_error_reported and notice:
+				self._alarm_read_error_reported = True
+				compat.call_after(notice)
+		self.alarms = PersonalAlarmService(AlarmRepository(user_data_root / "personal_alarms.json", read_error),
+			ComputerTimezone(zones), now, read_error)
+		self.alarms.diagnostic = alarm_error  # Subsequent diagnostics are write failures.
+		self.last_snooze_minutes = None
+		self._last_snooze = None
 		self.source = CombinedAlarmSource(PrayerClockRebuildSource.from_services(runtime_settings, prayers, zones), self.alarms)
 		def local_time(instant):
 			stored = settings.runtime_settings.location
@@ -118,16 +128,37 @@ class AwqatiRuntime:
 	def stop_alarm(self):
 		current = self.presenter.current
 		if not current or current.event_type is not AlertEventType.PERSONAL_ALARM:
+			if self._last_snooze and self.alarms.cancel_snooze(*self._last_snooze):
+				self._last_snooze = None
+				self.alarms_changed()
+				return True
 			return False
 		self.presenter.cancel_current()
 		self.alarms_changed()
 		return True
 
 	def snooze_alarm(self):
-		if not self.alarms.snooze(self.now.now()):
+		self.last_snooze_minutes = None
+		self._last_snooze = None
+		event = self.alarms.active
+		started_at = self.now.now()
+		if not self.settings.runtime_settings.general.all_automatic_alerts_enabled:
 			return False
+		if not self.alarms.snooze(started_at):
+			return False
+		identity = event.metadata["alarm_id"]
+		deadline = self.alarms.state[identity]["snooze"]
+		from datetime import datetime
+		delay = (datetime.fromisoformat(deadline) - utc(started_at)).total_seconds()
 		self.presenter.cancel_current(outcome="snoozed")
 		self.alarms_changed()
+		when = type(started_at)(datetime.fromisoformat(deadline))
+		pending_event = self.alarms._event(self.alarms.alarms[identity], when, snooze=True)
+		if pending_event.event_id not in self.scheduler._events:
+			self.alarms.cancel_snooze(identity, deadline)
+			return False
+		self._last_snooze = (identity, deadline)
+		self.last_snooze_minutes = int(delay // 60)
 		return True
 
 	def _reschedule(self) -> None:

@@ -23,7 +23,7 @@ from ..application import (
 	first_run_location_required,
 )
 from ..domain import (
-	AfghanSolarHijriProvider, CalendarId, ClockType, GregorianProvider, PersianSolarHijriProvider,
+	AfghanSolarHijriProvider, AlertEventType, CalendarId, ClockType, GregorianProvider, PersianSolarHijriProvider,
 	PrayerCalculationRequest, PrayerCorrections, PrayerEventName, PrayerName,
 	SaudiSolarHijriProvider, SettingsValidationError,
 )
@@ -41,6 +41,7 @@ from . import compat
 from .commands import CommandContent
 from .runtime import AwqatiRuntime
 from .alarm_dialogs import AlarmManager, next_alarm_text
+from .duration_formatter import format_minutes
 from .settings_panel import AwqatiSettingsPanel
 from .settings_sections import supported_language
 from .text_dialog import SelectableTextDialog
@@ -115,7 +116,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			addon_root=addon_root, language_provider=self._language,
 			on_error=lambda error: logHandler.log.error("Awqati runtime error: %s", error),
 			on_alarm_fallback=lambda: ui.message(_("A personal alarm sound is unavailable. The default sound will be used.")),
-			on_alarm_data_error=lambda: ui.message(_("Personal alarm data could not be saved or restored safely. Personal alarms are paused; existing files are preserved. Other Awqati alerts remain available.")))
+			on_alarm_data_error=lambda: ui.message(_("Personal alarm data could not be saved safely. Automatic personal alarms are paused; existing files are preserved. Other Awqati alerts remain available.")),
+			on_alarm_read_error=lambda: ui.message(_("Some personal alarm data could not be read. Existing data has been preserved unchanged.")))
 		updates = DataUpdateService(
 			DATA_UPDATE_MANIFEST_URL,
 			HttpsTransport(),
@@ -287,19 +289,37 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_personalAlarms(self, gesture):
 		wx.CallAfter(self._showAlarms)
 
-	@scriptHandler.script(description=_("Press once to announce the next personal alarm or twice to announce the enabled alarm count."), category=CATEGORY, gesture="kb:NVDA+f8")
+	@scriptHandler.script(description=_("Press once to announce the next personal alarm, twice for the enabled alarm count, three times to snooze, or four times to stop the current alarm. Each press takes effect immediately."), category=CATEGORY, gesture="kb:NVDA+f8")
 	def script_personalAlarmInfo(self, gesture):
 		self._press((lambda: ui.message(next_alarm_text(self._runtime)),
-			lambda: ui.message(_("Enabled personal alarms: {count}.").format(count=sum(alarm.enabled for alarm in self._runtime.alarms.alarms.values())))))
+			lambda: ui.message(_("Enabled personal alarms: {count}.").format(count=sum(alarm.enabled for alarm in self._runtime.alarms.alarms.values()))),
+			self._snoozePersonalAlarm, self._stopPersonalAlarm))
 
 	@scriptHandler.script(description=_("Stop the current personal alarm."), category=CATEGORY)
 	def script_stopPersonalAlarm(self, gesture):
-		ui.message(_("Personal alarm stopped.") if self._runtime.stop_alarm() else _("No personal alarm is active."))
+		self._stopPersonalAlarm()
 
 	@scriptHandler.script(description=_("Snooze the current personal alarm."), category=CATEGORY)
 	def script_snoozePersonalAlarm(self, gesture):
+		self._snoozePersonalAlarm()
+
+	def _stopPersonalAlarm(self):
 		try:
-			ui.message(_("Personal alarm snoozed.") if self._runtime.snooze_alarm() else _("No active personal alarm can be snoozed; snooze may be disabled or exhausted."))
+			ui.message(_("Personal alarm stopped.") if self._runtime.stop_alarm() else _("No personal alarm is active."))
+		except OSError:
+			ui.message(_("The pending snooze could not be cancelled. No successful stop was recorded."))
+
+	def _snoozePersonalAlarm(self):
+		current = self._runtime.presenter.current
+		if current is None or current.event_type is not AlertEventType.PERSONAL_ALARM:
+			ui.message(_("There is no current personal alarm to snooze."))
+			return
+		try:
+			if self._runtime.snooze_alarm():
+				duration = format_minutes(self._runtime.last_snooze_minutes, _, oblique=True, spell_out=True)
+				ui.message(_("Personal alarm snoozed. The alarm will ring again in {duration}.").format(duration=duration))
+			else:
+				ui.message(_("Snooze is unavailable. It may be disabled or exhausted."))
 		except OSError:
 			ui.message(_("The snooze could not be saved. The alarm has not been postponed."))
 
