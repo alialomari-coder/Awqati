@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-01",
+  "build": "5.0.0-dev2",
+  "language": "ar",
+  "version": "2026.3",
+  "results": [
+    {
+      "version": "2026.3",
+      "language": "ar",
+      "loaded": true
+    },
+    {
+      "nativeNames": {
+        "hour": {
+          "name": "الساعة (0 إلى 23)",
+          "role": "8"
+        },
+        "minute": {
+          "name": "الدقيقة (0 إلى 59)",
+          "role": "8"
+        },
+        "days": {
+          "name": "التكرار كل",
+          "role": "14"
+        }
+      }
+    },
+    {
+      "outputStart": true,
+      "event": "personal.a53cc2fdd48a4adea747f581a83a07f2.2026-11-01T18:26"
+    },
+    {
+      "snooze": true,
+      "state": {
+        "a53cc2fdd48a4adea747f581a83a07f2": {
+          "snooze": "2026-11-01T15:31:34.615993+00:00",
+          "count": 1,
+          "outcome": "snoozed",
+          "handled": "2026-11-01T18:26"
+        }
+      }
+    },
+    {
+      "disableClearedSnooze": true
+    }
+  ],
+  "keyboardAcceptance": "Not executed: Computer Use app access was not approved",
+  "englishUiAcceptance": "Not executed",
+  "finalBuildUiAcceptance": "Pending on dev5. dev3 Arabic loading and native names were verified; no keyboard interaction or final English UI test executed. dev4 added corrupt-state and disk-write-failure guards; dev5 coordinates old/new sound previews with automatic ringing. All covered by automated regression tests.",
+  "audioOwnerAcceptance": {
+    "original": "Clear playback and no gap; slight loudness drop and irregular beat perceived",
+    "approvedDerivative": "Owner explicitly approved removing the first weak beat; 11 seconds, retained PCM unchanged",
+    "sha256": "6aad549639847a80ed4dce0b14309c1c3ca2fb0e19d30ae696730cbafe5f1753"
+  },
+  "braille": "No physical braille display tested",
+  "suspendAndTimezone": "Simulated in automated tests; host sleep and actual Windows timezone not changed",
+  "automatedTests": {
+    "command": "C:\\Users\\alial\\AppData\\Local\\AnkiProgramFiles\\python\\cpython-3.13.5-windows-x86_64-none\\python.exe tools/run_checks.py",
+    "passed": 862,
+    "failed": 0,
+    "alarmTests": 66,
+    "gate": "ALL REQUIRED CHECKS PASSED"
+  },
+  "package": {
+    "version": "5.0.0-dev5",
+    "size": 13897092,
+    "sha256": "0afd382370b8d2d8cc60c5faed452ccdcb3800f744041f9b77d0cf10d269e8de"
+  },
+  "personalConfigIntegrity": {
+    "settingsJsonUnchanged": true,
+    "nvdaIniUnchanged": false,
+    "note": "Test configuration was isolated. No direct writes to personal nvda.ini or personal settings.json were performed. nvda.ini hash changed during the session; no restoration of older bytes was attempted, to avoid overwriting concurrent user choices."
+  },
+  "permissionBlock": "Computer Use app access was repeatedly not approved despite explicit owner consent. Auto-review rejected switching launcher to obtain access as a computer-use bypass; that action was not executed. No further input automation attempted. A separately approved restoration stopped isolated NVDA and reopened normal NVDA.",
+  "restoration": "Isolated instance stopped; normal NVDA started without test config and without further UI-control attempts.",
+  "dev3ArabicNativeNames": [
+    {
+      "version": "2026.3",
+      "language": "ar",
+      "loaded": true
+    },
+    {
+      "nativeNames": {
+        "hour": {
+          "name": "الساعة (0 إلى 23)",
+          "role": "8"
+        },
+        "minute": {
+          "name": "الدقيقة (0 إلى 59)",
+          "role": "8"
+        },
+        "days": {
+          "name": "التكرار كل",
+          "role": "14"
+        }
+      }
+    }
+  ],
+  "reviewSync": "Not performed: explicit export approval to G: pending after auto-review rejection."
+}

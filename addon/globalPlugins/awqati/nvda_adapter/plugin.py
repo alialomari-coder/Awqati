@@ -40,6 +40,7 @@ from ..infrastructure import (
 from . import compat
 from .commands import CommandContent
 from .runtime import AwqatiRuntime
+from .alarm_dialogs import AlarmManager, next_alarm_text
 from .settings_panel import AwqatiSettingsPanel
 from .settings_sections import supported_language
 from .text_dialog import SelectableTextDialog
@@ -112,7 +113,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._content = CommandContent(settings, now, zones, prayers, clock, calendars, daily, arabian)
 		self._runtime = AwqatiRuntime(settings, now, zones, prayers, user_data_root=root,
 			addon_root=addon_root, language_provider=self._language,
-			on_error=lambda error: logHandler.log.error("Awqati runtime error: %s", error))
+			on_error=lambda error: logHandler.log.error("Awqati runtime error: %s", error),
+			on_alarm_fallback=lambda: ui.message(_("A personal alarm sound is unavailable. The default sound will be used.")),
+			on_alarm_data_error=lambda: ui.message(_("Personal alarm data could not be saved or restored safely. Personal alarms are paused; existing files are preserved. Other Awqati alerts remain available.")))
 		updates = DataUpdateService(
 			DATA_UPDATE_MANIFEST_URL,
 			HttpsTransport(),
@@ -141,6 +144,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			copy_diagnostics=self._actions.copy_diagnostics,
 			check_data_updates=self._actions.check_data_updates,
 			verify_prayer_times=self._actions.verify_online,
+			show_personal_alarms=self._showAlarms,
 		)
 		configure(self._context)
 		if AwqatiSettingsPanel not in NVDASettingsDialog.categoryClasses:
@@ -273,6 +277,32 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@scriptHandler.script(description=_("Toggle quiet hours."), category=CATEGORY)
 	def script_toggleQuietHours(self, gesture): self._toggle("general.quiet_hours.enabled", _("Quiet hours have been enabled."), _("Quiet hours have been disabled."))
+
+	def _showAlarms(self):
+		focus = wx.Window.FindFocus()
+		parent = focus.GetTopLevelParent() if focus else gui.mainFrame
+		AlarmManager.open(parent, self._runtime)
+
+	@scriptHandler.script(description=_("Open personal alarms."), category=CATEGORY, gesture="kb:NVDA+alt+f8")
+	def script_personalAlarms(self, gesture):
+		wx.CallAfter(self._showAlarms)
+
+	@scriptHandler.script(description=_("Press once to announce the next personal alarm or twice to announce the enabled alarm count."), category=CATEGORY, gesture="kb:NVDA+f8")
+	def script_personalAlarmInfo(self, gesture):
+		self._press((lambda: ui.message(next_alarm_text(self._runtime)),
+			lambda: ui.message(_("Enabled personal alarms: {count}.").format(count=sum(alarm.enabled for alarm in self._runtime.alarms.alarms.values())))))
+
+	@scriptHandler.script(description=_("Stop the current personal alarm."), category=CATEGORY)
+	def script_stopPersonalAlarm(self, gesture):
+		ui.message(_("Personal alarm stopped.") if self._runtime.stop_alarm() else _("No personal alarm is active."))
+
+	@scriptHandler.script(description=_("Snooze the current personal alarm."), category=CATEGORY)
+	def script_snoozePersonalAlarm(self, gesture):
+		try:
+			ui.message(_("Personal alarm snoozed.") if self._runtime.snooze_alarm() else _("No active personal alarm can be snoozed; snooze may be disabled or exhausted."))
+		except OSError:
+			ui.message(_("The snooze could not be saved. The alarm has not been postponed."))
+
 
 	def _showDailyInfo(self):
 		self._show_text(_("Daily information"), self._content.daily_info_text(self._language()))

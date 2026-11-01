@@ -402,3 +402,21 @@ This version is a complete rebuild of the add-on formerly known as Prayer Times.
 - Improved date formats.
 - Fixed Lunar Hijri date correction.
 - Added the Syriac month to the full Gregorian format.
+
+
+## Personal alarms in 5.0 development
+
+Open Personal Alarms with NVDA+Alt+F8 or the Manage personal alarms button in the fifth settings section, Alarms and Timers. This task implements personal alarms only.
+
+- Add an alarm, name it, enter an hour (0–23) and minute (0–59), and select at least one weekday. New time fields are empty; 00:00 is valid.
+- The native Repeat every multiple-selection list starts with Sunday. Use arrows to move and Space to toggle a day; Tab and Shift+Tab leave the list. All seven days means daily recurrence. There is no once-only mode.
+- Each alarm independently stores speech/sound, PCM WAV selection, maximum duration, snooze interval and count, and whether to obey quiet hours. The default bypasses quiet hours; the global automatic-alert switch always applies.
+- Speech precedes repeated sound. Stop and Snooze are separate commands under Awqati in NVDA Input Gestures, with no default gestures. NVDA+F8 announces the next alarm; press twice for the enabled count.
+- Stopping ends only the current cycle. Snooze preserves its count and origin; deleting, disabling or editing cancels it. A new weekly occurrence supersedes snoozes from the previous cycle. Duration expiry never creates a snooze.
+- Prayer alerts interrupt personal ringing and record the outcome. Simultaneous personal alarms wait in the same central queue; waits beyond ten minutes expire with a recorded result shown in the manager.
+- Saving an alarm is independent of the settings page's Apply/Cancel draft. Closing the manager leaves scheduling active.
+- Alarms follow the computer's local clock and Windows time zone, independently of the prayer location. Missing DST times advance to the first valid minute; repeated hours run once. Late events and persisted snoozes have a ten-minute grace window. A ringing cycle is not replayed after restarting NVDA.
+- No alert is guaranteed with the computer off or NVDA stopped. No Windows service is installed.
+- Install development packages through NVDA Add-on Store/Manage add-ons and restart. Disable or remove Awqati through the same manager. Alarm data is saved separately in awqati/personal_alarms.json within the NVDA configuration directory; upgrading does not change the 4.0 settings schema.
+
+This is a local development build. Final keyboard and bilingual NVDA UI acceptance remains open. The owner approved the derived eleven-second alarm sound after listening.

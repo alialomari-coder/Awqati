@@ -30,7 +30,7 @@ class Task33SettingsContractTests(unittest.TestCase):
 	def test_sections_are_ordered_and_prayer_is_always_first(self) -> None:
 		self.assertEqual(SECTION_ORDER, (
 			SettingsSection.PRAYER, SettingsSection.CLOCK,
-			SettingsSection.DATE, SettingsSection.ADHKAR,
+			SettingsSection.DATE, SettingsSection.ADHKAR, SettingsSection.ALARMS,
 		))
 		self.assertFalse(hasattr(self.settings, "selected_section"))
 

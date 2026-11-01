@@ -4346,3 +4346,243 @@ msgstr ""
 "وتدعم الإضافة كذلك نظام ساعات الهدوء، والتحكم في تنبيهات المواقيت والتنبيهات القبلية والبعدية تفعيلا وإيقافا.\n"
 "\n"
 "تدعم الإضافة حاليا اللغتين العربية والإنجليزية."
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "Monday"
+msgstr "الاثنين"
+
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+msgid "Thursday"
+msgstr "الخميس"
+
+msgid "Friday"
+msgstr "الجمعة"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "30 seconds"
+msgstr "30 ثانية"
+
+msgid "One minute"
+msgstr "دقيقة واحدة"
+
+msgid "Two minutes"
+msgstr "دقيقتان"
+
+msgid "Five minutes"
+msgstr "خمس دقائق"
+
+msgid "Ten minutes"
+msgstr "عشر دقائق"
+
+msgid "Fifteen minutes"
+msgstr "خمس عشرة دقيقة"
+
+msgid "Thirty minutes"
+msgstr "ثلاثون دقيقة"
+
+msgid "No enabled personal alarms."
+msgstr "لا توجد منبهات شخصية مفعلة."
+
+msgid "Next alarm: {name}; {when}; remaining: {hours} hours and {minutes} minutes."
+msgstr "المنبه القادم: {name}؛ {when}؛ المتبقي: {hours} ساعة و{minutes} دقيقة."
+
+msgid "Edit personal alarm"
+msgstr "تعديل المنبه الشخصي"
+
+msgid "Add personal alarm"
+msgstr "إضافة منبه شخصي"
+
+msgid "Alarm name"
+msgstr "اسم المنبه"
+
+msgid "Hour (0–23)"
+msgstr "الساعة (0 إلى 23)"
+
+msgid "Minute (0–59)"
+msgstr "الدقيقة (0 إلى 59)"
+
+msgid "Repeat every"
+msgstr "التكرار كل"
+
+msgid "Alert method"
+msgstr "طريقة التنبيه"
+
+msgid "Default alarm sound"
+msgstr "صوت المنبه الافتراضي"
+
+msgid "Choose custom sound"
+msgstr "اختيار ملف صوتي مخصص"
+
+msgid "Preview selected sound"
+msgstr "تجربة الصوت المحدد"
+
+msgid "Stop preview"
+msgstr "إيقاف المعاينة"
+
+msgid "Use default sound"
+msgstr "العودة إلى الصوت الافتراضي"
+
+msgid "Playback duration"
+msgstr "مدة التشغيل"
+
+msgid "Enable snooze"
+msgstr "تفعيل الغفوة"
+
+msgid "Snooze duration"
+msgstr "مدة الغفوة"
+
+msgid "Unlimited snoozes"
+msgstr "دون حد"
+
+msgid "Allowed snooze count"
+msgstr "عدد الغفوات المسموح بها"
+
+msgid "Obey quiet hours"
+msgstr "الخضوع لساعات الهدوء"
+
+msgid "Custom sound: {path}"
+msgstr "الصوت المخصص: {path}"
+
+msgid "Personal alarm error"
+msgstr "خطأ في المنبه الشخصي"
+
+msgid "The sound file could not be loaded. Choose a valid PCM WAV file."
+msgstr "تعذر تحميل الملف الصوتي. اختر ملف WAV صالحًا بترميز PCM."
+
+msgid "Specify an alarm time and at least one day of the week."
+msgstr "يجب تحديد وقت المنبه ويوم واحد على الأقل من أيام الأسبوع."
+
+msgid "Enter a valid alarm time: hour 0–23 and minute 0–59."
+msgstr "يجب إدخال وقت صحيح للمنبه: الساعة من 0 إلى 23، والدقيقة من 0 إلى 59."
+
+msgid "Select at least one day from the Repeat every list."
+msgstr "يجب تحديد يوم واحد على الأقل من قائمة التكرار كل."
+
+msgid "Wait for the sound file to finish loading."
+msgstr "انتظر حتى يكتمل تحميل الملف الصوتي."
+
+msgid "Enter a snooze count between 1 and 1000000, or choose unlimited."
+msgstr "أدخل عدد غفوات من 1 إلى 1000000، أو اختر دون حد."
+
+msgid "Personal alarm"
+msgstr "منبه شخصي"
+
+msgid "The alarm could not be saved. Existing data has been preserved."
+msgstr "تعذر حفظ المنبه. احتُفظ بالبيانات السابقة."
+
+msgid "Personal Alarms"
+msgstr "إدارة المنبهات الشخصية"
+
+msgid "Saved personal alarms"
+msgstr "المنبهات الشخصية المحفوظة"
+
+msgid "Add alarm"
+msgstr "إضافة منبه"
+
+msgid "Edit alarm"
+msgstr "تعديل المنبه"
+
+msgid "Delete alarm"
+msgstr "حذف المنبه"
+
+msgid "Enable or disable selected alarm"
+msgstr "تفعيل المنبه المحدد أو تعطيله"
+
+msgid "Enable all alarms"
+msgstr "تفعيل جميع المنبهات"
+
+msgid "Disable all alarms"
+msgstr "تعطيل جميع المنبهات"
+
+msgid "Next alarm"
+msgstr "المنبه القادم"
+
+msgid "{name}; {hour:02d}:{minute:02d}; {days}; {status}; next: {next}"
+msgstr "{name}؛ {hour:02d}:{minute:02d}؛ {days}؛ {status}؛ الموعد القادم: {next}"
+
+msgid "Enabled"
+msgstr "مفعل"
+
+msgid "Disabled"
+msgstr "معطل"
+
+msgid "None"
+msgstr "لا يوجد"
+
+msgid "Select a personal alarm first."
+msgstr "حدد منبهًا شخصيًا أولًا."
+
+msgid "Delete alarm {name}?"
+msgstr "هل تريد حذف المنبه {name}؟"
+
+msgid "Open personal alarms."
+msgstr "فتح نافذة إدارة المنبهات الشخصية."
+
+msgid "Press once to announce the next personal alarm or twice to announce the enabled alarm count."
+msgstr "اضغط مرة للإعلان عن المنبه الشخصي القادم، أو مرتين للإعلان عن عدد المنبهات المفعلة."
+
+msgid "Enabled personal alarms: {count}."
+msgstr "عدد المنبهات الشخصية المفعلة: {count}."
+
+msgid "Stop the current personal alarm."
+msgstr "إيقاف المنبه الجاري."
+
+msgid "Personal alarm stopped."
+msgstr "أُوقف المنبه الشخصي."
+
+msgid "No personal alarm is active."
+msgstr "لا يوجد منبه شخصي نشط."
+
+msgid "Snooze the current personal alarm."
+msgstr "تأجيل المنبه الجاري (غفوة)."
+
+msgid "Personal alarm snoozed."
+msgstr "أُجّل المنبه الشخصي للغفوة."
+
+msgid "No active personal alarm can be snoozed; snooze may be disabled or exhausted."
+msgstr "لا يوجد منبه نشط يقبل الغفوة؛ قد تكون الغفوة معطلة أو استُنفد عددها."
+
+msgid "Alarms and Timers"
+msgstr "المنبهات والمؤقتات"
+
+msgid "Manage personal alarms"
+msgstr "إدارة المنبهات الشخصية"
+
+msgid "A personal alarm sound is unavailable. The default sound will be used."
+msgstr "تعذر تشغيل الصوت المخصص لأحد المنبهات الشخصية. سيُستخدم الصوت الافتراضي."
+
+msgid "Wait until the current alert finishes before previewing a sound."
+msgstr "انتظر انتهاء التنبيه الجاري قبل تجربة الصوت."
+
+msgid "Personal alarm data could not be saved or restored safely. Personal alarms are paused; existing files are preserved. Other Awqati alerts remain available."
+msgstr "تعذر حفظ بيانات المنبهات الشخصية أو استعادتها بأمان. أُوقفت المنبهات الشخصية مؤقتًا مع الاحتفاظ بالملفات السابقة. تظل تنبيهات أوقاتي الأخرى متاحة."
+
+msgid "The snooze could not be saved. The alarm has not been postponed."
+msgstr "تعذر حفظ الغفوة. لم يُؤجل المنبه."
+
+msgid "Last cycle interrupted by a prayer alert."
+msgstr "قوطعت الدورة السابقة لتنبيه صلاة."
+
+msgid "Last cycle expired while waiting for another alert."
+msgstr "انتهت صلاحية الدورة السابقة أثناء انتظار تنبيه آخر."
+
+msgid "The previous snooze expired."
+msgstr "انتهت صلاحية الغفوة السابقة."
+
+msgid "Last cycle suppressed by quiet hours."
+msgstr "كُتمت الدورة السابقة بسبب ساعات الهدوء."
+
+msgid "This alarm needs state recovery before automatic playback."
+msgstr "تحتاج حالة هذا المنبه إلى الاسترداد قبل تشغيله تلقائيًا."
+
+msgid "Personal alarm storage needs recovery. Existing data has been preserved."
+msgstr "تحتاج بيانات المنبهات الشخصية إلى الاسترداد. احتُفظ بالبيانات السابقة."

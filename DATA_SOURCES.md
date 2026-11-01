@@ -30,6 +30,19 @@ The Arabian-calendar material and its approved wording were supplied by the proj
 
 ## Algorithm and research references not distributed as third-party code
 
+### Personal alarm resources (5.0 development)
+
+The personal-alarm WAV was supplied and approved by the project owner. Its original
+is preserved in `data_sources/personal_alarm/`; the bundled eleven-second loop is
+the owner's approved derivative, reproduced by `tools/derive_alarm_loop.py`.
+Audio measurements and the exact processing are documented in
+`docs/personal_alarm_audio_audit.json` and `docs/personal_alarm_envelope_audit.json`.
+
+`globalPlugins/awqati/data/timezones/windows_zones.json` is the Windows-to-IANA
+mapping from Unicode CLDR via the existing pinned Babel 2.17.0 build dependency.
+The Babel and Unicode notices already included under `locale/` apply to this
+additional data as well. Runtime needs neither Babel nor a network request.
+
 - Persian Solar Hijri: Unicode ICU Persian Calendar algorithms and the documented Iranian calendar law.
 - Afghan Solar Hijri: the UNDP/Unicode Afghanistan locale specification.
 - Solar events and day/night length: NOAA Solar Calculator equations.

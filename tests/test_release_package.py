@@ -89,14 +89,14 @@ class ReleaseMetadataTests(unittest.TestCase):
 			"addon_docFileName": "readme.html",
 			"addon_minimumNVDAVersion": "2026.1.0",
 			"addon_lastTestedNVDAVersion": "2026.2.0",
-			"addon_updateChannel": None,
+			"addon_updateChannel": "dev",
 			"addon_license": "GPL-2.0-or-later",
 			"addon_licenseURL": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
 		}
 		for key, value in expected.items():
 			with self.subTest(key=key):
 				self.assertEqual(info[key], value)
-		self.assertEqual(info["addon_version"], "4.0.0")
+		self.assertRegex(info["addon_version"], r"^5\.0\.0-dev[1-9][0-9]*$")
 		serialized = repr(info).lower()
 		self.assertNotIn("placeholder", serialized)
 		self.assertNotIn("undecided", serialized)
@@ -150,7 +150,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 		self.assertEqual(_manifest_value(manifest_text, "docFileName"), "readme.html")
 		self.assertEqual(_manifest_value(manifest_text, "minimumNVDAVersion"), "2026.1.0")
 		self.assertEqual(_manifest_value(manifest_text, "lastTestedNVDAVersion"), "2026.2.0")
-		self.assertEqual(_manifest_value(manifest_text, "updateChannel"), "")
+		self.assertEqual(_manifest_value(manifest_text, "updateChannel"), "dev")
 
 	def test_packaged_manifest_descriptions_preserve_approved_paragraphs(self) -> None:
 		info = _addon_info()
@@ -187,7 +187,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 				self.assertFalse(parts & {".git", "tests", "build", "dist", "__pycache__", "logs", "harness", "scratchpad"}, name)
 				self.assertFalse(name.lower().endswith((".pyc", ".pyo", ".log", ".ini.bak")), name)
 			sounds = [name for name in names if name.lower().endswith((".wav", ".mp3", ".ogg"))]
-			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/clock/clock.wav"])
+			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/alarms/alarm.wav", "globalPlugins/awqati/sounds/clock/clock.wav"])
 
 	def test_full_official_license_is_present(self) -> None:
 		license_text = (ROOT / "COPYING.txt").read_text(encoding="utf-8")

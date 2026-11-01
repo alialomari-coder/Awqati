@@ -1,5 +1,10 @@
 # Awqati
 
+The current development branch targets **5.0.0**, task 1.1 (personal alarms only).
+Version 4.0.0 remains the published stable release. The development build is not
+published; final keyboard and bilingual NVDA acceptance is still open.
+See `docs/personal_alarms_task11.md` for behavior, tests, and acceptance limits.
+
 Awqati is an accessible add-on for the NVDA screen reader. It provides offline prayer times, Zawali and Ghurubi clocks, five calendars, Qibla direction, daily astronomical and Arabian-calendar information, and configurable alerts for prayer times, the clock, adhkar, and the daily Wird.
 
 The supported user-interface and documentation languages for version 4.0.0 are Arabic and English. The interface is designed for full keyboard use with NVDA, including right-to-left Arabic and left-to-right English layouts.

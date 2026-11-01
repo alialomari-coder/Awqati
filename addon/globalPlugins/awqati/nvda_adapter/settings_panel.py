@@ -47,6 +47,7 @@ SECTION_LABELS = {
 	SettingsSection.CLOCK: N_("Clock"),
 	SettingsSection.DATE: N_("Date"),
 	SettingsSection.ADHKAR: N_("Dhikr alerts"),
+	SettingsSection.ALARMS: N_("Alarms and Timers"),
 }
 PRAYER_LABELS = {
 	PrayerEventName.FAJR: N_("Fajr"), PrayerEventName.SUNRISE: N_("Sunrise"),
@@ -401,10 +402,18 @@ class AwqatiSettingsPanel(SettingsPanel):
 			SettingsSection.CLOCK: self._build_clock,
 			SettingsSection.DATE: self._build_date,
 			SettingsSection.ADHKAR: self._build_adhkar,
+			SettingsSection.ALARMS: self._build_alarms,
 		}[self._section]
 		self._section_panel = builder()
 		self._settings_sizer.Add(self._section_panel, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, border=8)
 		self._layout()
+
+	def _build_alarms(self):
+		panel, grid = _panel(self)
+		button = wx.Button(panel, label=_("Manage personal alarms"))
+		grid.Add(button, flag=wx.EXPAND)
+		button.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_personal_alarms())
+		return panel
 
 	def _build_prayer(self) -> wx.Panel:
 		panel = wx.Panel(self); outer = wx.BoxSizer(wx.VERTICAL); panel.SetSizer(outer)
