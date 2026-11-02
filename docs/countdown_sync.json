@@ -1,11 +1,11 @@
 {
-  "status": "local delivery requested; G: unavailable",
+  "status": "35 cloud files verified; four original delivery records await name-specific approval",
   "requestedDestination": "G:\\ملفاتي\\إضافة أوقاتي",
   "destinationAccessibleInsideSandbox": false,
   "destinationAccessibleOutsideSandbox": false,
   "actualDestinationFilesCopied": 0,
   "filesDeleted": 0,
-  "cloudUploadVerified": false,
+  "cloudUploadVerified": true,
   "ownerDecision": "Prepare local delivery now",
   "localDelivery": "delivery-local/countdown-dev10",
   "script": "tools/sync_countdown_delivery.ps1",
@@ -20,8 +20,301 @@
     "folderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
     "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
     "folderReadSucceeded": true,
-    "uploadStatus": "blocked by automatic approval review; explicit payload approval requested",
-    "filesUploaded": 0,
-    "reason": "Private project source payload requires explicit authorization to transmit to this destination through the connected account."
-  }
+    "uploadStatus": "package and 34 source/tool files uploaded and SHA-256 verified; automatic review rejected STATUS.md and requested new file-specific approval",
+    "filesUploaded": 35,
+    "reason": "Private project source payload requires explicit authorization to transmit to this destination through the connected account.",
+    "ownerExplicitApproval": true,
+    "sha256Matched": 35,
+    "pendingOriginalFiles": [
+      "STATUS.md",
+      "docs/countdown_acceptance.json",
+      "docs/countdown_sync.json",
+      "docs/countdown_task22.md"
+    ],
+    "additionalFilesOutsideOriginalPayload": 0
+  },
+  "filesUploaded": 35,
+  "filesSha256Matched": 35,
+  "verifiedFiles": [
+    {
+      "path": ".gitignore",
+      "id": "1Yi1PRK7dQ1tZB83TyamoJ4r-3JrjXaoV",
+      "bytes": 253,
+      "sha256": "4ce90d101f5a7f174baf094f89bd1508737ae613a498952f0e8ee580b6c99dbf",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "README.md",
+      "id": "1Afe5uXZ5hshjPLJCUJF8FtLuRm0Og3eB",
+      "bytes": 2787,
+      "sha256": "039c58cc83bd76e00ed17eebeb129bb030b39ed93cda889c91bca9cf20fa43ff",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/ar/readme.html",
+      "id": "13zhEcNO5SNSIz_yDKYhfpLRZ3qspzrdm",
+      "bytes": 45263,
+      "sha256": "94341af15940b344df323ea279eeb7a5cb1a961cfc60a8bef55166ed909e314d",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/ar/readme.md",
+      "id": "12TMpw9pce87CLHZq_f5kwMBhR0ZkINVL",
+      "bytes": 43568,
+      "sha256": "bb28356347043c8ff539eaf20b0c99ae9580a23d7acb23c389846b0df8034e7e",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/en/readme.html",
+      "id": "1jdOaTcNAfhVZeCkH7y-EKxrXB8pYW_bO",
+      "bytes": 30447,
+      "sha256": "c0a37d040c66787d0d07d3dd343d5e4bffe24798d1be540e9aa8a251d97b2f58",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/en/readme.md",
+      "id": "1OOqMCjHfctsQXf-yny4affYPXEXb77H8",
+      "bytes": 28968,
+      "sha256": "60c6bcb68334cb8c9a348fd66d31f0e4488650e7b214c8f2c5393681bd23f9ea",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/alert_presenter.py",
+      "id": "1BftrI_xYu3k7wFQlrEdz8Df7EUJwWBEC",
+      "bytes": 10991,
+      "sha256": "2b52a966e8bf1d8b1e9cf0d879ef41b963f118ac570b130d2e3c40e752eea1ba",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/alert_scheduler.py",
+      "id": "1KWSHoeXj_P6L9uVtXTazlZ5nGzpIVIE2",
+      "bytes": 18209,
+      "sha256": "9638558f204bdd2ba5e0bd61c67a0640c571541a20d40a20e016a42d78dea11d",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/countdown.py",
+      "id": "1lenf3RGUVXP-P0lBoG0lLmCgqhXYA6dM",
+      "bytes": 8611,
+      "sha256": "31d7605a2fca911d4512177f1cf60f80ab4bee180c1cb7de629e2e484997b903",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/domain/alerts.py",
+      "id": "13q6LcNk3eL6K36h6I6qoWfu_BYsv_qWZ",
+      "bytes": 7228,
+      "sha256": "80027860df7236f068192cfcc6a14cf2d8f1814e8ae9d340fcbef4f18df34a57",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/domain/countdown.py",
+      "id": "1DNkeWlWlZEBXwVkzMjuqfsYQCu_d3z5O",
+      "bytes": 2034,
+      "sha256": "032b582f8d7840eaa29158349d15767c5dc3eac30a54585a92fa588ed6cdfdba",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/infrastructure/audio_files.py",
+      "id": "1SlS38velKaMOBQVmE3Uw4-YPjr6bLD2N",
+      "bytes": 6925,
+      "sha256": "0ec8e66cd39476339ad409b2c2d477869bfc8cde6f1e46a396de6501dacdab1f",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_control.py",
+      "id": "1i0lhqiA-lxSr3YQBf5NB8y4fRfKTT1yg",
+      "bytes": 8496,
+      "sha256": "068d3d8d648caad776a0f44c3a5fa91c17b5c37dd3de3afece0c753231991d29",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_dialog.py",
+      "id": "11v_PtFH071u3yqTRlojcfJ1dgi9RS4RF",
+      "bytes": 15526,
+      "sha256": "d72b9ea33a335ba2f3428c81c76ed1f8cd27211392597e7c01e7dc7260188411",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_formatter.py",
+      "id": "1e4z3DJiS17uWky-qvAKlq6rQ9mLftzmD",
+      "bytes": 485,
+      "sha256": "4da03deb6c8a572e95de0c349c3ae12dab8aefa2f95f369bfb9282a58887df2e",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
+      "id": "1lijWfrwfC4av0cXYAuJGktsA-G3cVPzN",
+      "bytes": 23636,
+      "sha256": "3a50fe9709fb3e8a989734f89a379d240f313e562e75ed79b0b1384fa3cbdad5",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/runtime.py",
+      "id": "1APYqFzLwOQF2KfpO00AuzO-y7eG_8nij",
+      "bytes": 9897,
+      "sha256": "8f3fa9a93671cde737cdd2d13f1808e2b22d9a08f205f2d100ba1532e603e096",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/settings_panel.py",
+      "id": "1WU5OQdyVtVrt6wIbF3QRa2DVhf-32mRl",
+      "bytes": 48498,
+      "sha256": "6d50a5e23cba7daa9d6409224c1710d8f3df618f1f0f878ee44c0925f4e3ae33",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/ui.py",
+      "id": "19oToHJr2m71Lgh3hriKcFqiKeUqsuX53",
+      "bytes": 16231,
+      "sha256": "f8d332a96f1ce1d005ad9c9068571294f22248c2e557914248ab50647279f4c7",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/finished.wav",
+      "id": "1uHYimEFGfYb0BNHuWvjfIOJ5u6KV9MgE",
+      "bytes": 35322,
+      "sha256": "9c5447130dd9777ede4ace14638b0b3fb6a303c6d2730a21fb265b383bb0e844",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/locale/ar/LC_MESSAGES/nvda.po",
+      "id": "1IEIXxCfxrh758aTu0aeIQw2Cy7KCL287",
+      "bytes": 161582,
+      "sha256": "195f1f70e0d620be52d918f02b705bcac6bb1595ce2d952c0a826befe6346351",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "buildVars.py",
+      "id": "1DkAovABST9gt14hb5-byjeLbFQw2zs8o",
+      "bytes": 1953,
+      "sha256": "66dc4d1a75281148a54fb5b24ead6f2e4a0178afd28e4b4ef41eb25472955c98",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "changelog.md",
+      "id": "1mGHE8jENg5X_IMAzbTlPsdycr1NmfqRv",
+      "bytes": 6145,
+      "sha256": "7a0e39e625de3a736cba5ce9c5327c611b9b084180c4ae7cca36e09ce21f6180",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/ط¯ظ„ظٹظ„_ط£ظˆظ‚ط§طھظٹ_ط§ظ„ط¹ط±ط¨ظٹ_ط§ظ„ظ…ط¹طھظ…ط¯.md",
+      "id": "1Vr2oq_A0kZOJepoRVPjc23LjLhg3SLoS",
+      "bytes": 43613,
+      "sha256": "73448e1e8e71597a82473052a49e6377525f6a966720c1526b3b56777c6576ed",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_alert_scheduler.py",
+      "id": "1P8E5T_qnMZkOz430v7j0-8FUy8jUWT_l",
+      "bytes": 35946,
+      "sha256": "bff443f56ad746ae83615ebd243f686f060221a59844ed255bfa0f7cffe60958",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_corrective_followup.py",
+      "id": "1cyUpTY_h5o6NHtKUAAvdM-1MZo1jxFju",
+      "bytes": 11262,
+      "sha256": "ba38265bd42e6baf8dc9f49b65cbf4262f83f82774c02187f8e527f7428d3a9f",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_countdown.py",
+      "id": "1k8iSQVxtLShdiwwLuzoUCOKcq5AJQJdQ",
+      "bytes": 26613,
+      "sha256": "766c224ebfa602a256bfbf613179c4d5aaac5d3dae39ce55b0830f973f9c01ae",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_release_package.py",
+      "id": "1c740QoIcPATEYHVmza_B4V0Mk8S1lPfR",
+      "bytes": 9811,
+      "sha256": "20cf65f9f9acd0573202edcbbd5a8b2b8bbc4ceb0195db57b2475fa046d8429a",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_stopwatch_closure.py",
+      "id": "1kIcStMHafnfNT_1CyH2Xiczxfkg9i4PF",
+      "bytes": 6481,
+      "sha256": "2f04124ce0aade8ca7a5f51eeaf5a2df921063b8f33c3406a4ccf54ea45a3731",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_task44_audio_files.py",
+      "id": "1LcQBh_tMLYbrVMroayDVUicJm004k6jk",
+      "bytes": 7661,
+      "sha256": "3da0c787a79fadfc51a724043e70b550ec20457dc23cbd5f40760cb48ae4b699",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_task51_contract.py",
+      "id": "1f3ILb1QzdjJCJYYdpH8_HANaV5mED__r",
+      "bytes": 4995,
+      "sha256": "f08ff9bf9c19b2f296d15e708a8ee2a300d3d9f1625120e2b7dbbdc05cc9743b",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tools/build_countdown_sound.py",
+      "id": "1IE8_mhwVs0UFBheEpcFOQdefxKyy0xnl",
+      "bytes": 607,
+      "sha256": "a9aebfe6867c81077023c5bf07b0f414d5a319358534b7770199df104c9f9373",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tools/countdown_nvda_probe.py",
+      "id": "1HtYQrNrvRJnqXSuRwahcXQSRiCBSdwXe",
+      "bytes": 3598,
+      "sha256": "d4bfbceaa6296d7dbdeb10e61e0f5cec2b38bf826b9413f6c60968a3085944d2",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tools/sync_countdown_delivery.ps1",
+      "id": "1VnOvJ0P2TafgIQ9GK6syiXuK3k7Ho-5E",
+      "bytes": 2293,
+      "sha256": "a5dfeaad9394b07773805da091787b0579248b3537fde1bc4533e2c4e973c9b5",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "dist/awqati-5.0.0-dev10.nvda-addon",
+      "id": "14S9KPe1Qt76mKlGPvzB04U3lqo7y8m0I",
+      "url": "https://drive.google.com/file/d/14S9KPe1Qt76mKlGPvzB04U3lqo7y8m0I/view?usp=drivesdk",
+      "bytes": 13973579,
+      "sha256": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5",
+      "matched": true
+    }
+  ]
 }

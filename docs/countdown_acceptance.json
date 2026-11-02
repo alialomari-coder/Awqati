@@ -89,7 +89,7 @@
     "tools/sync_countdown_delivery.ps1"
   ],
   "gitCommit": "Local commit hash is recorded in Git history and the final delivery message.",
-  "sync": "Local delivery is verified. The provided Google Drive folder was readable, but automatic approval review rejected the upload pending explicit permission to transmit the private source payload. No remote files were changed.",
+  "sync": "Direct Google Drive upload and downloaded SHA-256 comparison succeeded for the add-on package and 34 source/tool files (35/35 matched). Automatic approval review rejected STATUS.md as outside the scope even after original-manifest membership was demonstrated; a name-specific approval request for the four remaining original records is pending.",
   "localDelivery": {
     "files": 39,
     "hashesVerified": true,
