@@ -15,5 +15,13 @@
     "filesCopiedAndSha256Matched": 39,
     "filesDeleted": 0,
     "actualGDriveSync": false
+  },
+  "googleDrive": {
+    "folderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+    "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+    "folderReadSucceeded": true,
+    "uploadStatus": "blocked by automatic approval review; explicit payload approval requested",
+    "filesUploaded": 0,
+    "reason": "Private project source payload requires explicit authorization to transmit to this destination through the connected account."
   }
 }
