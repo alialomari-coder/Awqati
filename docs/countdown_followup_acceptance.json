@@ -200,7 +200,7 @@
     "humanListeningTest": false,
     "note": "Read-only inventory only; no personal settings changed and no live dev11 installation performed."
   },
-  "sync": "G: is unavailable. A verified 43-file local delivery and copy-script rehearsal are ready. Drive folder read succeeded; automatic approval review rejected uploading the new dev11 source payload without new explicit authorization. No dev11 cloud files were written.",
+  "sync": "Direct Google Drive synchronization completed after explicit owner approval for dev11 and the 42 manifest files, including named delivery records. All 43 files were downloaded from Drive and SHA-256 matched: zero mismatches, zero deletions and no sharing changes. G: remains unavailable; synchronization used the connected account.",
   "changedFiles": [
     "README.md",
     "STATUS.md",
@@ -248,5 +248,14 @@
   "gitCommit": "The final local commit is in Git history and the delivery message.",
   "officialPublication": false,
   "push": false,
-  "layeredCommands": false
+  "layeredCommands": false,
+  "googleDriveSync": {
+    "filesUploaded": 43,
+    "downloadedSha256Matched": 43,
+    "mismatches": 0,
+    "deleted": 0,
+    "sharingChanged": false,
+    "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+    "packageUrl": "https://drive.google.com/file/d/1W2eX__17Ue6nYpiSe2Bvtxi0d1tqqbXa/view?usp=drivesdk"
+  }
 }

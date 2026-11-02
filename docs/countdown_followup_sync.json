@@ -5,15 +5,364 @@
   "destinationAccessibleOutsideSandbox": false,
   "filesCopiedToG": 0,
   "filesDeleted": 0,
-  "cloudUploadVerified": false,
-  "status": "verified local delivery ready; direct Drive upload rejected pending explicit dev11 approval",
+  "cloudUploadVerified": true,
+  "status": "direct Google Drive synchronization completed; 43 downloaded files SHA-256 matched",
   "localDelivery": "delivery-local/countdown-dev11",
   "localFilesPrepared": 43,
   "localCopyScriptRehearsalMatches": 43,
   "googleDrive": {
     "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
     "folderReadable": true,
-    "filesUploaded": 0,
-    "uploadStatus": "automatic approval review rejected the new dev11 payload; explicit authorization requested"
-  }
+    "filesUploaded": 43,
+    "uploadStatus": "complete; 43/43 downloaded SHA-256 comparisons matched",
+    "ownerExplicitDev11Approval": true,
+    "pendingOriginalFiles": [],
+    "explicitNamedDeliveryRecordsApproved": true,
+    "packageUrl": "https://drive.google.com/file/d/1W2eX__17Ue6nYpiSe2Bvtxi0d1tqqbXa/view?usp=drivesdk"
+  },
+  "filesUploaded": 43,
+  "filesSha256Matched": 43,
+  "sharingChanged": false,
+  "verifiedFiles": [
+    {
+      "path": "dist/awqati-5.0.0-dev11.nvda-addon",
+      "id": "1W2eX__17Ue6nYpiSe2Bvtxi0d1tqqbXa",
+      "bytes": 13985478,
+      "sha256": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "README.md",
+      "id": "1Afe5uXZ5hshjPLJCUJF8FtLuRm0Og3eB",
+      "bytes": 2857,
+      "sha256": "7be9dd3413beef71a4926e4f000d14aaa9d31b88161308ba760336f6291496b9",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/ar/readme.html",
+      "id": "13zhEcNO5SNSIz_yDKYhfpLRZ3qspzrdm",
+      "bytes": 47369,
+      "sha256": "4d6025a3d81b93e609a90c64dfa6d41ebb6d29f3e1e24606d24bcfd97b8b351d",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/ar/readme.md",
+      "id": "12TMpw9pce87CLHZq_f5kwMBhR0ZkINVL",
+      "bytes": 45669,
+      "sha256": "4b644d73f05237ae8790e042d4c12cff05c854d2351fed661b6a84a7ec8ea390",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/en/readme.html",
+      "id": "1jdOaTcNAfhVZeCkH7y-EKxrXB8pYW_bO",
+      "bytes": 31862,
+      "sha256": "158497551fcadd745b3e6423c67841b653b24c0dd1b311dddd5f1d6b211e7b13",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/doc/en/readme.md",
+      "id": "1OOqMCjHfctsQXf-yny4affYPXEXb77H8",
+      "bytes": 30370,
+      "sha256": "7d44a778d00acc52657833fd0661af11cbec7a7e6ed69dbb1e9ff8a73eb10b87",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/alert_presenter.py",
+      "id": "1BftrI_xYu3k7wFQlrEdz8Df7EUJwWBEC",
+      "bytes": 10987,
+      "sha256": "b50d279300df8967ed75f18b61d74d6fcff6b3f5162e8449dbf986b22d7f3b59",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/application/countdown_ticking.py",
+      "id": "1F0yS_235frPf-AP9m0RxQh99rv_Jtn_1",
+      "bytes": 755,
+      "sha256": "339f4a749cfc3cebb86e0462732bdb20d756be592abbc96764f5a38cfae5f4ab",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/domain/countdown.py",
+      "id": "1DNkeWlWlZEBXwVkzMjuqfsYQCu_d3z5O",
+      "bytes": 2132,
+      "sha256": "4e87ef7515bdbece611931c400158f023145bd71946e6bc927ff6b0b5c657c68",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_control.py",
+      "id": "1i0lhqiA-lxSr3YQBf5NB8y4fRfKTT1yg",
+      "bytes": 12121,
+      "sha256": "353199e1d0d0722bcccf02dbd1f812fd8b61f50953e3db765416c67f25df60b8",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_dialog.py",
+      "id": "11v_PtFH071u3yqTRlojcfJ1dgi9RS4RF",
+      "bytes": 15805,
+      "sha256": "ee117224f9f659d1c35265c56ca191a8450f654e27c34d85db2fcae3660906f2",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/ticking_audio.py",
+      "id": "1MHcbx7Byf149VLdzbVHJ4bmceniT5CUy",
+      "bytes": 3675,
+      "sha256": "fb3bda467b30de60444a4f185371aeba7b966e05e51486b378d622c15c6d2d46",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/stopwatch/lap.wav",
+      "id": "1HUzOPo_DaNCvpAdMU6kYwc9PJvWl5S-p",
+      "bytes": 11066,
+      "sha256": "aca2cd00d54da7f05fc112682765915d86e8b8612989081d6dcd087ceb9f132d",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/stopwatch/pause.wav",
+      "id": "1HOptclmCWOE_DHobju2LyhwQYdZN4BMm",
+      "bytes": 10628,
+      "sha256": "346a408ca52af24d08ac0137fd461e255512df930d3263805a2d57cca2b3a12e",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/stopwatch/reset.wav",
+      "id": "1XqWStoTfholUTGFzFklM15oZk7vSwnNr",
+      "bytes": 7982,
+      "sha256": "29ba38bdaa1af8d7c029c88726a869acb489b7ed8aa6e3bab05fbcfc050ddb0f",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/stopwatch/resume.wav",
+      "id": "115tGr9_g_ZCQxdBPXOMjBAzSyOkd8f9D",
+      "bytes": 10628,
+      "sha256": "691fba9ebd82daf08710dbb3a4f9c84092f2118d2aaff04f6674b5a7511e16cc",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/stopwatch/start.wav",
+      "id": "11HNiBJ6tFCBWiCjHBkSxs6AjfUui__Gy",
+      "bytes": 97064,
+      "sha256": "ca4362eb547076791d2dcd78e3dad971670967a636af12eac7202aae562e91b9",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/cancel.wav",
+      "id": "1X1_pHvB9sJxmU1tdpJOzZDUeaUA94AmR",
+      "bytes": 12392,
+      "sha256": "9f0ab5547c403eb40f9de2836bd29d4f8e3344531692a812e4d678f3f5a168ca",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/finished.wav",
+      "id": "1uHYimEFGfYb0BNHuWvjfIOJ5u6KV9MgE",
+      "bytes": 35322,
+      "sha256": "1ab8d10b22e39fc6f356125b064aea2eda13cb31e3be6d77b7e5ec0c902c591e",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/pause.wav",
+      "id": "1qnd0ioKco3My2JxyipY2rVDQyMS-dD1R",
+      "bytes": 10628,
+      "sha256": "346a408ca52af24d08ac0137fd461e255512df930d3263805a2d57cca2b3a12e",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/restart.wav",
+      "id": "1QK3mvpKqaBik3_oVm0bquElHxYyLYwRz",
+      "bytes": 11066,
+      "sha256": "06d0d1f5cf17889d2d4dcaeb54a7d14f17541a06db8b81ded9a68efb77dac2a3",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/resume.wav",
+      "id": "1NzzfcmKO2e3un_qxP2hnw-ArTo-798NQ",
+      "bytes": 10628,
+      "sha256": "691fba9ebd82daf08710dbb3a4f9c84092f2118d2aaff04f6674b5a7511e16cc",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/start.wav",
+      "id": "1rMpcYNdQYMDNFxoow-AzO_9uGzUNibqI",
+      "bytes": 10628,
+      "sha256": "691fba9ebd82daf08710dbb3a4f9c84092f2118d2aaff04f6674b5a7511e16cc",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/tick.wav",
+      "id": "1WabwIif-rMy888JFCeRxwW8FAEwzSnkP",
+      "bytes": 1586,
+      "sha256": "7b0792bd832605c411b522a3729aa42ca0b85d3a2e7b26c526c61248ef398bed",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/globalPlugins/awqati/sounds/timers/tock.wav",
+      "id": "1AM8qe6ViS_r251iM4dPKZMT-G8k--92G",
+      "bytes": 1586,
+      "sha256": "f89d5ae90b65a70927657508a6ae41b1d069b830fbc21fd38e8bcb8b2cb297fd",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "addon/locale/ar/LC_MESSAGES/nvda.po",
+      "id": "1IEIXxCfxrh758aTu0aeIQw2Cy7KCL287",
+      "bytes": 161657,
+      "sha256": "309fd895ef6cfdf845aa2480a0320d566cd3592e341c9817143c2ef7fa1d3cf5",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "buildVars.py",
+      "id": "1DkAovABST9gt14hb5-byjeLbFQw2zs8o",
+      "bytes": 1953,
+      "sha256": "d1cc62309c1d0f60e00fcc089b1e716a67fbd7d964de6ec90d88a5388e2f312d",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "changelog.md",
+      "id": "1mGHE8jENg5X_IMAzbTlPsdycr1NmfqRv",
+      "bytes": 6806,
+      "sha256": "e879b7a6af79374fb1ab4439f356905146f1e967392f38fc8a4b5337bfe97b10",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_task22.md",
+      "id": "1DNxfMDQevlJE8m4M_86zo8QL299MacWD",
+      "bytes": 21199,
+      "sha256": "3fa20d37afffbb2197ac59386198e467921f93c4414a051eef020f63de9572dc",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/دليل_أوقاتي_العربي_المعتمد.md",
+      "id": "1Vr2oq_A0kZOJepoRVPjc23LjLhg3SLoS",
+      "bytes": 45720,
+      "sha256": "9538e224e878555ec502b26fe4381e5af06df003d2c899225042535809ec77c4",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/sound_history.py",
+      "id": "1SymkpoGgNPLDE_xitLkz1rMOtPvJ0NQr",
+      "bytes": 955,
+      "sha256": "8983ab58364d5edc848a23b0b8b6ac91b755675394fd2badd8d3d39ee835f7f1",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_countdown.py",
+      "id": "1k8iSQVxtLShdiwwLuzoUCOKcq5AJQJdQ",
+      "bytes": 27209,
+      "sha256": "d0c45ad0faf2e66152e0b38eecac3a783b1379616400a2c0beb651aa442d0ec7",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_countdown_audio_followup.py",
+      "id": "1sZzvc4oOY7B7q-LY_PG2RRRmtuOLatZp",
+      "bytes": 19789,
+      "sha256": "c20802a2e41352b45998fab2b4bfa074abc9e302a9009046c89e65722773a750",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_release_package.py",
+      "id": "1c740QoIcPATEYHVmza_B4V0Mk8S1lPfR",
+      "bytes": 9960,
+      "sha256": "1ef85996528242f7afd1e6635600fa91b761b44d23d24b91e4de336f2bddb614",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_stopwatch.py",
+      "id": "1yr2Sq_dRlSB0BuNVancuAHSyti_JSosW",
+      "bytes": 26909,
+      "sha256": "d66546d08e5b3d3d822d86fb4e3631a82f3cadeb0e901e0ecf9af54cfb6355e0",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_stopwatch_closure.py",
+      "id": "1kIcStMHafnfNT_1CyH2Xiczxfkg9i4PF",
+      "bytes": 6845,
+      "sha256": "edc875267f5bf4463311523fbf7a8aa45a4b1398aedc968dc1f83e00961593e0",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tests/test_stopwatch_followup.py",
+      "id": "1EWhOekOQ_9-mVvlXCvSR5JIYonyXQeGG",
+      "bytes": 21505,
+      "sha256": "3762c3b0cccaf95ca7793bc405566c222d87b82755aabe83c89f30e8ca7abde4",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tools/build_countdown_sound.py",
+      "id": "1IE8_mhwVs0UFBheEpcFOQdefxKyy0xnl",
+      "bytes": 1806,
+      "sha256": "eb252d8944e29f681fe758ae16ad7f6b86d30580c248af76ad0b4a7ba68ad702",
+      "matched": true,
+      "parentVerified": true
+    },
+    {
+      "path": "tools/build_stopwatch_sounds.py",
+      "id": "17mLR9XZRVL-ev8XvIwjpZ6rUnQYdry1m",
+      "bytes": 1589,
+      "sha256": "a61044f3f09a3f4c7b983c7c72479d5ff76c00ff625366359ae2e9130fa75842",
+      "matched": true,
+      "parentVerified": true
+    }
+  ],
+  "mismatches": 0,
+  "deliveryRecords": [
+    {
+      "path": "STATUS.md",
+      "id": "1SCB6YJBqfvBniixvtYdt-zYwOHf4jZC1",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_followup.md",
+      "id": "1UI28julbAziE8puwXKGAsrrB4WfxAmqn",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_followup_acceptance.json",
+      "id": "1m7PnRHoHHnsg2mzWfnZL34gDabc89VPn",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_followup_sync.json",
+      "id": "1pqCZ1bDiSzUm8tgDizB-zhxRTVC_3Uha",
+      "sha256Verified": true,
+      "parentVerified": true
+    }
+  ],
+  "deliveryRecordHashNote": "Final delivery-record hashes are checked separately in development_baseline/countdown-followup/drive-record-verification.json to avoid a self-referential checksum."
 }
