@@ -49,7 +49,12 @@ class StopwatchClosureTests(unittest.TestCase):
             'nvda_adapter/audio_service.py',
         ]
         core = ROOT / 'addon/globalPlugins/awqati'
-        unchanged += [path.relative_to(core).as_posix() for path in (core / 'sounds/stopwatch').glob('*.wav')]
+        # Dev11 explicitly authorizes gain/pitch changes, but retains the
+        # byte-exact historical waveform and all durations as regression checks.
+        from sound_history import assert_updated_stopwatch_sound
+        for path in (core / 'sounds/stopwatch').glob('*.wav'):
+            original = subprocess.check_output(['git', 'show', '10d4548:' + path.relative_to(ROOT).as_posix()], cwd=ROOT)
+            assert_updated_stopwatch_sound(self, original, path)
         for relative in unchanged:
             with self.subTest(relative=relative):
                 path = core / relative

@@ -42,7 +42,7 @@ class SpeechOutput(Protocol):
 def format_alert_message(event: AlertEvent, language: str) -> str:
 	"""Route an event to its existing formatter without duplicating templates."""
 	if event.event_type is AlertEventType.COUNTDOWN:
-		return ("انتهى المؤقت {name}" if language.startswith("ar") else "Timer {name} finished.").format(name=event.metadata["name"])
+		return ("انتهى مؤقت {name}" if language.startswith("ar") else "Timer {name} finished.").format(name=event.metadata["name"])
 	if event.event_type is AlertEventType.PERSONAL_ALARM:
 		return event.metadata["name"]
 	if event.event_type is AlertEventType.CLOCK:

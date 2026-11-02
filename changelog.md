@@ -1,3 +1,10 @@
+## 5.0.0-dev11 — 2026-11-02
+
+- Raise default stopwatch/countdown sine-tone gain and pitch while preserving every approved rhythm, duration and gap. Keep personal alarm and prayer sounds unchanged.
+- Add asynchronous countdown command confirmations followed by named speech, independent of expiry preferences.
+- Add per-timer Play clock ticking, off by default and compatible with old files. Only the selected running timer ticks, using one cached persistent audio worker; higher-priority alerts silence it without stopping the countdown.
+- Owner listening and live accessibility acceptance remain pending. No layered commands or official publication.
+
 ## 5.0.0-dev10 — 2026-11-02
 
 - Add multiple independent countdown timers, quick and reusable definitions, pause/resume/restart/cancel/delete, atomic recovery and sleep-inclusive timing.

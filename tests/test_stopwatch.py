@@ -440,7 +440,8 @@ class SoundTests(unittest.TestCase):
                 data = source.readframes(source.getnframes())
                 self.assertEqual(pcm(pattern), data)
                 values = struct.unpack("<" + "h" * (len(data) // 2), data)
-                self.assertLessEqual(max(map(abs, values)), 6500)
+                self.assertLessEqual(max(map(abs, values)), 21000)
+                self.assertGreater(max(map(abs, values)), 20000)
                 self.assertEqual((0, 0), (values[0], values[-1]))
 
     def test_all_actions_have_distinct_pcm(self):

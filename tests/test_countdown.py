@@ -416,11 +416,20 @@ class CountdownTests(unittest.TestCase):
         ns = {"ui": SimpleNamespace(message=messages.append), "_": lambda text: text,
             "wx": SimpleNamespace(MessageBox=lambda *a, **kw: 0, YES=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8),
             "gui": SimpleNamespace(mainFrame=None)}
+        from awqati.nvda_adapter.audio_service import AudioService
+        from awqati.application.countdown_ticking import TickPlan
+        ns["AudioService"] = AudioService
         exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), "exec"), ns)
         control = ns["CountdownControl"].__new__(ns["CountdownControl"])
         control.service, control.selected, control.closed, control.dialog = self.service, self.identity, False, None
         scheduler, presenter, audio, speech = self.outputs()
         control.runtime = SimpleNamespace(scheduler=scheduler, presenter=presenter)
+        control.addon_root = ROOT / "addon/globalPlugins/awqati"
+        control._feedback_generation, control._deferred_message = 0, None
+        control.tick_audio = SimpleNamespace(cancel=lambda: None)
+        control.tick_plan = TickPlan()
+        control.feedback_audio = SimpleNamespace(cancel=lambda: None,
+            play_preview=lambda kind, path, started, finished: finished(OutputResult(True, True)) or True)
         return control, messages, ns
 
     def test_controller_stop_sound_acknowledges_only_selected_timer(self):

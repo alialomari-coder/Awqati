@@ -5054,3 +5054,6 @@ msgstr "إدارة المؤقتات التنازلية"
 
 msgid "Choose a valid readable PCM WAV file of at most 30 seconds."
 msgstr "اختر ملف WAV صالحًا وقابلًا للقراءة بتنسيق PCM لا تتجاوز مدته 30 ثانية."
+
+msgid "Play clock ticking"
+msgstr "تشغيل تكتكة الساعة"

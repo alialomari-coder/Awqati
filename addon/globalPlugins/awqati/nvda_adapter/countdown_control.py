@@ -6,9 +6,11 @@ import gui
 import ui
 import wx
 from ..application.countdown import CountdownService
+from ..application.countdown_ticking import TickPlan
 from ..domain import AlertEventType
 from ..infrastructure.stopwatch import InterruptClock, StopwatchRepository
 from .audio_service import AudioService
+from .ticking_audio import TickingAudio
 
 addonHandler.initTranslation()
 from .countdown_formatter import STATE_LABELS, spoken
@@ -20,6 +22,12 @@ class CountdownControl:
         self.closed, self.pending = False, None
         self.error_reported = False
         self.audio = AudioService(runtime.audio.files)
+        self.addon_root = runtime.audio.files.addon_root
+        self.feedback_audio = AudioService(runtime.audio.files)
+        self._feedback_generation, self._deferred_message = 0, None
+        self.tick_plan = TickPlan()
+        self.tick_audio = TickingAudio(self.addon_root / "sounds" / "timers", self.audio._make_player,
+            self.audio._default_diagnostic)
         self.repository = StopwatchRepository(Path(root) / "countdown_timers.json")
         try:
             self.service = CountdownService(InterruptClock(), time.time, self.repository)
@@ -30,6 +38,33 @@ class CountdownControl:
         runtime.countdowns = self.service
         runtime.previews.add(self)
         self.tick()
+
+    @property
+    def selected(self):
+        return getattr(self, "_selected", None)
+
+    @selected.setter
+    def selected(self, identity):
+        if identity == self.selected:
+            return
+        self._selected = identity
+        if getattr(self, "tick_audio", None):
+            self.tick_audio.cancel()
+            self.tick_plan.reset()
+
+    def update_ticking(self):
+        identity = self.selected
+        timer = self.service.definitions.get(identity)
+        row = self.service.rows.get(identity)
+        eligible = bool(timer and row and row["state"] == "running" and timer.ticking and self.service.remaining(identity) > 0)
+        blocked = bool(self.runtime.presenter.current or self._deferred_message or
+            any(instance.busy for instance in tuple(AudioService._instances)))
+        if not eligible or blocked:
+            self.tick_audio.cancel()
+        key = (identity, row["cycle"]) if row else None
+        index = self.tick_plan.poll(self.service.clock(), key, eligible=eligible, blocked=blocked)
+        if index is not None:
+            self.tick_audio.play(index)
 
     def tick(self):
         if self.closed:
@@ -43,6 +78,10 @@ class CountdownControl:
                     else:
                         self.runtime.scheduler.schedule(event)
                 self.runtime.presenter.present_next(now)
+                if self._deferred_message and not self.runtime.presenter.current:
+                    message, self._deferred_message = self._deferred_message, None
+                    ui.message(message)
+                self.update_ticking()
                 if self.service.storage_error and not self.error_reported:
                     self.error_reported = True
                     ui.message(_("The countdown change could not be saved or is not valid for its current state."))
@@ -91,10 +130,17 @@ class CountdownControl:
             if self.service.transition(identity, action, confirmed=True):
                 if action in ("restart", "cancel", "ack"):
                     self.cancel_scope(identity)
+                self.tick_audio.cancel()
+                if action in ("start", "resume", "restart", "pause", "cancel"):
+                    self.tick_plan.reset()
                 messages = {"start": _("Timer {name} started."), "resume": _("Timer {name} resumed."),
                     "pause": _("Timer {name} paused."), "restart": _("Timer {name} restarted."),
                     "cancel": _("Timer {name} cancelled."), "ack": _("Alert for timer {name} stopped.")}
-                ui.message(messages[action].format(name=name))
+                message = messages[action].format(name=name)
+                if action == "ack":
+                    ui.message(message)
+                else:
+                    self.feedback(action, message)
             else:
                 ui.message(_("No countdown action is available in the current state."))
         self.perform(operation)
@@ -155,6 +201,7 @@ class CountdownControl:
         self.perform(operation)
 
     def preview(self, reference=None):
+        self.tick_audio.cancel()
         AudioService.cancel_previews()
         self.audio.cancel()
         path = self.runtime.audio.files.custom_path(reference) if reference else None
@@ -180,7 +227,40 @@ class CountdownControl:
             gui.mainFrame.postPopup()
 
     def cancel(self):
+        """Central alert claims immediately silence all low-priority effects."""
+        self.cancel_feedback()
+        self.tick_audio.cancel()
         self.audio.cancel()
+
+    def cancel_preview(self):
+        self.audio.cancel()
+
+    def cancel_feedback(self):
+        self._feedback_generation += 1
+        self._deferred_message = None
+        self.feedback_audio.cancel()
+
+    def feedback(self, action, message):
+        self.cancel_feedback()
+        self.tick_audio.cancel()
+        if self.runtime.presenter.current:
+            self._deferred_message = message
+            return
+        AudioService.cancel_previews()
+        generation = self._feedback_generation
+        def finished(result):
+            if self.closed or generation != self._feedback_generation:
+                return
+            self._feedback_generation += 1
+            if not result.cancelled:
+                if self.runtime.presenter.current:
+                    self._deferred_message = message
+                else:
+                    ui.message(message)
+        accepted = self.feedback_audio.play_preview(None, self.addon_root / "sounds" / "timers" / (action + ".wav"),
+            lambda: None, finished)
+        if not accepted and generation == self._feedback_generation:
+            self._deferred_message = message
 
     def close(self):
         if self.closed:
@@ -189,6 +269,9 @@ class CountdownControl:
         if self.pending:
             self.pending.Stop()
         self.audio.close()
+        self.cancel_feedback()
+        self.feedback_audio.close()
+        self.tick_audio.close()
         if self.service:
             try:
                 self.service.checkpoint()

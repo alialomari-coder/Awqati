@@ -363,7 +363,18 @@ class MessagesAndPreferencesTests(unittest.TestCase):
         for relative in relatives:
             with self.subTest(relative=relative):
                 original = subprocess.check_output(["git", "show", "320be27:" + relative], cwd=ROOT)
-                self.assertEqual(hashlib.sha256(original).digest(), hashlib.sha256((ROOT / relative).read_bytes()).digest())
+                path = ROOT / relative
+                if path.suffix == ".wav":
+                    from sound_history import assert_updated_stopwatch_sound
+                    assert_updated_stopwatch_sound(self, original, path)
+                elif relative == "tools/build_stopwatch_sounds.py":
+                    def patterns(source):
+                        tree = ast.parse(source)
+                        return next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                            and any(isinstance(t, ast.Name) and t.id == "PATTERNS" for t in n.targets))
+                    self.assertEqual(patterns(original), patterns(path.read_bytes()))
+                else:
+                    self.assertEqual(hashlib.sha256(original).digest(), hashlib.sha256(path.read_bytes()).digest())
 
 
 class NativeFollowupDispatchTests(unittest.TestCase):

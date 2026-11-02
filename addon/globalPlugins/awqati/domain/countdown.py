@@ -20,6 +20,7 @@ class Countdown:
     interval: int = 30
     count: int = 3
     obey_quiet_hours: bool = False
+    ticking: bool = False  # Additive default keeps existing version-1 files valid.
 
     @classmethod
     def create(cls, name, duration, **options):
@@ -36,7 +37,7 @@ class Countdown:
             raise ValueError("invalid countdown action")
         if self.interval not in INTERVALS or type(self.interval) is not int or type(self.count) is not int or not 1 <= self.count <= 100:
             raise ValueError("invalid countdown repeats")
-        if any(type(x) is not bool for x in (self.saved, self.repeat, self.obey_quiet_hours)):
+        if any(type(x) is not bool for x in (self.saved, self.repeat, self.obey_quiet_hours, self.ticking)):
             raise ValueError("invalid countdown switch")
         if self.sound_ref is not None and (not isinstance(self.sound_ref, str) or not self.sound_ref.startswith("sounds/timers/") or any(p in ("", ".", "..") or ":" in p or "\\" in p for p in self.sound_ref.split("/"))):
             raise ValueError("invalid countdown sound")
