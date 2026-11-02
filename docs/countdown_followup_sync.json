@@ -6,6 +6,14 @@
   "filesCopiedToG": 0,
   "filesDeleted": 0,
   "cloudUploadVerified": false,
-  "status": "G: unavailable; direct Drive synchronization or verified local delivery pending",
-  "localDelivery": "delivery-local/countdown-dev11"
+  "status": "verified local delivery ready; direct Drive upload rejected pending explicit dev11 approval",
+  "localDelivery": "delivery-local/countdown-dev11",
+  "localFilesPrepared": 43,
+  "localCopyScriptRehearsalMatches": 43,
+  "googleDrive": {
+    "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+    "folderReadable": true,
+    "filesUploaded": 0,
+    "uploadStatus": "automatic approval review rejected the new dev11 payload; explicit authorization requested"
+  }
 }

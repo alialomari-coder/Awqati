@@ -200,7 +200,7 @@
     "humanListeningTest": false,
     "note": "Read-only inventory only; no personal settings changed and no live dev11 installation performed."
   },
-  "sync": "G: destination unavailable; direct Drive delivery or local handoff pending.",
+  "sync": "G: is unavailable. A verified 43-file local delivery and copy-script rehearsal are ready. Drive folder read succeeded; automatic approval review rejected uploading the new dev11 source payload without new explicit authorization. No dev11 cloud files were written.",
   "changedFiles": [
     "README.md",
     "STATUS.md",
