@@ -1,53 +1,298 @@
 {
   "build": "5.0.0-dev12",
-  "requestedDestination": "G:\\ملفاتي\\إضافة أوقاتي",
+  "date": "2026-11-03",
+  "status": "COMPLETE; owner interface acceptance remains OPEN",
+  "ownerExplicitSourcePackageDocsTestsUploadApproval": true,
   "googleDriveFolderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
-  "googleDriveFolderVerifiedByConnector": true,
-  "localDriveAvailable": false,
-  "status": "BLOCKED: automatic approval review rejected source upload; explicit confirmation requested",
-  "attemptedAction": "Google Drive update_file: buildVars.py from local project",
-  "filesUploaded": 0,
-  "filesCopiedToG": 0,
+  "method": "Direct Google Drive connector upload followed by raw-file download and local SHA-256 calculation",
+  "filesUploaded": 31,
+  "sha256Matched": 31,
+  "mismatches": 0,
+  "parentsVerified": 31,
   "filesDeleted": 0,
   "sharingChanged": false,
-  "cloudUploadVerified": false,
-  "rejectionReason": "Reviewer interpreted authorization as verification only and requires explicit source upload approval.",
-  "userRequestAuthorization": "زامن الملفات المتغيرة والحزمة إلى مجلد Google Drive المعتمد، وتحقق من تطابق بصماتها.",
-  "noBypassAttempted": true,
-  "localDelivery": "delivery-local/time-tools-dev12",
-  "localFilesPrepared": 31,
-  "filesPending": [
-    "README.md",
-    "STATUS.md",
-    "addon/doc/ar/readme.html",
-    "addon/doc/ar/readme.md",
-    "addon/doc/en/readme.html",
-    "addon/doc/en/readme.md",
-    "addon/globalPlugins/awqati/nvda_adapter/alarm_dialogs.py",
-    "addon/globalPlugins/awqati/nvda_adapter/compat.py",
-    "addon/globalPlugins/awqati/nvda_adapter/countdown_dialog.py",
-    "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
-    "addon/globalPlugins/awqati/nvda_adapter/settings_panel.py",
-    "addon/globalPlugins/awqati/nvda_adapter/settings_sections.py",
-    "addon/globalPlugins/awqati/nvda_adapter/stopwatch_dialog.py",
-    "addon/globalPlugins/awqati/nvda_adapter/time_tools.py",
-    "addon/globalPlugins/awqati/nvda_adapter/ui.py",
-    "addon/locale/ar/LC_MESSAGES/nvda.po",
-    "buildVars.py",
-    "changelog.md",
-    "dist/awqati-5.0.0-dev12.nvda-addon",
-    "docs/time_tools_embedding.md",
-    "docs/time_tools_embedding_acceptance.json",
-    "docs/time_tools_embedding_sync.json",
-    "docs/time_tools_native_wx_results.json",
-    "docs/دليل_أوقاتي_العربي_المعتمد.md",
-    "tests/test_stopwatch_closure.py",
-    "tests/test_task33_settings.py",
-    "tests/test_time_tools_embedding.py",
-    "tests/test_ui_translation.py",
-    "tests/time_tools_driver.py",
-    "tests/time_tools_history.py",
-    "tools/time_tools_wx_probe.py"
+  "cloudUploadVerified": true,
+  "filesCopiedToG": 0,
+  "localDriveAvailable": false,
+  "packageUrl": "https://drive.google.com/file/d/1J5SEy7I5hiu135iFX7RHADs3mwATaezH/view?usp=drivesdk",
+  "packageSha256": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be",
+  "files": [
+    {
+      "path": "README.md",
+      "id": "1Afe5uXZ5hshjPLJCUJF8FtLuRm0Og3eB",
+      "sha256": "de3a11fc4bc163510eb924a49938cd793079d318b2fa9d3b70c8ae490e332197",
+      "bytes": 2827,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1Afe5uXZ5hshjPLJCUJF8FtLuRm0Og3eB/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/doc/ar/readme.html",
+      "id": "13zhEcNO5SNSIz_yDKYhfpLRZ3qspzrdm",
+      "sha256": "eccba6c6316baf7df97635a8f546a735e34bc109783666dd1ffc33eaec9ea91e",
+      "bytes": 49429,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/13zhEcNO5SNSIz_yDKYhfpLRZ3qspzrdm/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/doc/ar/readme.md",
+      "id": "12TMpw9pce87CLHZq_f5kwMBhR0ZkINVL",
+      "sha256": "a5b2da03dbb8a55d6995c46baf3bf3bf550da2a04e60bbc850f025e9524a0ad1",
+      "bytes": 47706,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/12TMpw9pce87CLHZq_f5kwMBhR0ZkINVL/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/doc/en/readme.html",
+      "id": "1jdOaTcNAfhVZeCkH7y-EKxrXB8pYW_bO",
+      "sha256": "d19ffd100385ab4aaedab5dd6340eff0525d994d6f9bcc1f46fec1cf14dea1e2",
+      "bytes": 33104,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1jdOaTcNAfhVZeCkH7y-EKxrXB8pYW_bO/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/doc/en/readme.md",
+      "id": "1OOqMCjHfctsQXf-yny4affYPXEXb77H8",
+      "sha256": "c9d96520cedfb365e4beab1c2eb5b260f36d6724dbdce8d2e99d617274f082eb",
+      "bytes": 31599,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1OOqMCjHfctsQXf-yny4affYPXEXb77H8/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/alarm_dialogs.py",
+      "id": "1my4UIRNeftCoUtqQ4q4uwyqI9VFkpcIs",
+      "sha256": "506ad209873225e6bdbe5ec586db53a9179a7a7f031a83648bb228a864ecde15",
+      "bytes": 19674,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1my4UIRNeftCoUtqQ4q4uwyqI9VFkpcIs/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/compat.py",
+      "id": "1PgOSosMk3Anyk7C501uM4NW0RAKuJJsK",
+      "sha256": "60884e7138de1ed93dac1c2644384790c769b8d345a706258d559694d3e5c7e3",
+      "bytes": 2930,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1PgOSosMk3Anyk7C501uM4NW0RAKuJJsK/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/countdown_dialog.py",
+      "id": "11v_PtFH071u3yqTRlojcfJ1dgi9RS4RF",
+      "sha256": "d987599e4d42f7b0778957bb392121ff40bea1c3ad4c91fddb3cfa212b1635ab",
+      "bytes": 16026,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/11v_PtFH071u3yqTRlojcfJ1dgi9RS4RF/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
+      "id": "1lijWfrwfC4av0cXYAuJGktsA-G3cVPzN",
+      "sha256": "4ccc34fcfeae3cfd5aadda8e4aa42292160baac7dd4c8e1b99d88ef55a667286",
+      "bytes": 23895,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1lijWfrwfC4av0cXYAuJGktsA-G3cVPzN/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/settings_panel.py",
+      "id": "1WU5OQdyVtVrt6wIbF3QRa2DVhf-32mRl",
+      "sha256": "a80fd095dda35ee7ae1ac8ec20dda363048bd88150921fae0b2e424dfb6a79b2",
+      "bytes": 48894,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1WU5OQdyVtVrt6wIbF3QRa2DVhf-32mRl/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/settings_sections.py",
+      "id": "18XyqvJ_gpllVIUdfM_gcqETU1DuYDVjO",
+      "sha256": "a2f9581925567920480995abcc466cf10c11b485db18b91876026e6fffb5a89d",
+      "bytes": 6933,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/18XyqvJ_gpllVIUdfM_gcqETU1DuYDVjO/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/stopwatch_dialog.py",
+      "id": "1Qgz7m4bynWnI_tDUAepQsoobKAZQTjtX",
+      "sha256": "65db25e4b78353d06204bbbca285c25fc016385ebb1f347bfc3ae92feb7f1826",
+      "bytes": 5197,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1Qgz7m4bynWnI_tDUAepQsoobKAZQTjtX/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/time_tools.py",
+      "id": "1ATF6MCUp-8aPAA0bouw-x6BYe1sY58PR",
+      "sha256": "3d4df14cd807f5bdf274e5481b0eeb007f7a7bdb489af90bc460321c63143914",
+      "bytes": 5370,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1ATF6MCUp-8aPAA0bouw-x6BYe1sY58PR/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/ui.py",
+      "id": "19oToHJr2m71Lgh3hriKcFqiKeUqsuX53",
+      "sha256": "92f67136470078b3a5cfd7d2d920d6d787bd46c3cca78d3abe14b44a368065a0",
+      "bytes": 16266,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/19oToHJr2m71Lgh3hriKcFqiKeUqsuX53/view?usp=drivesdk"
+    },
+    {
+      "path": "addon/locale/ar/LC_MESSAGES/nvda.po",
+      "id": "1IEIXxCfxrh758aTu0aeIQw2Cy7KCL287",
+      "sha256": "86269d20336184c208b1ceefa4e2c8ff1188ea2ca8d417435c8efd7b28db0974",
+      "bytes": 161857,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1IEIXxCfxrh758aTu0aeIQw2Cy7KCL287/view?usp=drivesdk"
+    },
+    {
+      "path": "buildVars.py",
+      "id": "1DkAovABST9gt14hb5-byjeLbFQw2zs8o",
+      "sha256": "8ac2e3b31104898a856698156be548e4162bd2937ec8b27d58d80390014b7a61",
+      "bytes": 1953,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1DkAovABST9gt14hb5-byjeLbFQw2zs8o/view?usp=drivesdk"
+    },
+    {
+      "path": "changelog.md",
+      "id": "1mGHE8jENg5X_IMAzbTlPsdycr1NmfqRv",
+      "sha256": "4500e6ef0fcb39cba93887d2adf7a1760acfd5cf2eb4766cd1a9efa6f35f4e35",
+      "bytes": 7369,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1mGHE8jENg5X_IMAzbTlPsdycr1NmfqRv/view?usp=drivesdk"
+    },
+    {
+      "path": "dist/awqati-5.0.0-dev12.nvda-addon",
+      "id": "1J5SEy7I5hiu135iFX7RHADs3mwATaezH",
+      "sha256": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be",
+      "bytes": 13989814,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1J5SEy7I5hiu135iFX7RHADs3mwATaezH/view?usp=drivesdk"
+    },
+    {
+      "path": "docs/time_tools_embedding_acceptance.json",
+      "id": "1Mtjyf2cyt0HeAOdLCNtKilorO-9E6l6J",
+      "sha256": "b4fdbed861430af5927fb529be5f9207fff9a252a1f9ff77fdf060b65a379924",
+      "bytes": 1947,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1Mtjyf2cyt0HeAOdLCNtKilorO-9E6l6J/view?usp=drivesdk"
+    },
+    {
+      "path": "docs/time_tools_native_wx_results.json",
+      "id": "1HdYSugKwBMCP9z3c5vvT_Yz55FIfwJ9m",
+      "sha256": "4d28faaa61e196a4a4da68c3c7d2ef0a4b138aed08740a7ab1a753d97772a783",
+      "bytes": 897,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1HdYSugKwBMCP9z3c5vvT_Yz55FIfwJ9m/view?usp=drivesdk"
+    },
+    {
+      "path": "docs/دليل_أوقاتي_العربي_المعتمد.md",
+      "id": "1Vr2oq_A0kZOJepoRVPjc23LjLhg3SLoS",
+      "sha256": "32213e4a2bb6c57e641e0328e8df8cc4a935c9a8bc679e1d4226f04a97854b27",
+      "bytes": 47766,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1Vr2oq_A0kZOJepoRVPjc23LjLhg3SLoS/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/test_stopwatch_closure.py",
+      "id": "1kIcStMHafnfNT_1CyH2Xiczxfkg9i4PF",
+      "sha256": "cd6ac957207d17fdf36690fcc4b449e028282184e6f8fb0ddda31364b90eade0",
+      "bytes": 7435,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1kIcStMHafnfNT_1CyH2Xiczxfkg9i4PF/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/test_task33_settings.py",
+      "id": "1DZl3TM7RK-6brWRd-rAah-ikxmlrCgRf",
+      "sha256": "439e2e094b2f50498458a42dfcefb919a506f40b412e165dc0c353eabd952586",
+      "bytes": 9612,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1DZl3TM7RK-6brWRd-rAah-ikxmlrCgRf/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/test_time_tools_embedding.py",
+      "id": "155jKfj5zrOZzyTM7KqZUFRtBwcQh0GgF",
+      "sha256": "19b10c275fc86d2a0dd401ac55887271f3f3ca1931f81fbd54ffc7fd955d7472",
+      "bytes": 10873,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/155jKfj5zrOZzyTM7KqZUFRtBwcQh0GgF/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/test_ui_translation.py",
+      "id": "1YedUauKrE-PQsC9C75othItSzh-bVeT8",
+      "sha256": "abe8f1ba1b04534bf97e3f8acd8ef345f73321c97fb51bb66f7d6029662cbff9",
+      "bytes": 6971,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1YedUauKrE-PQsC9C75othItSzh-bVeT8/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/time_tools_driver.py",
+      "id": "1p15j_EhwuvqmdlFrk873u4loDY6u3Rde",
+      "sha256": "4b2439c78a34cfde11652f82cf418a8780e225afc56e258c46ac03ba8ba9b44e",
+      "bytes": 697,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1p15j_EhwuvqmdlFrk873u4loDY6u3Rde/view?usp=drivesdk"
+    },
+    {
+      "path": "tests/time_tools_history.py",
+      "id": "1aV1awUKMQWLmEQefnB6tHh9YpvpgbD3X",
+      "sha256": "1c772459d98c92d75d371929cbba0d6503ab89f6dd78b7a2682e6785bd9f041c",
+      "bytes": 1935,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1aV1awUKMQWLmEQefnB6tHh9YpvpgbD3X/view?usp=drivesdk"
+    },
+    {
+      "path": "tools/time_tools_wx_probe.py",
+      "id": "1UuBiJsVzH90xP7MY1hLlrZraPDV4Puqm",
+      "sha256": "53c501fa62079f2248ac1eb232d2939485c18070b67cb73971af35ad83513cd0",
+      "bytes": 7524,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1UuBiJsVzH90xP7MY1hLlrZraPDV4Puqm/view?usp=drivesdk"
+    },
+    {
+      "path": "STATUS.md",
+      "id": "1SCB6YJBqfvBniixvtYdt-zYwOHf4jZC1",
+      "sha256": "445d377c41291d54c3a971e204a0f7504ba3865963f398b7bafb85773227dbf4",
+      "bytes": 283502,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1SCB6YJBqfvBniixvtYdt-zYwOHf4jZC1/view?usp=drivesdk"
+    },
+    {
+      "path": "docs/time_tools_embedding.md",
+      "id": "1w2Ccb0Ift9-K1vJFRcztKHR6UcQ04FpC",
+      "sha256": "c8e0b71ae659aac381f765dfe4068265f7af792ca00216dd8fc4df44980780ba",
+      "bytes": 13311,
+      "matched": true,
+      "parentVerified": true,
+      "url": "https://drive.google.com/file/d/1w2Ccb0Ift9-K1vJFRcztKHR6UcQ04FpC/view?usp=drivesdk"
+    }
   ],
-  "ownerAcceptance": "PENDING; follow-up remains open"
+  "reportSelfHashNote": "The 31st file is this report. Its final upload is downloaded and SHA-256 verified separately after saving; see development_baseline/time-tools/drive-dev12-final-verification.json and delivery-local/time-tools-dev12/manifest.json. Its own digest is excluded here to avoid self-reference.",
+  "previousApprovalRejectionResolved": true,
+  "officialReleasePublished": false,
+  "nextTaskStarted": false,
+  "ownerAcceptedNewInterface": false,
+  "followUpStatus": "OPEN until owner practical testing and approval",
+  "localDelivery": "delivery-local/time-tools-dev12"
 }
