@@ -610,7 +610,7 @@ class ControllerTests(unittest.TestCase):
         methods = [node for node in definition.body if isinstance(node, ast.FunctionDef) and node.name.startswith("script_stopwatch")]
         gestures = [keyword.value.value for method in methods for decorator in method.decorator_list
             for keyword in decorator.keywords if keyword.arg == "gesture"]
-        self.assertEqual({"kb:NVDA+j", "kb:NVDA+shift+j", "kb:NVDA+alt+j"}, set(gestures))
+        self.assertEqual({"kb:NVDA+j", "kb:NVDA+shift+j", "kb:NVDA+control+j"}, set(gestures))
         self.assertEqual(12, len(methods))
         mappings = {node.name: ast.unparse(node) for node in methods}
         self.assertIn("(self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status)", mappings["script_stopwatchInfo"])

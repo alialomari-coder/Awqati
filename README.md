@@ -43,9 +43,9 @@ The package is written to `dist/`. Build dependencies and generated `build/` and
 
 The data repository is used only for optional manual data updates; it is not the add-on's source repository or homepage.
 
-The local 5.0.0-dev8 build adds an independent stopwatch with laps, copying,
+The local 5.0.0-dev9 build adds an independent stopwatch with laps, copying,
 native accessible controls and confirmation previews. See
-`docs/stopwatch_followup.md` for commands, recovery policy and pending live acceptance.
+`docs/stopwatch_closure.md` for the accepted stopwatch and its new NVDA+Ctrl+J opening gesture. Task 2.1 is closed by owner acceptance; unperformed independent live tests remain documented.
 Personal alarm task 1.1 is closed following owner acceptance. No countdown timers
 or official 5.0 release are included in this task.
 

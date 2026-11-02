@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-02",
+  "build": "5.0.0-dev9",
+  "baseCommit": "10d4548",
+  "branch": "codex/5.0-personal-alarms",
+  "task21": "closed by final owner acceptance",
+  "ownerAcceptance": "Owner reports all dev8 stopwatch functions, sounds and messages work as requested; final acceptance explicitly granted",
+  "gesture": {
+    "newDefault": "NVDA+Ctrl+J",
+    "code": "kb:NVDA+control+j",
+    "oldDefaultRemoved": "NVDA+Alt+J",
+    "officialAudit": "docs/stopwatch_open_gesture_audit.json",
+    "versions": [
+      "2026.1",
+      "2026.2",
+      "2026.3"
+    ],
+    "filesScanned": 1800,
+    "defaultConflictsFound": 0,
+    "awqatiConflictsBeforeChange": 0,
+    "otherGesturesChanged": false,
+    "personalOverridesModified": false,
+    "descriptionEn": "Open the stopwatch window.",
+    "descriptionAr": "فتح نافذة ساعة الإيقاف."
+  },
+  "tests": {
+    "passed": 971,
+    "failed": 0,
+    "newClosureTests": 3,
+    "gate": "ALL REQUIRED CHECKS PASSED",
+    "python": "C:\\Users\\alial\\AppData\\Local\\AnkiProgramFiles\\python\\cpython-3.13.5-windows-x86_64-none\\python.exe",
+    "steps": [
+      "compile",
+      "clean build",
+      "1344 gettext messages",
+      "unit/import/architecture/package/regression",
+      "git diff --check"
+    ],
+    "unchangedBehaviorProof": "Production plugin AST is identical after removing only opening command decorator; stopwatch logic, audio, runtime, repeat handler and sound files match dev8 (source LF/CRLF normalized, binary WAV exact)."
+  },
+  "package": {
+    "path": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev9.nvda-addon",
+    "bytes": 13946951,
+    "sha256": "96576e91e881c60b318d220b972d481cbfc84410fa03e9f741c857acb318ece7",
+    "zipIntegrity": "passed",
+    "addonSourceFilesMatched": 965,
+    "mismatches": 0
+  },
+  "limits": [
+    "dev8 practical acceptance is owner-reported, not new independent assistant testing",
+    "No live dev9 key press or installation/upgrade test performed",
+    "No new independent bilingual speech, braille or physical sleep tests performed",
+    "Default source binding audit does not cover user or third-party add-on gesture overrides"
+  ],
+  "stableReleaseChanged": false,
+  "task22Started": false,
+  "published": false,
+  "sync": {
+    "destination": "G:\\ملفاتي\\إضافة أوقاتي",
+    "status": "local copy verified by SHA-256; cloud upload not verified",
+    "cloudUploadVerified": false,
+    "deletions": 0,
+    "matchedFiles": 21
+  },
+  "git": {
+    "commit": "Final local commit hash appears in final response and git log to avoid self-reference",
+    "push": false,
+    "preexistingUntrackedPreserved": ".task-4.1-request.txt"
+  }
+}

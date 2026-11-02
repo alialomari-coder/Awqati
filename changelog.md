@@ -1,3 +1,7 @@
+## 5.0.0-dev9 — 2026-11-02
+
+- Close stopwatch task 2.1 following final owner acceptance of dev8. Move only its opening default from NVDA+Alt+J to audited NVDA+Ctrl+J, freeing the original braille binding. Preserve all accepted stopwatch behavior and personal settings.
+
 ## 5.0.0-dev8 — 2026-11-02
 
 - Correct current-lap queries, shorten stopwatch confirmations, sequence speech after existing tones with stale-message cancellation, and default only new preferences to tones and speech. Preserve approved sound files, native repeat timing and saved preferences. Final owner acceptance remains pending.

@@ -21,7 +21,7 @@ class Task51ContractTests(unittest.TestCase):
 			"nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
 			"nvda+shift+f11", "nvda+shift+f12", "nvda+alt+f12", "nvda+g", "nvda+h",
 			"nvda+shift+h", "nvda+control+h", "nvda+shift+p", "nvda+f8", "nvda+alt+f8",
-			"nvda+j", "nvda+shift+j", "nvda+alt+j",
+			"nvda+j", "nvda+shift+j", "nvda+control+j",
 		}, {value.lower() for value in gestures})
 
 	def test_nine_commands_are_visible_without_default_gestures(self):

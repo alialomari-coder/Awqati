@@ -310,7 +310,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@scriptHandler.script(description=_("Announce current stopwatch lap."), category=CATEGORY)
 	def script_stopwatchCurrentLap(self, gesture): self._stopwatch.current_lap()
 
-	@scriptHandler.script(description=_("Open stopwatch."), category=CATEGORY, gesture="kb:NVDA+alt+j")
+	@scriptHandler.script(description=_("Open the stopwatch window."), category=CATEGORY, gesture="kb:NVDA+control+j")
 	def script_stopwatchWindow(self, gesture):
 		wx.CallAfter(self._showStopwatch)
 

@@ -4826,3 +4826,6 @@ msgstr "التاسعة"
 
 msgid "tenth"
 msgstr "العاشرة"
+
+msgid "Open the stopwatch window."
+msgstr "فتح نافذة ساعة الإيقاف."
