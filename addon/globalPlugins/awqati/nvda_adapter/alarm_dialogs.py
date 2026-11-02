@@ -293,6 +293,9 @@ class AlarmManager(wx.Dialog):
 
     def __init__(self, parent, runtime):
         super().__init__(parent, title=_("Personal Alarms"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self._build_controls(runtime)
+
+    def _build_controls(self, runtime, embedded=False):
         set_direction(self)
         self.runtime = runtime
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -312,13 +315,16 @@ class AlarmManager(wx.Dialog):
             button.Bind(wx.EVT_BUTTON, handler)
             row.Add(button, 0, wx.RIGHT, 6)
         outer.Add(row, 0, wx.ALL, 12)
-        outer.Add(self.CreateSeparatedButtonSizer(wx.CLOSE), 0, wx.ALL | wx.EXPAND, 12)
-        self.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
-        self.Bind(wx.EVT_CHAR_HOOK, self.key)
+        if not embedded:
+            outer.Add(self.CreateSeparatedButtonSizer(wx.CLOSE), 0, wx.ALL | wx.EXPAND, 12)
+            self.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
+            self.Bind(wx.EVT_CHAR_HOOK, self.key)
         self.SetSizer(outer)
-        self.SetSize((1000, 520))
+        if not embedded:
+            self.SetSize((1000, 520))
         self.refresh()
-        self.list.SetFocus()
+        if not embedded:
+            self.list.SetFocus()
 
     def key(self, event):
         if event.GetKeyCode() == wx.WXK_ESCAPE:

@@ -40,6 +40,7 @@ class NvdaUiContext:
 	show_personal_alarms: Callable[[], None] | None = None
 	show_stopwatch: Callable[[], None] | None = None
 	show_countdowns: Callable[[], None] | None = None
+	time_tools: object | None = None
 
 
 _context: NvdaUiContext | None = None

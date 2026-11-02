@@ -11,6 +11,9 @@ addonHandler.initTranslation()
 class StopwatchDialog(wx.Dialog):
     def __init__(self, parent, control):
         super().__init__(parent, title=_("Stopwatch"))
+        self._build_controls(control)
+
+    def _build_controls(self, control, embedded=False):
         self.control = control
         self.SetLayoutDirection(wx.Layout_RightToLeft if is_rtl_language(languageHandler.getLanguage()) else wx.Layout_LeftToRight)
         box = wx.BoxSizer(wx.VERTICAL)
@@ -50,16 +53,21 @@ class StopwatchDialog(wx.Dialog):
         stop = wx.Button(self, label=_("Stop preview"))
         box.Add(stop, flag=wx.ALL, border=4)
         stop.Bind(wx.EVT_BUTTON, lambda event: control.cancel_feedback())
-        close = wx.Button(self, wx.ID_CANCEL, label=_("Close"))
-        box.Add(close, flag=wx.ALL, border=8)
-        self.SetSizerAndFit(box)
+        if not embedded:
+            close = wx.Button(self, wx.ID_CANCEL, label=_("Close"))
+            box.Add(close, flag=wx.ALL, border=8)
+            self.SetSizerAndFit(box)
+        else:
+            self.SetSizer(box)
         self.timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.tick, self.timer)
-        self.Bind(wx.EVT_CLOSE, self.on_close)
-        close.Bind(wx.EVT_BUTTON, self.on_close)
+        if not embedded:
+            self.Bind(wx.EVT_CLOSE, self.on_close)
+            close.Bind(wx.EVT_BUTTON, self.on_close)
         self.timer.Start(100)
         self.refresh()
-        self.toggle.SetFocus()
+        if not embedded:
+            self.toggle.SetFocus()
 
     def change_mode(self, event):
         if not self.control.set_mode(self.mode.GetSelection()):

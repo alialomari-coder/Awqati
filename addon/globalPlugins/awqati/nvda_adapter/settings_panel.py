@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from pathlib import Path
 import threading
+import weakref
 from typing import Callable, Sequence
 
 import addonHandler
@@ -47,7 +48,6 @@ SECTION_LABELS = {
 	SettingsSection.CLOCK: N_("Clock"),
 	SettingsSection.DATE: N_("Date"),
 	SettingsSection.ADHKAR: N_("Dhikr alerts"),
-	SettingsSection.ALARMS: N_("Alarms and Timers"),
 }
 PRAYER_LABELS = {
 	PrayerEventName.FAJR: N_("Fajr"), PrayerEventName.SUNRISE: N_("Sunrise"),
@@ -366,16 +366,32 @@ class AwqatiSettingsPanel(SettingsPanel):
 		settingsSizer.Add(self.section_choice, flag=wx.ALL | wx.EXPAND, border=8)
 		self._register("section", self.section_choice)
 		self._settings_sizer = settingsSizer
+		self._section_panels = {}
 		self._section_panel: wx.Panel | None = None
 		self._section = SECTION_ORDER[0]
 		self.section_choice.Bind(wx.EVT_CHOICE, self._on_section)
 		self._render_section()
+		if context.time_tools is not None:
+			context.time_tools.panel = weakref.ref(self)
+			self._time_tools_state = context.time_tools
+			self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
+
+	def _on_destroy(self, event):
+		if event.GetEventObject() is self:
+			state = self._time_tools_state
+			if state is not None and state.panel is not None and state.panel() is self:
+				state.panel = None
+		event.Skip()
 
 	def _register(self, key: str, control: wx.Window) -> None:
 		self._controls[key] = control
 
 	def postInit(self) -> None:
-		self.location_controls.country.SetFocus()
+		state = _context_or_raise().time_tools
+		if state is not None and state.requested is not None:
+			state.request(state.requested)
+		else:
+			self.location_controls.country.SetFocus()
 
 	def _layout(self) -> None:
 		self.Layout()
@@ -395,31 +411,26 @@ class AwqatiSettingsPanel(SettingsPanel):
 
 	def _render_section(self) -> None:
 		if self._section_panel is not None:
-			self._settings_sizer.Detach(self._section_panel)
-			self._section_panel.Destroy()
-		builder = {
-			SettingsSection.PRAYER: self._build_prayer,
-			SettingsSection.CLOCK: self._build_clock,
-			SettingsSection.DATE: self._build_date,
-			SettingsSection.ADHKAR: self._build_adhkar,
-			SettingsSection.ALARMS: self._build_alarms,
-		}[self._section]
-		self._section_panel = builder()
-		self._settings_sizer.Add(self._section_panel, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, border=8)
+			self._section_panel.Hide()
+		if self._section not in self._section_panels:
+			builder = {
+				SettingsSection.PRAYER: self._build_prayer,
+				SettingsSection.CLOCK: self._build_clock,
+				SettingsSection.DATE: self._build_date,
+				SettingsSection.ADHKAR: self._build_adhkar,
+			}[self._section]
+			panel = self._section_panels[self._section] = builder()
+			self._settings_sizer.Add(panel, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, border=8)
+		self._section_panel = self._section_panels[self._section]
+		self._section_panel.Show()
+		self._section_panel.MoveAfterInTabOrder(self.section_choice)
 		self._layout()
 
-	def _build_alarms(self):
-		panel, grid = _panel(self)
-		button = wx.Button(panel, label=_("Manage personal alarms"))
-		grid.Add(button, flag=wx.EXPAND)
-		button.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_personal_alarms())
-		stopwatch = wx.Button(panel, label=_("Open stopwatch"))
-		grid.Add(stopwatch, flag=wx.EXPAND)
-		stopwatch.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_stopwatch())
-		timers = wx.Button(panel, label=_("Manage countdown timers"))
-		grid.Add(timers, flag=wx.EXPAND)
-		timers.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_countdowns())
-		return panel
+	def show_time_tool(self, identity):
+		self._section = SettingsSection.CLOCK
+		self.section_choice.SetSelection(SECTION_ORDER.index(self._section))
+		self._render_section()
+		self._time_tools.select(identity)
 
 	def _build_prayer(self) -> wx.Panel:
 		panel = wx.Panel(self); outer = wx.BoxSizer(wx.VERTICAL); panel.SetSizer(outer)
@@ -535,6 +546,8 @@ class AwqatiSettingsPanel(SettingsPanel):
 		alert_panel, grid = _panel(panel); outer.Add(alert_panel, flag=wx.TOP | wx.EXPAND, border=8)
 		AlertOutputEditor(alert_panel, grid, N_("Clock alert action:"), settings.alert, STANDARD_ALERT_ACTIONS,
 			"clock", self._layout, self._sound_staging, self._audio, AlertEventType.CLOCK, self._register, "clock.alert")
+		from .time_tools import TimeToolsHost
+		self._time_tools = TimeToolsHost(panel, outer, _context_or_raise().time_tools, self._layout)
 		return panel
 
 	def _on_clock_type(self, event: wx.CommandEvent) -> None:

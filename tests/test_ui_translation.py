@@ -92,7 +92,7 @@ class UiTranslationTests(unittest.TestCase):
 			if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id.endswith("_LABELS"):
 				maps[node.targets[0].id] = eval(compile(ast.Expression(node.value), "labels", "eval"), namespace)
 		self.assertEqual(len(maps), 8)
-		self.assertEqual([self.ar.gettext(value) for value in maps["SECTION_LABELS"].values()], ["مواقيت الصلاة", "الساعة", "التاريخ", "تنبيهات الأذكار", "المنبهات والمؤقتات"])
+		self.assertEqual([self.ar.gettext(value) for value in maps["SECTION_LABELS"].values()], ["مواقيت الصلاة", "الساعة", "التاريخ", "تنبيهات الأذكار"])
 		for labels in maps.values():
 			keys_before = tuple(labels)
 			for translate in (self.ar.gettext, self.en.gettext):

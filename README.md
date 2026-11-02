@@ -1,10 +1,10 @@
 # Awqati
 
-The development build **5.0.0-dev11** adds louder, higher pure-sine tones,
-countdown command confirmations and optional selection-bound clock ticking.
-Existing timer data remains compatible, with ticking off for older definitions.
-Version 4.0.0 remains the published stable release. Owner listening approval is
-pending; see `docs/countdown_followup.md` for operation and acceptance steps.
+The development build **5.0.0-dev12** embeds Alarms, Timers and Stopwatch
+beneath the Time tools selector in Clock settings. Existing commands, sounds,
+data and timing services are preserved. Version 4.0.0 remains the published
+stable release. The new organization awaits owner acceptance;
+see `docs/time_tools_embedding.md` for testing and delivery details.
 
 Awqati is an accessible add-on for the NVDA screen reader. It provides offline prayer times, Zawali and Ghurubi clocks, five calendars, Qibla direction, daily astronomical and Arabian-calendar information, and configurable alerts for prayer times, the clock, adhkar, and the daily Wird.
 

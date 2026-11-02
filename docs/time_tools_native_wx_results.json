@@ -1,0 +1,38 @@
+[
+  {
+    "language": "ar",
+    "status": "passed",
+    "nativeChoiceLabels": [
+      "المنبهات",
+      "المؤقتات",
+      "ساعة الإيقاف"
+    ],
+    "tools": 3,
+    "twoRunningTimers": true,
+    "tabAndShiftTab": true,
+    "selectorFocus": true,
+    "selectionPreserved": true,
+    "sharedHandlers": true,
+    "noWritesOnSwitchOrClose": true,
+    "runningAfterDestroy": true,
+    "nvdaSpeechAndBrailleTested": false
+  },
+  {
+    "language": "en",
+    "status": "passed",
+    "nativeChoiceLabels": [
+      "Alarms",
+      "Timers",
+      "Stopwatch"
+    ],
+    "tools": 3,
+    "twoRunningTimers": true,
+    "tabAndShiftTab": true,
+    "selectorFocus": true,
+    "selectionPreserved": true,
+    "sharedHandlers": true,
+    "noWritesOnSwitchOrClose": true,
+    "runningAfterDestroy": true,
+    "nvdaSpeechAndBrailleTested": false
+  }
+]

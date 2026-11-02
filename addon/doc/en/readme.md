@@ -406,7 +406,7 @@ This version is a complete rebuild of the add-on formerly known as Prayer Times.
 
 ## Personal alarms in 5.0 development
 
-Open Personal Alarms with NVDA+Alt+F8 or the Manage personal alarms button in the fifth settings section, Alarms and Timers. This task implements personal alarms only.
+Open Personal Alarms with NVDA+Alt+F8 or select Clock, Time tools, Alarms in Awqati settings.
 
 - Add an alarm, name it, enter an hour (0–23) and minute (0–59), and select at least one weekday. New time fields are empty; 00:00 is valid.
 - The native Repeat every multiple-selection list starts with Sunday. Use arrows to move and Space to toggle a day; Tab and Shift+Tab leave the list. All seven days means daily recurrence. There is no once-only mode.
@@ -430,7 +430,7 @@ Snooze success states the actual saved and scheduled duration. Missing alarms, u
 
 ## Stopwatch in 5.0 development (task 2.1)
 
-Open with NVDA+Ctrl+J or Open stopwatch in Alarms and timers. Closing the window keeps the measurement running. States are Not started, Running and Paused.
+Open with NVDA+Ctrl+J or Clock, Time tools, Stopwatch in Awqati settings. Closing the window keeps the measurement running. States are Not started, Running and Paused.
 
 - NVDA+J once: start/pause/resume; twice: current elapsed time; three times: status, elapsed time and lap count.
 - NVDA+Shift+J once: record a lap while running; twice: current unfinished lap without recording it; three times: reset a paused stopwatch after a Yes/No confirmation (default No). Running measurements cannot be reset.
@@ -455,7 +455,7 @@ The owner accepted dev7 tone quality and shortcut responsiveness. The owner subs
 
 ## Multiple countdown timers — development build 5.0.0-dev10
 
-Open Awqati settings, choose Alarms and timers, then Manage countdown timers. Choose New countdown timer, enter an optional name and hours/minutes/seconds, then Start timer now. Repeat to run several timers together. The maximum duration is 999:59:59; zero is rejected. Select Save as a reusable timer for a saved preset; quick timers also remain in the current list until deleted.
+Open Awqati settings, choose Clock, then Time tools, then Timers. Choose New countdown timer, enter an optional name and hours/minutes/seconds, then Start timer now. Repeat to run several timers together. The maximum duration is 999:59:59; zero is rejected. Select Save as a reusable timer for a saved preset; quick timers also remain in the current list until deleted.
 
 Select a timer before using Start or resume, Pause, Restart, Cancel timer, Edit, Delete, Stop timer alert, or Test sound. Restarting a running or paused timer and deleting a timer require confirmation. Cancel a cycle before editing it. Escape closes the window while counting continues. Selection uses stable identities when the nearest running timer changes.
 
@@ -475,3 +475,12 @@ Default stopwatch and countdown sine tones are louder and higher, with all appro
 The per-timer Play clock ticking checkbox is off by default, including for older definitions. Only the selected running timer with this option enabled alternates tick/tock once a second. Pausing, expiry, cancellation, deletion or selecting an ineligible timer stops it. Higher-priority alerts and previews silence ticking; it resumes afterward when the selected timer remains eligible. Other timers continue independently without overlapping ticks. There is no per-click thread, disk write, focus change or periodic speech. One persistent worker caches the two small sounds, and delayed slots are skipped without a catch-up burst.
 
 Closing the manager retains selection and ticking during the session. After NVDA restarts, preferences are restored; select a running timer to hear ticking. Cancel an active cycle before editing its options, following the existing editing policy. Final listening and live keyboard/braille acceptance still require owner testing.
+
+
+## Time tools in Clock settings — 5.0.0-dev12
+
+The Time tools selector follows all existing Clock controls. Its options are Alarms, Timers and Stopwatch. The chosen tool appears immediately beneath the selector; focus stays on the selector. Tab enters its controls and Shift+Tab returns. Hidden tools leave keyboard navigation. Views keep their selections and input while switching tools or settings sections. The last tool is remembered for this NVDA session without a new stored setting.
+
+The separate Alarms and Timers section and launch buttons have been removed. NVDA+Alt+F8 opens the embedded alarms, NVDA+Ctrl+J opens the embedded stopwatch, and the existing customizable countdown opening command opens embedded timers. All other commands and gestures remain unchanged. Alarm and timer editors retain every existing option in their normal dialogs.
+
+Switching or closing settings does not stop operations or change ticking selection. Tool actions and editor saves remain immediate and independent of Apply/Cancel in NVDA settings. Other Clock settings retain normal Apply/OK/Cancel behavior. The main settings buttons replace the separate manager Close button. The owner accepted dev11 behavior and sounds; this new organization awaits owner keyboard, speech and braille acceptance.

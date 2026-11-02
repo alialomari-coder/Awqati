@@ -13,7 +13,6 @@ class SettingsSection(Enum):
 	CLOCK = "clock"
 	DATE = "date"
 	ADHKAR = "adhkar"
-	ALARMS = "alarms"
 
 
 SECTION_ORDER = (
@@ -21,7 +20,6 @@ SECTION_ORDER = (
 	SettingsSection.CLOCK,
 	SettingsSection.DATE,
 	SettingsSection.ADHKAR,
-	SettingsSection.ALARMS,
 )
 
 PRAYER_EVENT_ORDER = (

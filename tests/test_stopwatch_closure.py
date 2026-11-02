@@ -40,6 +40,10 @@ class StopwatchClosureTests(unittest.TestCase):
             def visit_Call(self, node):
                 node.keywords = [k for k in node.keywords if k.arg != 'show_countdowns']
                 return self.generic_visit(node)
+        # The clock-page follow-up changes window routing only; every
+        # other plugin node still passes the full historical comparison.
+        from time_tools_history import restore_plugin_window_routing
+        new = restore_plugin_window_routing(new, old)
         new = CountdownWiring().visit(new)
         self.assertEqual(ast.dump(old), ast.dump(new))
         unchanged = [
@@ -62,7 +66,11 @@ class StopwatchClosureTests(unittest.TestCase):
                 current = path.read_bytes()
                 if path.suffix == '.py':
                     original, current = original.replace(b'\r\n', b'\n'), current.replace(b'\r\n', b'\n')
-                self.assertEqual(original, current)
+                if relative == 'nvda_adapter/stopwatch_dialog.py':
+                    from time_tools_history import restore_dialog_constructor
+                    self.assertEqual(ast.dump(ast.parse(original)), ast.dump(restore_dialog_constructor(ast.parse(current), 'StopwatchDialog')))
+                else:
+                    self.assertEqual(original, current)
 
     def test_runtime_changes_are_limited_to_countdown_reservation_and_discard_hooks(self):
         relative = 'addon/globalPlugins/awqati/nvda_adapter/runtime.py'

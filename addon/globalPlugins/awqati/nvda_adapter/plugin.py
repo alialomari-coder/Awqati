@@ -41,6 +41,7 @@ from . import compat
 from .commands import CommandContent
 from .runtime import AwqatiRuntime
 from .alarm_dialogs import AlarmManager, next_alarm_text
+from .time_tools import TimeToolsState
 from .stopwatch_control import StopwatchControl
 from .countdown_control import CountdownControl
 from .stopwatch_gestures import StopwatchGestures
@@ -158,6 +159,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		)
 		self._stopwatch = StopwatchControl(root, self._runtime, addon_root)
 		self._countdowns = CountdownControl(root, self._runtime)
+		self._context.time_tools = TimeToolsState(self._runtime, self._countdowns, self._stopwatch)
 		configure(self._context)
 		if AwqatiSettingsPanel not in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.append(AwqatiSettingsPanel)
@@ -291,13 +293,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_toggleQuietHours(self, gesture): self._toggle("general.quiet_hours.enabled", _("Quiet hours have been enabled."), _("Quiet hours have been disabled."))
 
 	def _showAlarms(self):
-		focus = wx.Window.FindFocus()
-		parent = focus.GetTopLevelParent() if focus else gui.mainFrame
-		AlarmManager.open(parent, self._runtime)
+		self._openTimeTool("alarms")
+
+	def _openTimeTool(self, identity):
+		if self._terminated:
+			return
+		self._context.time_tools.requested = identity
+		compat.open_awqati_settings(AwqatiSettingsPanel)
+		self._context.time_tools.request(identity)
 
 	def _showCountdowns(self):
 		if self._countdowns and not self._terminated:
-			self._countdowns.open()
+			self._openTimeTool("timers")
 
 	@scriptHandler.script(description=_("Open countdown timers."), category=CATEGORY)
 	def script_countdownWindow(self, gesture): wx.CallAfter(self._showCountdowns)
@@ -322,7 +329,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _showStopwatch(self):
 		if self._stopwatch and not self._terminated:
-			self._stopwatch.open()
+			self._openTimeTool("stopwatch")
 
 	@scriptHandler.script(description=_("Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+j")
 	def script_stopwatchInfo(self, gesture):

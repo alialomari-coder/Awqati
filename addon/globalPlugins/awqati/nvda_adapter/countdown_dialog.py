@@ -151,6 +151,9 @@ class TimerEditor(wx.Dialog):
 class CountdownDialog(wx.Dialog):
     def __init__(self, parent, control):
         super().__init__(parent, title=_("Countdown Timers"))
+        self._build_controls(control)
+
+    def _build_controls(self, control, embedded=False):
         direction(self)
         self.control, self.tokens, self.next_token = control, {}, 1
         self.refreshing = False
@@ -177,17 +180,21 @@ class CountdownDialog(wx.Dialog):
             button.Bind(wx.EVT_BUTTON, handler)
             self.buttons[key] = button
             box.Add(button, flag=wx.ALL, border=3)
-        close = wx.Button(self, wx.ID_CANCEL, label=_("Close"))
-        close.Bind(wx.EVT_BUTTON, self.on_close)
-        self.Bind(wx.EVT_CLOSE, self.on_close)
-        box.Add(close, flag=wx.ALL, border=8)
-        self.SetSizerAndFit(box)
+        if not embedded:
+            close = wx.Button(self, wx.ID_CANCEL, label=_("Close"))
+            close.Bind(wx.EVT_BUTTON, self.on_close)
+            self.Bind(wx.EVT_CLOSE, self.on_close)
+            box.Add(close, flag=wx.ALL, border=8)
+            self.SetSizerAndFit(box)
+        else:
+            self.SetSizer(box)
         self.refresh()
         for index in range(self.list.GetItemCount()):
             if self.list.GetItemData(index) == self.tokens.get(control.selected):
                 self.list.Select(index)
                 self.list.Focus(index)
-        self.list.SetFocus()
+        if not embedded:
+            self.list.SetFocus()
 
     def selected(self, event):
         if not self.refreshing:

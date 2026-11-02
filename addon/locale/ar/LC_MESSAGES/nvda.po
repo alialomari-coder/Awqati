@@ -5057,3 +5057,15 @@ msgstr "اختر ملف WAV صالحًا وقابلًا للقراءة بتنس�
 
 msgid "Play clock ticking"
 msgstr "تشغيل تكتكة الساعة"
+
+msgid "Time tools:"
+msgstr "أدوات الوقت:"
+
+msgid "Time tools"
+msgstr "أدوات الوقت"
+
+msgid "Alarms"
+msgstr "المنبهات"
+
+msgid "Timers"
+msgstr "المؤقتات"

@@ -51,15 +51,24 @@ def open_awqati_settings(panel_class) -> None:
 	"""Target Awqati directly on NVDA versions exposing the category API."""
 	import gui
 	from gui.settingsDialogs import NVDASettingsDialog
+	import wx
+	# NVDA's popup API raises an existing settings dialog without selecting
+	# the requested category. Activate its cached panel without discarding drafts.
+	for dialog in wx.GetTopLevelWindows():
+		if isinstance(dialog, NVDASettingsDialog) and not dialog.IsBeingDeleted():
+			index = dialog.categoryClasses.index(panel_class)
+			if not isinstance(dialog.currentCategory, panel_class):
+				dialog._doCategoryChange(index)
+			dialog.catListCtrl.Select(index)
+			dialog.catListCtrl.Focus(index)
+			dialog.Raise()
+			return
 	frame = gui.mainFrame
+	if hasattr(frame, "popupSettingsDialog"):
+		frame.popupSettingsDialog(NVDASettingsDialog, panel_class)
+		return
 	if hasattr(frame, "_popupSettingsDialog"):
 		frame._popupSettingsDialog(NVDASettingsDialog, panel_class)
-		return
-	if hasattr(frame, "popupSettingsDialog"):
-		try:
-			frame.popupSettingsDialog(NVDASettingsDialog, panel_class)
-		except TypeError:
-			frame.popupSettingsDialog(NVDASettingsDialog)
 		return
 	frame.onNVDASettingsCommand(None)
 

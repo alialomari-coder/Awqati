@@ -1,3 +1,10 @@
+## 5.0.0-dev12 — Clock page time tools
+
+- Embed the complete existing alarm, countdown and stopwatch interfaces below a native Time tools selector at the end of Clock settings.
+- Preserve native controls and selections while switching; route existing opening commands to their embedded tools with unchanged gestures.
+- Remove the separate Alarms and Timers settings section. Keep timing, sound, storage and preferences unchanged from dev11.
+- Add regression and Arabic/English native wx checks. Owner acceptance of the new organization remains pending.
+
 ## 5.0.0-dev11 — 2026-11-02
 
 - Raise default stopwatch/countdown sine-tone gain and pitch while preserving every approved rhythm, duration and gap. Keep personal alarm and prayer sounds unchanged.

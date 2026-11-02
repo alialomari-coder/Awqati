@@ -1,0 +1,61 @@
+{
+  "build": "5.0.0-dev12",
+  "baseline": "1a977d9e778c01011ba0649f77c591834fe8673f",
+  "ownerAcceptedDev11BehaviorAndSounds": true,
+  "ownerAcceptedNewClockPageOrganization": false,
+  "status": "implementation delivered; owner acceptance pending; follow-up OPEN",
+  "checks": {
+    "command": "python tools/run_checks.py",
+    "python": "3.13.5",
+    "passed": 1056,
+    "failed": 0,
+    "skipped": 0,
+    "requiredGatePassed": true,
+    "newRegressionTests": 13,
+    "gettextMessages": 1419
+  },
+  "nativeWx": {
+    "results": "docs/time_tools_native_wx_results.json",
+    "languages": [
+      "ar",
+      "en"
+    ],
+    "wxPython": "4.2.4",
+    "wxWidgets": "3.2.8",
+    "standaloneWindowsControls": true,
+    "inProcessNvda": false,
+    "speechBrailleOwnerAcceptance": "pending"
+  },
+  "package": {
+    "path": "dist/awqati-5.0.0-dev12.nvda-addon",
+    "bytes": 13989814,
+    "sha256": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be",
+    "zipTestPassed": true,
+    "sourceFilesByteMatched": 981
+  },
+  "historicalPackagesPreserved": [
+    {
+      "name": "awqati-5.0.0-dev10.nvda-addon",
+      "sha256": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5"
+    },
+    {
+      "name": "awqati-5.0.0-dev11.nvda-addon",
+      "sha256": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475"
+    },
+    {
+      "name": "awqati-5.0.0-dev7.nvda-addon",
+      "sha256": "81eb0800b9f6f03da3a09a0f3acb9668c4f3cff44ecf1a4dd35c78d4584b2065"
+    },
+    {
+      "name": "awqati-5.0.0-dev8.nvda-addon",
+      "sha256": "ebe08340e7e08af6d772e6e95e8418a6d80fe8baffdaeec25d4acc8929db171b"
+    },
+    {
+      "name": "awqati-5.0.0-dev9.nvda-addon",
+      "sha256": "96576e91e881c60b318d220b972d481cbfc84410fa03e9f741c857acb318ece7"
+    }
+  ],
+  "personalNvdaModified": false,
+  "officialReleasePublished": false,
+  "layeredCommandsImplemented": false
+}
