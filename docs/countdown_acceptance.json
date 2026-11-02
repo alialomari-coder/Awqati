@@ -89,12 +89,21 @@
     "tools/sync_countdown_delivery.ps1"
   ],
   "gitCommit": "Local commit hash is recorded in Git history and the final delivery message.",
-  "sync": "Direct Google Drive upload and downloaded SHA-256 comparison succeeded for the add-on package and 34 source/tool files (35/35 matched). Automatic approval review rejected STATUS.md as outside the scope even after original-manifest membership was demonstrated; a name-specific approval request for the four remaining original records is pending.",
+  "sync": "Direct Google Drive synchronization completed after explicit payload approval and a subsequent name-specific approval for the four original delivery records. All 39 files were downloaded from Drive and SHA-256 matched, with zero mismatches, zero deletions and no sharing changes. The G: drive remains unavailable; synchronization used the connected Drive account.",
   "localDelivery": {
     "files": 39,
     "hashesVerified": true,
     "copyScriptSyntaxValid": true,
     "copyScriptWorkspaceRehearsalMatched": 39,
     "actualGDriveSync": false
+  },
+  "googleDriveSync": {
+    "filesUploaded": 39,
+    "downloadedSha256Matched": 39,
+    "mismatches": 0,
+    "deleted": 0,
+    "sharingChanged": false,
+    "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+    "packageUrl": "https://drive.google.com/file/d/14S9KPe1Qt76mKlGPvzB04U3lqo7y8m0I/view?usp=drivesdk"
   }
 }

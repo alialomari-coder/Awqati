@@ -1,5 +1,5 @@
 {
-  "status": "35 cloud files verified; four original delivery records await name-specific approval",
+  "status": "direct Google Drive synchronization completed and downloaded SHA-256 verified",
   "requestedDestination": "G:\\ملفاتي\\إضافة أوقاتي",
   "destinationAccessibleInsideSandbox": false,
   "destinationAccessibleOutsideSandbox": false,
@@ -20,21 +20,17 @@
     "folderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
     "folderUrl": "https://drive.google.com/drive/folders/1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
     "folderReadSucceeded": true,
-    "uploadStatus": "package and 34 source/tool files uploaded and SHA-256 verified; automatic review rejected STATUS.md and requested new file-specific approval",
-    "filesUploaded": 35,
+    "uploadStatus": "complete; all 39 files downloaded for SHA-256 comparison with zero mismatches",
+    "filesUploaded": 39,
     "reason": "Private project source payload requires explicit authorization to transmit to this destination through the connected account.",
     "ownerExplicitApproval": true,
-    "sha256Matched": 35,
-    "pendingOriginalFiles": [
-      "STATUS.md",
-      "docs/countdown_acceptance.json",
-      "docs/countdown_sync.json",
-      "docs/countdown_task22.md"
-    ],
-    "additionalFilesOutsideOriginalPayload": 0
+    "sha256Matched": 39,
+    "pendingOriginalFiles": [],
+    "additionalFilesOutsideOriginalPayload": 0,
+    "ownerNameSpecificFourFileApproval": true
   },
-  "filesUploaded": 35,
-  "filesSha256Matched": 35,
+  "filesUploaded": 39,
+  "filesSha256Matched": 39,
   "verifiedFiles": [
     {
       "path": ".gitignore",
@@ -221,7 +217,7 @@
       "parentVerified": true
     },
     {
-      "path": "docs/ط¯ظ„ظٹظ„_ط£ظˆظ‚ط§طھظٹ_ط§ظ„ط¹ط±ط¨ظٹ_ط§ظ„ظ…ط¹طھظ…ط¯.md",
+      "path": "docs/دليل_أوقاتي_العربي_المعتمد.md",
       "id": "1Vr2oq_A0kZOJepoRVPjc23LjLhg3SLoS",
       "bytes": 43613,
       "sha256": "73448e1e8e71597a82473052a49e6377525f6a966720c1526b3b56777c6576ed",
@@ -316,5 +312,32 @@
       "sha256": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5",
       "matched": true
     }
-  ]
+  ],
+  "deliveryRecords": [
+    {
+      "path": "STATUS.md",
+      "id": "1SCB6YJBqfvBniixvtYdt-zYwOHf4jZC1",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_acceptance.json",
+      "id": "1MAq0IibggbflBck608H7yiuyBNmo7tbu",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_sync.json",
+      "id": "1RikuZCTZbdzgcFZRqVcCMZeaSCgrfMsY",
+      "sha256Verified": true,
+      "parentVerified": true
+    },
+    {
+      "path": "docs/countdown_task22.md",
+      "id": "1DNxfMDQevlJE8m4M_86zo8QL299MacWD",
+      "sha256Verified": true,
+      "parentVerified": true
+    }
+  ],
+  "deliveryRecordHashNote": "Final record hashes are checked separately in development_baseline/countdown/drive-record-verification.json to avoid a self-referential checksum."
 }
