@@ -189,7 +189,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 			sounds = [name for name in names if name.lower().endswith((".wav", ".mp3", ".ogg"))]
 			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/alarms/alarm.wav", "globalPlugins/awqati/sounds/clock/clock.wav"] + [
 				"globalPlugins/awqati/sounds/stopwatch/" + name + ".wav"
-				for name in ("lap", "pause", "reset", "resume", "start")])
+				for name in ("lap", "pause", "reset", "resume", "start")] + ["globalPlugins/awqati/sounds/timers/finished.wav"])
 
 	def test_full_official_license_is_present(self) -> None:
 		license_text = (ROOT / "COPYING.txt").read_text(encoding="utf-8")

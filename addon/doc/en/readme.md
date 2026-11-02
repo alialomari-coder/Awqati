@@ -451,3 +451,18 @@ Success messages are: Stopwatch started; Stopwatch paused; Stopwatch resumed; St
 NVDA+Shift+J twice now announces the current unfinished lap: current elapsed time minus the last saved lap total, or the entire elapsed time before the first lap. Paused time is excluded. Querying never records a lap or changes saved results. Before starting or after resetting: “The stopwatch has not started yet.” The separate last-saved-lap command remains assignable, with a new unbound current-lap command as well. No tone files or native multi-press timing were changed.
 
 The owner accepted dev7 tone quality and shortcut responsiveness. The owner subsequently accepted all dev8 functions, sounds, messages and lap behavior, closing task 2.1. Dev9 changes only the opening shortcut and its command description; automated tests do not imply independent live keyboard, braille or sleep tests.
+
+
+## Multiple countdown timers — development build 5.0.0-dev10
+
+Open Awqati settings, choose Alarms and timers, then Manage countdown timers. Choose New countdown timer, enter an optional name and hours/minutes/seconds, then Start timer now. Repeat to run several timers together. The maximum duration is 999:59:59; zero is rejected. Select Save as a reusable timer for a saved preset; quick timers also remain in the current list until deleted.
+
+Select a timer before using Start or resume, Pause, Restart, Cancel timer, Edit, Delete, Stop timer alert, or Test sound. Restarting a running or paused timer and deleting a timer require confirmation. Cancel a cycle before editing it. Escape closes the window while counting continues. Selection uses stable identities when the nearest running timer changes.
+
+Defaults are sound and speech, once. Choose a custom PCM WAV up to 30 seconds, or use 1–100 total alerts (default three) at intervals of 5, 10, 15, 30, 60, 120, or 300 seconds (default 30). Repetition controls leave the Tab order when Once is selected. Stop timer alert cancels sound and pending repetitions while retaining Finished state. The new three-note sound is a draft awaiting owner listening approval.
+
+Counting includes sleep and ignores Windows clock and timezone changes during the session. Timers are atomically saved in awqati/countdown_timers.json on transitions rather than every second. Running timers include time while NVDA was closed using a UTC reference; changing the civil clock while NVDA is closed can affect restoration. Late expiry or a late repeat has a ten-minute grace period, without a catch-up burst. Previously reserved attempts and their remaining repetitions do not replay on restart.
+
+The global automatic-alert switch suppresses expiry output without stopping countdowns. Timers bypass quiet hours by default, with an independent opt-in per timer. Shared presentation prioritizes prayer alerts and personal alarms before timers, and timers before clock alerts. A higher-priority interruption defers the timer name as speech in the central queue.
+
+Seven customizable commands have no default gestures: open timers, announce selected timer, start/pause/resume selected timer, restart selected timer, stop selected timer alert, announce active count, and announce nearest completion. Existing alarm and stopwatch gestures are unchanged. This development build still requires live NVDA installation, keyboard, speech and braille checks, and owner approval of behavior and sound.

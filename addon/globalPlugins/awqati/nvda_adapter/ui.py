@@ -39,6 +39,7 @@ class NvdaUiContext:
 	verify_prayer_times: Callable[[], None] | None = None
 	show_personal_alarms: Callable[[], None] | None = None
 	show_stopwatch: Callable[[], None] | None = None
+	show_countdowns: Callable[[], None] | None = None
 
 
 _context: NvdaUiContext | None = None

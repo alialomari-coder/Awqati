@@ -14,7 +14,7 @@ addon_info = {
 		"before and after those times.\n\n"
 		"The add-on currently supports Arabic and English."
 	),
-	"addon_version": "5.0.0-dev9",
+	"addon_version": "5.0.0-dev10",
 	"addon_changelog": "Complete rebuild of the add-on formerly known as Prayer Times, with offline prayer times, two clocks, five calendars, Qibla, astronomy, the Arabian calendar, alerts, adhkar, diagnostics, and optional manual network services.",
 	"addon_author": "ali alomari <alialomary@gmail.com>",
 	"addon_url": "https://github.com/alialomari-coder/Awqati",

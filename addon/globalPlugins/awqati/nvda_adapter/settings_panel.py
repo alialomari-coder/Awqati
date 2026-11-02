@@ -416,6 +416,9 @@ class AwqatiSettingsPanel(SettingsPanel):
 		stopwatch = wx.Button(panel, label=_("Open stopwatch"))
 		grid.Add(stopwatch, flag=wx.EXPAND)
 		stopwatch.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_stopwatch())
+		timers = wx.Button(panel, label=_("Manage countdown timers"))
+		grid.Add(timers, flag=wx.EXPAND)
+		timers.Bind(wx.EVT_BUTTON, lambda event: _context_or_raise().show_countdowns())
 		return panel
 
 	def _build_prayer(self) -> wx.Panel:

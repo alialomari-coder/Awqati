@@ -220,6 +220,11 @@ class AlertScheduler:
 			ids.append(self.current.event_id)
 		return sum(self.cancel(event_id) for event_id in ids)
 
+	def has_pending(self, scope: str) -> bool:
+		"""Include waiting, future and actively presented events in this scope."""
+		return any(in_scope(event.scope, scope) for event in self._events.values()) or bool(
+			self.current and in_scope(self.current.scope, scope))
+
 	def rebuild(self, events: Iterable[AlertEvent], from_now: Instant | None = None,
 			*, scope: str | None = None, preserve_current: bool = False, strictly_future: bool = False) -> int:
 		self._ensure_open()
@@ -280,7 +285,7 @@ class AlertScheduler:
 		self._wakeup_at = min(future, key=utc) if future else None
 
 	def _quiet(self, event: AlertEvent, now: Instant) -> bool:
-		if event.event_type is AlertEventType.PERSONAL_ALARM:
+		if event.event_type in (AlertEventType.PERSONAL_ALARM, AlertEventType.COUNTDOWN):
 			if not event.metadata.get("obey_quiet_hours", False):
 				return False
 			from .general_policy import is_quiet_time

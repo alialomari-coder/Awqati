@@ -39,6 +39,8 @@ class Task51ContractTests(unittest.TestCase):
 			"script_stopwatchCopy", "script_stopwatchReset", "script_stopwatchStatus", "script_stopwatchCount",
 			"script_stopwatchLap", "script_stopwatchToggle", "script_stopwatchTotal", "script_stopwatchLastLap",
 			"script_stopwatchCurrentLap",
+			"script_countdownWindow", "script_countdownSelected", "script_countdownToggle",
+			"script_countdownRestart", "script_countdownStopAlert", "script_countdownCount", "script_countdownNearest",
 		}, set(methods))
 
 	def test_native_repeat_dispatch_is_single_and_has_no_private_wait_timer(self):

@@ -20,12 +20,33 @@ class StopwatchClosureTests(unittest.TestCase):
             method = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'script_stopwatchWindow')
             # Description and gesture metadata are the only permitted changes.
             method.decorator_list = []
+        # Task 2.2 adds countdown commands and lifecycle wiring only. Strip
+        # those exact additions, then retain the full dev8 AST comparison.
+        class CountdownWiring(ast.NodeTransformer):
+            def visit_ImportFrom(self, node):
+                return None if node.module == 'countdown_control' else node
+            def visit_FunctionDef(self, node):
+                if node.name == '_showCountdowns' or node.name.startswith('script_countdown'):
+                    return None
+                return self.generic_visit(node)
+            def visit_Assign(self, node):
+                if any(isinstance(t, ast.Attribute) and t.attr == '_countdowns' for t in node.targets):
+                    return None
+                return self.generic_visit(node)
+            def visit_If(self, node):
+                if isinstance(node.test, ast.Attribute) and node.test.attr == '_countdowns':
+                    return None
+                return self.generic_visit(node)
+            def visit_Call(self, node):
+                node.keywords = [k for k in node.keywords if k.arg != 'show_countdowns']
+                return self.generic_visit(node)
+        new = CountdownWiring().visit(new)
         self.assertEqual(ast.dump(old), ast.dump(new))
         unchanged = [
             'application/stopwatch.py', 'infrastructure/stopwatch.py',
             'nvda_adapter/stopwatch_control.py', 'nvda_adapter/stopwatch_dialog.py',
             'nvda_adapter/stopwatch_formatter.py', 'nvda_adapter/stopwatch_gestures.py',
-            'nvda_adapter/audio_service.py', 'nvda_adapter/runtime.py',
+            'nvda_adapter/audio_service.py',
         ]
         core = ROOT / 'addon/globalPlugins/awqati'
         unchanged += [path.relative_to(core).as_posix() for path in (core / 'sounds/stopwatch').glob('*.wav')]
@@ -37,6 +58,17 @@ class StopwatchClosureTests(unittest.TestCase):
                 if path.suffix == '.py':
                     original, current = original.replace(b'\r\n', b'\n'), current.replace(b'\r\n', b'\n')
                 self.assertEqual(original, current)
+
+    def test_runtime_changes_are_limited_to_countdown_reservation_and_discard_hooks(self):
+        relative = 'addon/globalPlugins/awqati/nvda_adapter/runtime.py'
+        old = subprocess.check_output(['git', 'show', '10d4548:' + relative], cwd=ROOT).decode('utf-8')
+        current = (ROOT / relative).read_text(encoding='utf-8')
+        block = '\tdef _discard(self, event, outcome):\n\t\tself.alarms.discarded(event, outcome)\n\t\tif getattr(self, "countdowns", None):\n\t\t\ttry:\n\t\t\t\tself.countdowns.handled(event, outcome)\n\t\t\texcept OSError:\n\t\t\t\t# The timer controller reports its storage_error. A failed\n\t\t\t\t# timer write must not prevent expiry of unrelated alerts.\n\t\t\t\tpass\n\n'
+        hook = '\t\tif getattr(self, "countdowns", None):\n\t\t\tself.countdowns.handled(event)\n'
+        self.assertEqual(1, current.count(block))
+        self.assertEqual(1, current.count(hook))
+        normalized = current.replace(block, '').replace(hook, '').replace('on_discard=self._discard', 'on_discard=self.alarms.discarded')
+        self.assertEqual(ast.dump(ast.parse(old)), ast.dump(ast.parse(normalized)))
 
     def test_command_queues_same_window_helper_and_old_default_is_absent(self):
         tree = ast.parse(PLUGIN.read_text(encoding='utf-8'))

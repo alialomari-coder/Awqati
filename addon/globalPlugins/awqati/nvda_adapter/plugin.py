@@ -42,6 +42,7 @@ from .commands import CommandContent
 from .runtime import AwqatiRuntime
 from .alarm_dialogs import AlarmManager, next_alarm_text
 from .stopwatch_control import StopwatchControl
+from .countdown_control import CountdownControl
 from .stopwatch_gestures import StopwatchGestures
 from .duration_formatter import format_minutes
 from .settings_panel import AwqatiSettingsPanel
@@ -67,6 +68,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._context = self._runtime = self._content = self._monitor = self._actions = None
 		self._terminated = False
 		self._stopwatch = None
+		self._countdowns = None
 		self._stopwatch_presses = StopwatchGestures()
 		try:
 			self._compose()
@@ -152,8 +154,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			verify_prayer_times=self._actions.verify_online,
 			show_personal_alarms=self._showAlarms,
 			show_stopwatch=self._showStopwatch,
+			show_countdowns=self._showCountdowns,
 		)
 		self._stopwatch = StopwatchControl(root, self._runtime, addon_root)
+		self._countdowns = CountdownControl(root, self._runtime)
 		configure(self._context)
 		if AwqatiSettingsPanel not in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.append(AwqatiSettingsPanel)
@@ -291,6 +295,31 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		parent = focus.GetTopLevelParent() if focus else gui.mainFrame
 		AlarmManager.open(parent, self._runtime)
 
+	def _showCountdowns(self):
+		if self._countdowns and not self._terminated:
+			self._countdowns.open()
+
+	@scriptHandler.script(description=_("Open countdown timers."), category=CATEGORY)
+	def script_countdownWindow(self, gesture): wx.CallAfter(self._showCountdowns)
+
+	@scriptHandler.script(description=_("Announce selected countdown timer and remaining time."), category=CATEGORY)
+	def script_countdownSelected(self, gesture): self._countdowns.announce()
+
+	@scriptHandler.script(description=_("Start, pause or resume selected countdown timer."), category=CATEGORY)
+	def script_countdownToggle(self, gesture): self._countdowns.toggle()
+
+	@scriptHandler.script(description=_("Restart selected countdown timer with confirmation."), category=CATEGORY)
+	def script_countdownRestart(self, gesture): wx.CallAfter(self._countdowns.restart)
+
+	@scriptHandler.script(description=_("Stop selected countdown timer alert."), category=CATEGORY)
+	def script_countdownStopAlert(self, gesture): self._countdowns.stop_alert()
+
+	@scriptHandler.script(description=_("Announce number of active countdown timers."), category=CATEGORY)
+	def script_countdownCount(self, gesture): self._countdowns.count()
+
+	@scriptHandler.script(description=_("Announce countdown timer nearest to completion."), category=CATEGORY)
+	def script_countdownNearest(self, gesture): self._countdowns.nearest()
+
 	def _showStopwatch(self):
 		if self._stopwatch and not self._terminated:
 			self._stopwatch.open()
@@ -402,6 +431,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		self._terminated = True
 		self._stopwatch_presses.close()
+		if self._countdowns: self._countdowns.close()
 		if self._stopwatch: self._stopwatch.close()
 		if self._actions: self._actions.close()
 		if self._monitor: self._monitor.close()

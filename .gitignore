@@ -7,6 +7,7 @@
 /**/*.py[cod]
 
 /development_baseline/
+/delivery-local/
 
 /data_sources/personal_alarm/alarm.loop-candidate.wav
 /data_sources/personal_alarm/alarm.loop-preview.wav

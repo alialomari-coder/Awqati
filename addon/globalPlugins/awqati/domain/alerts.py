@@ -18,13 +18,15 @@ class AlertPriority(IntEnum):
 	SUNRISE_NIGHT = 2
 	PRAYER_PRE_IQAMA_POST = 3
 	PERSONAL_ALARM = 4
-	CLOCK = 5
-	TIMED_ADHKAR_WIRD = 6
-	RECURRING_DHIKR = 7
+	COUNTDOWN = 5
+	CLOCK = 6
+	TIMED_ADHKAR_WIRD = 7
+	RECURRING_DHIKR = 8
 
 
 class AlertEventType(Enum):
 	PERSONAL_ALARM = "personalAlarm"
+	COUNTDOWN = "countdown"
 	PRAYER_TIME = "prayerTime"
 	SUNRISE = "sunrise"
 	MIDNIGHT = "midnight"
@@ -42,6 +44,8 @@ class AlertEventType(Enum):
 
 
 def priority_for(event_type: AlertEventType) -> AlertPriority:
+	if event_type is AlertEventType.COUNTDOWN:
+		return AlertPriority.COUNTDOWN
 	if event_type is AlertEventType.PERSONAL_ALARM:
 		return AlertPriority.PERSONAL_ALARM
 	if event_type is AlertEventType.PRAYER_TIME:

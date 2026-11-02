@@ -1,0 +1,19 @@
+{
+  "status": "local delivery requested; G: unavailable",
+  "requestedDestination": "G:\\ملفاتي\\إضافة أوقاتي",
+  "destinationAccessibleInsideSandbox": false,
+  "destinationAccessibleOutsideSandbox": false,
+  "actualDestinationFilesCopied": 0,
+  "filesDeleted": 0,
+  "cloudUploadVerified": false,
+  "ownerDecision": "Prepare local delivery now",
+  "localDelivery": "delivery-local/countdown-dev10",
+  "script": "tools/sync_countdown_delivery.ps1",
+  "localFilesPrepared": 39,
+  "copyScriptRehearsal": {
+    "destination": "development_baseline/countdown/sync-rehearsal",
+    "filesCopiedAndSha256Matched": 39,
+    "filesDeleted": 0,
+    "actualGDriveSync": false
+  }
+}

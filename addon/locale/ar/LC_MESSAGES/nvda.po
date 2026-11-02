@@ -4829,3 +4829,228 @@ msgstr "العاشرة"
 
 msgid "Open the stopwatch window."
 msgstr "فتح نافذة ساعة الإيقاف."
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Finished"
+msgstr "منتهٍ"
+
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "Countdown data could not be read. The existing file was preserved."
+msgstr "تعذرت قراءة بيانات المؤقتات. تم الاحتفاظ بالملف الموجود."
+
+msgid "The countdown change could not be saved or is not valid for its current state."
+msgstr "تعذر حفظ التغيير أو تنفيذه في الحالة الحالية للمؤقت."
+
+msgid "Select a countdown timer first."
+msgstr "حدد مؤقتًا أولًا."
+
+msgid "Timer {name} started."
+msgstr "بدأ مؤقت {name}."
+
+msgid "Timer {name} resumed."
+msgstr "تم استئناف مؤقت {name}."
+
+msgid "Timer {name} paused."
+msgstr "تم إيقاف مؤقت {name} مؤقتًا."
+
+msgid "Timer {name} restarted."
+msgstr "تمت إعادة تشغيل مؤقت {name}."
+
+msgid "Timer {name} cancelled."
+msgstr "تم إلغاء مؤقت {name}."
+
+msgid "Alert for timer {name} stopped."
+msgstr "تم إيقاف تنبيه مؤقت {name}."
+
+msgid "No countdown action is available in the current state."
+msgstr "لا يمكن تنفيذ هذا الإجراء في الحالة الحالية للمؤقت."
+
+msgid "Restart this timer from its original duration?"
+msgstr "هل تريد إعادة تشغيل هذا المؤقت من مدته الأصلية؟"
+
+msgid "Countdown Timers"
+msgstr "إدارة المؤقتات التنازلية"
+
+msgid "There is no pending alert for this timer."
+msgstr "لا يوجد تنبيه جارٍ أو معلق لهذا المؤقت."
+
+msgid "Timer {name} finished {time} ago."
+msgstr "انتهى مؤقت {name} منذ {time}."
+
+msgid "{name}, {state}. Remaining: {time}. Original duration: {duration}."
+msgstr "{name}، {state}. المتبقي: {time}. المدة الأصلية: {duration}."
+
+msgid "Active countdown timers: {count}."
+msgstr "عدد المؤقتات قيد التشغيل: {count}."
+
+msgid "No countdown timers are running."
+msgstr "لا توجد مؤقتات قيد التشغيل."
+
+msgid "Sound preview is unavailable during an Awqati alert."
+msgstr "لا تتاح تجربة الصوت أثناء تنبيه أوقاتي."
+
+msgid "Edit countdown timer"
+msgstr "تعديل المؤقت التنازلي"
+
+msgid "New countdown timer"
+msgstr "مؤقت جديد"
+
+msgid "Timer name"
+msgstr "اسم المؤقت"
+
+msgid "Hours (0-999)"
+msgstr "الساعات (من 0 إلى 999)"
+
+msgid "Minutes (0-59)"
+msgstr "الدقائق (من 0 إلى 59)"
+
+msgid "Seconds (0-59)"
+msgstr "الثواني (من 0 إلى 59)"
+
+msgid "Save as a reusable timer"
+msgstr "حفظ المؤقت لإعادة الاستخدام"
+
+msgid "Sound only"
+msgstr "صوت فقط"
+
+msgid "Sound and speech"
+msgstr "صوت ونطق"
+
+msgid "Custom WAV sound"
+msgstr "ملف WAV مخصص"
+
+msgid "Default timer sound"
+msgstr "صوت المؤقت الافتراضي"
+
+msgid "Choose WAV file"
+msgstr "اختيار ملف WAV"
+
+msgid "Use default timer sound"
+msgstr "استخدام صوت المؤقت الافتراضي"
+
+msgid "Test sound"
+msgstr "تجربة الصوت"
+
+msgid "Alert pattern"
+msgstr "نمط التنبيه"
+
+msgid "Once"
+msgstr "مرة واحدة"
+
+msgid "Repeated"
+msgstr "متكرر"
+
+msgid "Interval between alerts"
+msgstr "الفاصل بين التنبيهات"
+
+msgid "5 seconds"
+msgstr "5 ثوانٍ"
+
+msgid "10 seconds"
+msgstr "10 ثوانٍ"
+
+msgid "15 seconds"
+msgstr "15 ثانية"
+
+msgid "5 minutes"
+msgstr "خمس دقائق"
+
+msgid "Total alerts (1-100)"
+msgstr "العدد الإجمالي للتنبيهات (من 1 إلى 100)"
+
+msgid "Obey quiet hours for this timer"
+msgstr "إخضاع هذا المؤقت لساعات الهدوء"
+
+msgid "Save timer"
+msgstr "حفظ المؤقت"
+
+msgid "Start timer now"
+msgstr "بدء المؤقت الآن"
+
+msgid "Choose a valid readable PCM WAV file."
+msgstr "اختر ملف WAV صالحًا وقابلًا للقراءة بتنسيق PCM."
+
+msgid "The timer duration must be greater than zero."
+msgstr "يجب أن تكون مدة المؤقت أكبر من صفر."
+
+msgid "Timer {number}"
+msgstr "مؤقت {number}"
+
+msgid "Enter a timer name of at most 200 characters and a valid duration."
+msgstr "أدخل اسمًا لا يتجاوز 200 حرف ومدة صحيحة."
+
+msgid "Countdown timers"
+msgstr "المؤقتات التنازلية"
+
+msgid "Original duration"
+msgstr "المدة الأصلية"
+
+msgid "State"
+msgstr "الحالة"
+
+msgid "Remaining"
+msgstr "المتبقي"
+
+msgid "Reusable"
+msgstr "محفوظ لإعادة الاستخدام"
+
+msgid "Start or resume"
+msgstr "بدء أو استئناف"
+
+msgid "Restart"
+msgstr "إعادة التشغيل"
+
+msgid "Cancel timer"
+msgstr "إلغاء المؤقت"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Stop timer alert"
+msgstr "إيقاف تنبيه المؤقت"
+
+msgid "Announce selected timer"
+msgstr "الإعلان عن المؤقت المحدد"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Delete this countdown timer?"
+msgstr "هل تريد حذف هذا المؤقت؟"
+
+msgid "Open countdown timers."
+msgstr "فتح نافذة المؤقتات التنازلية."
+
+msgid "Announce selected countdown timer and remaining time."
+msgstr "الإعلان عن المؤقت المحدد والمدة المتبقية."
+
+msgid "Start, pause or resume selected countdown timer."
+msgstr "بدء المؤقت المحدد أو إيقافه مؤقتًا أو استئنافه."
+
+msgid "Restart selected countdown timer with confirmation."
+msgstr "إعادة تشغيل المؤقت المحدد مع التأكيد."
+
+msgid "Stop selected countdown timer alert."
+msgstr "إيقاف صوت تنبيه المؤقت المحدد."
+
+msgid "Announce number of active countdown timers."
+msgstr "الإعلان عن عدد المؤقتات النشطة."
+
+msgid "Announce countdown timer nearest to completion."
+msgstr "الإعلان عن أقرب مؤقت للانتهاء."
+
+msgid "Manage countdown timers"
+msgstr "إدارة المؤقتات التنازلية"
+
+msgid "Choose a valid readable PCM WAV file of at most 30 seconds."
+msgstr "اختر ملف WAV صالحًا وقابلًا للقراءة بتنسيق PCM لا تتجاوز مدته 30 ثانية."

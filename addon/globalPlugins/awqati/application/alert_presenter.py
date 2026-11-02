@@ -41,6 +41,8 @@ class SpeechOutput(Protocol):
 
 def format_alert_message(event: AlertEvent, language: str) -> str:
 	"""Route an event to its existing formatter without duplicating templates."""
+	if event.event_type is AlertEventType.COUNTDOWN:
+		return ("انتهى المؤقت {name}" if language.startswith("ar") else "Timer {name} finished.").format(name=event.metadata["name"])
 	if event.event_type is AlertEventType.PERSONAL_ALARM:
 		return event.metadata["name"]
 	if event.event_type is AlertEventType.CLOCK:
@@ -94,6 +96,22 @@ class AlertPresenter:
 			if self._closed:
 				return False
 			if self._event is not None:
+				if self._event.event_type is AlertEventType.COUNTDOWN:
+					pending = self._scheduler.next_due(now)
+					if not self._scheduler._is_enabled(self._event) or self._scheduler._quiet(self._event, now or self._scheduler._now()):
+						self.cancel_current(outcome="suppressed")
+					elif pending and pending.priority < self._event.priority:
+						interrupted = self._event
+						self.cancel_current(outcome="interruptedByHigherPriority")
+						# Preserve the name announcement in the central queue. Do not
+						# replay a custom WAV or reserve another repetition attempt.
+						self._scheduler.schedule(AlertEvent(interrupted.event_id + ".deferred",
+							AlertEventType.COUNTDOWN, interrupted.scheduled_at,
+							action=AlertAction.SPEECH, scope=interrupted.scope,
+							source=interrupted.source, metadata=interrupted.metadata))
+					elif self._alarm_deadline is not None and monotonic() >= self._alarm_deadline:
+						self.cancel_current(outcome="durationElapsed")
+			if self._event is not None:
 				if self._event.event_type is AlertEventType.PERSONAL_ALARM:
 					next_event = self._scheduler.next_due(now)
 					if next_event and next_event.priority < self._event.priority:
@@ -118,7 +136,8 @@ class AlertPresenter:
 			token = self._phase
 			self._presented = False
 			self._personal_audio_attempted = False
-			self._alarm_deadline = monotonic() + event.metadata["duration"] if event.event_type is AlertEventType.PERSONAL_ALARM else None
+			self._alarm_deadline = (monotonic() + event.metadata["duration"] if event.event_type is AlertEventType.PERSONAL_ALARM
+				else monotonic() + 30 if event.event_type is AlertEventType.COUNTDOWN else None)
 			try:
 				self._on_claim(event)
 				self._message = self._format(event, self._language_provider())

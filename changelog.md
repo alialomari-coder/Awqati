@@ -1,3 +1,9 @@
+## 5.0.0-dev10 — 2026-11-02
+
+- Add multiple independent countdown timers, quick and reusable definitions, pause/resume/restart/cancel/delete, atomic recovery and sleep-inclusive timing.
+- Add a bilingual native manager and seven customizable commands without default gestures. Integrate bounded repetitions, independent WAV previews, quiet-hour policy and central alert priorities; preserve higher-priority interruptions as deferred timer-name speech.
+- Keep task 2.2 open pending live NVDA keyboard/braille and owner behavior/audio approval. No layered commands or official publication.
+
 ## 5.0.0-dev9 — 2026-11-02
 
 - Close stopwatch task 2.1 following final owner acceptance of dev8. Move only its opening default from NVDA+Alt+J to audited NVDA+Ctrl+J, freeing the original braille binding. Preserve all accepted stopwatch behavior and personal settings.

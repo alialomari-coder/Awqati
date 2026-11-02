@@ -57,7 +57,7 @@ class AwqatiRuntime:
 		self.scheduler = AlertScheduler(now, runtime_settings,
 			rebuild_source=self.source, local_time_provider=local_time,
 			personal_local_time_provider=lambda instant: utc(instant).astimezone(self.alarms.zone_provider()),
-			on_discard=self.alarms.discarded)
+			on_discard=self._discard)
 		self.coordinator = AlertCoordinator(self.scheduler, settings.events, self.source)
 		self.audio = AudioService(SoundFileService(user_data_root, addon_root),
 			dispatch=compat.call_after, diagnostic=on_error, on_fallback=on_alarm_fallback)
@@ -90,10 +90,22 @@ class AwqatiRuntime:
 		self.presenter.present_next()
 		self._reschedule()
 
+	def _discard(self, event, outcome):
+		self.alarms.discarded(event, outcome)
+		if getattr(self, "countdowns", None):
+			try:
+				self.countdowns.handled(event, outcome)
+			except OSError:
+				# The timer controller reports its storage_error. A failed
+				# timer write must not prevent expiry of unrelated alerts.
+				pass
+
 	def _claim(self, event):
 		AudioService.cancel_previews()
 		for preview in tuple(self.previews):
 			preview.cancel()
+		if getattr(self, "countdowns", None):
+			self.countdowns.handled(event)
 		try:
 			self.alarms.claimed(event)
 		except OSError as error:
