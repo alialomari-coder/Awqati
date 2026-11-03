@@ -5192,3 +5192,27 @@ msgstr "بالضغط عليه مرة واحدة يعلن عن وقت المدي�
 
 msgid "A new lap has been created. Lap {number} completed in {duration}."
 msgstr "تم إنشاء جولة جديدة. مدة الجولة {number} المنتهية: {duration}."
+
+msgid "Press once to announce the selected timer's name and remaining time, twice to announce its state and the number of timers."
+msgstr "بالضغط عليه مرة يعلن عن اسم المؤقت المحدد والوقت المتبقي، وبالضغط عليه مرتين يعلن عن حالة المؤقت المحدد وعدد المؤقتات."
+
+msgid "Silence one currently ringing countdown timer and announce its name."
+msgstr "إسكات رنين مؤقت واحد جارٍ وإعلان اسمه."
+
+msgid "Select the next countdown timer and announce its name and remaining time."
+msgstr "الانتقال إلى المؤقت التالي وإعلان اسمه والوقت المتبقي."
+
+msgid "Select the previous countdown timer and announce its name and remaining time."
+msgstr "الانتقال إلى المؤقت السابق وإعلان اسمه والوقت المتبقي."
+
+msgid "There is no ringing timer currently."
+msgstr "لا يوجد رنين حاليًا"
+
+msgid "{name}. Remaining: {time}."
+msgstr "{name}. المتبقي: {time}."
+
+msgid "{name}, {state}. Timers: {count}."
+msgstr "{name}، {state}. عدد المؤقتات: {count}."
+
+msgid "There are no countdown timers."
+msgstr "لا توجد مؤقتات."

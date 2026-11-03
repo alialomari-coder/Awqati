@@ -1,0 +1,25 @@
+ar passed 75 checks
+en FAILED 39 checks
+Traceback (most recent call last):
+  File "C:\Users\alial\Awqati\development_baseline\dev18-live-en-nwxi_wya\scratchpad\globalPlugins\dev18Acceptance.py", line 84, in run_layout
+    self.control.service.transition(self.first.timer_id,'restart',confirmed=True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\alial\Awqati\development_baseline\dev18-live-en-nwxi_wya\addons\awqati\globalPlugins\awqati\application\countdown.py", line 120, in transition
+    self._commit(dict(self.definitions), rows)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\alial\Awqati\development_baseline\dev18-live-en-nwxi_wya\addons\awqati\globalPlugins\awqati\application\countdown.py", line 70, in _commit
+    self.repository.save({"version": 1, "timers": records})
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\alial\Awqati\development_baseline\dev18-live-en-nwxi_wya\addons\awqati\globalPlugins\awqati\infrastructure\stopwatch.py", line 52, in save
+    os.replace(name, self.path)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-nwxi_wya\\awqati\\.stopwatch-z5rwq0nn.tmp' -> 'C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-nwxi_wya\\awqati\\countdown_timers.json'
+
+Traceback (most recent call last):
+  File "C:\Users\alial\Awqati\tools\run_countdown_dev18_nvda_probe.py", line 143, in <module>
+    if __name__=='__main__':run()
+                            ~~~^^
+  File "C:\Users\alial\Awqati\tools\run_countdown_dev18_nvda_probe.py", line 140, in run
+    if not all(r['passed'] and r['processExitCode']==0 for r in results):raise RuntimeError('Live integration failed')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Live integration failed

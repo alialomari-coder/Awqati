@@ -325,20 +325,26 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._countdowns and not self._terminated:
 			self._openTimeTool("timers")
 
-	@scriptHandler.script(description=_("Open countdown timers."), category=CATEGORY)
+	@scriptHandler.script(description=_("Open countdown timers."), category=CATEGORY, gesture="kb:NVDA+alt+y")
 	def script_countdownWindow(self, gesture): wx.CallAfter(self._showCountdowns)
 
-	@scriptHandler.script(description=_("Announce selected countdown timer and remaining time."), category=CATEGORY)
-	def script_countdownSelected(self, gesture): self._press((self._countdowns.announce,))
+	@scriptHandler.script(description=_("Press once to announce the selected timer's name and remaining time, twice to announce its state and the number of timers."), category=CATEGORY, gesture="kb:NVDA+y")
+	def script_countdownSelected(self, gesture): self._press((self._countdowns.announce_remaining, self._countdowns.status_count))
 
-	@scriptHandler.script(description=_("Start, pause or resume selected countdown timer."), category=CATEGORY)
+	@scriptHandler.script(description=_("Start, pause or resume selected countdown timer."), category=CATEGORY, gesture="kb:NVDA+shift+y")
 	def script_countdownToggle(self, gesture): self._press((self._countdowns.toggle,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Restart selected countdown timer with confirmation."), category=CATEGORY)
+	@scriptHandler.script(description=_("Restart selected countdown timer with confirmation."), category=CATEGORY, gesture="kb:NVDA+control+shift+y")
 	def script_countdownRestart(self, gesture): self._press((lambda: wx.CallAfter(self._countdowns.restart),), repeat_last=False)
 
-	@scriptHandler.script(description=_("Stop selected countdown timer alert."), category=CATEGORY)
-	def script_countdownStopAlert(self, gesture): self._press((self._countdowns.stop_alert,), repeat_last=False)
+	@scriptHandler.script(description=_("Silence one currently ringing countdown timer and announce its name."), category=CATEGORY, gesture="kb:NVDA+control+y")
+	def script_countdownStopAlert(self, gesture): self._press((self._countdowns.stop_current_alert,))
+
+	@scriptHandler.script(description=_("Select the next countdown timer and announce its name and remaining time."), category=CATEGORY, gesture="kb:NVDA+windows+y")
+	def script_countdownNext(self, gesture): self._press((lambda: self._countdowns.navigate(1),))
+
+	@scriptHandler.script(description=_("Select the previous countdown timer and announce its name and remaining time."), category=CATEGORY, gesture="kb:NVDA+windows+shift+y")
+	def script_countdownPrevious(self, gesture): self._press((lambda: self._countdowns.navigate(-1),))
 
 	@scriptHandler.script(description=_("Announce number of active countdown timers."), category=CATEGORY)
 	def script_countdownCount(self, gesture): self._press((self._countdowns.count,))

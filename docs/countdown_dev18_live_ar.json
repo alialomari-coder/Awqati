@@ -1,0 +1,268 @@
+{
+  "version": "2026.3",
+  "language": "ar",
+  "scope": "Private desktop, synthetic InputManager events, real wx/synth/audio; no physical keys or human listening.",
+  "checks": [
+    "private desktop confirmed inside NVDA",
+    "saved custom timer shortcut remains active",
+    "load keyboard layout 00000409",
+    "live timer binding NVDA+y",
+    "first query immediately submits one message",
+    "first query names selection",
+    "live timer binding NVDA+y",
+    "native second press reports selection state and total two timers",
+    "live timer binding NVDA+windows+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+windows+shift+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+shift+y",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "restart displayed confirmation",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "second restart displayed confirmation",
+    "toggle state running",
+    "accepted restart uses original duration",
+    "live timer binding NVDA+alt+y",
+    "Alt Y opens embedded timer view",
+    "native list has localized accessible name",
+    "closing settings retains selected timer",
+    "all seven commands appear in Input Gestures mappings",
+    "live timer binding NVDA+control+y",
+    "localized no-ring response",
+    "real timer audio presentation active",
+    "ringing timer is not selected",
+    "live timer binding NVDA+control+y",
+    "Ctrl Y silences current presentation",
+    "silence announces unselected ringing name",
+    "silence retains selection",
+    "load keyboard layout 00000401",
+    "live timer binding NVDA+y",
+    "first query immediately submits one message",
+    "first query names selection",
+    "live timer binding NVDA+y",
+    "native second press reports selection state and total two timers",
+    "live timer binding NVDA+windows+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+windows+shift+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+shift+y",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "restart displayed confirmation",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "second restart displayed confirmation",
+    "toggle state running",
+    "accepted restart uses original duration",
+    "live timer binding NVDA+alt+y",
+    "Alt Y opens embedded timer view",
+    "native list has localized accessible name",
+    "closing settings retains selected timer",
+    "all seven commands appear in Input Gestures mappings",
+    "live timer binding NVDA+control+y",
+    "localized no-ring response",
+    "real timer audio presentation active",
+    "ringing timer is not selected",
+    "live timer binding NVDA+control+y",
+    "Ctrl Y silences current presentation",
+    "silence announces unselected ringing name",
+    "silence retains selection",
+    "saved custom gestures file unchanged"
+  ],
+  "messages": [
+    {
+      "at_ns": 308020638520300,
+      "text": "Reading. المتبقي: عشر دقائق."
+    },
+    {
+      "at_ns": 308020790358000,
+      "text": "Reading، قيد التشغيل. عدد المؤقتات: 2."
+    },
+    {
+      "at_ns": 308021571659800,
+      "text": "Other. المتبقي: 20 دقيقة."
+    },
+    {
+      "at_ns": 308022360421500,
+      "text": "Reading. المتبقي: 9 دقائق و58 ثانية."
+    },
+    {
+      "at_ns": 308023437443100,
+      "text": "تم إيقاف مؤقت Reading مؤقتًا."
+    },
+    {
+      "at_ns": 308024994816100,
+      "text": "تمت إعادة تشغيل مؤقت Reading."
+    },
+    {
+      "at_ns": 308026771378200,
+      "text": "لا يوجد رنين حاليًا"
+    },
+    {
+      "at_ns": 308027592034800,
+      "text": "تم إيقاف تنبيه مؤقت Other."
+    },
+    {
+      "at_ns": 308029043973800,
+      "text": "Reading. المتبقي: عشر دقائق."
+    },
+    {
+      "at_ns": 308029189589500,
+      "text": "Reading، قيد التشغيل. عدد المؤقتات: 2."
+    },
+    {
+      "at_ns": 308029969399400,
+      "text": "Other. المتبقي: 20 دقيقة."
+    },
+    {
+      "at_ns": 308030749298200,
+      "text": "Reading. المتبقي: 9 دقائق و58 ثانية."
+    },
+    {
+      "at_ns": 308031820996300,
+      "text": "تم إيقاف مؤقت Reading مؤقتًا."
+    },
+    {
+      "at_ns": 308033407600000,
+      "text": "تمت إعادة تشغيل مؤقت Reading."
+    },
+    {
+      "at_ns": 308035253148900,
+      "text": "لا يوجد رنين حاليًا"
+    },
+    {
+      "at_ns": 308036072472600,
+      "text": "تم إيقاف تنبيه مؤقت Other."
+    }
+  ],
+  "handlerCalls": [
+    {
+      "key": "NVDA+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+windows+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+windows+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+alt+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+windows+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+windows+shift+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+shift+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+alt+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+control+y",
+      "layout": "00000401"
+    },
+    {
+      "key": "NVDA+control+y",
+      "layout": "00000401"
+    }
+  ],
+  "passed": true,
+  "inputLayout": "00000401",
+  "ringDiagnostics": [
+    {
+      "state": {
+        "state": "finished",
+        "remaining": 0,
+        "deadline": null,
+        "finished": 308020726926100,
+        "next": null,
+        "cycle": "15ce7bd0536b42e6b511582317d1994a",
+        "attempt": 1,
+        "ack": true
+      },
+      "scopeEnabled": true,
+      "current": "AlertEvent(event_id='timer.b6c1b80bc89444b0aeb51bd6c8d1c8b1.15ce7bd0536b42e6b511582317d1994a.0', event_type=<AlertEventType.COUNTDOWN: 'countdown'>, scheduled_at=Instant(value=datetime.datetime(2026, 11, 3, 15, 52, 58, 169386, tzinfo=datetime.timezone.utc)), priority=<AlertPriority.COUNTDOWN: 5>, action=<AlertAction.SOUND: 'sound'>, message_id=None, sound_ref=None, grace_period=datetime.timedelta(seconds=600), dedup_key='timer.b6c1b80bc89444b0aeb51bd6c8d1c8b1.15ce7bd0536b42e6b511582317d1994a.0', source='countdown', scope='timers.b6c1b80bc89444b0aeb51bd6c8d1c8b1', expires_at=None, reference_at=None, metadata={'timer_id': 'b6c1b80bc89444b0aeb51bd6c8d1c8b1', 'name': 'Other', 'cycle': '15ce7bd0536b42e6b511582317d1994a', 'attempt': 0, 'obey_quiet_hours': False}, timing=<AlertTiming.AT_OR_AFTER: 'atOrAfter'>)",
+      "queued": []
+    },
+    {
+      "state": {
+        "state": "finished",
+        "remaining": 0,
+        "deadline": null,
+        "finished": 308029205880300,
+        "next": null,
+        "cycle": "2321ad891ada42b3aefd63eca89d291f",
+        "attempt": 1,
+        "ack": true
+      },
+      "scopeEnabled": true,
+      "current": "AlertEvent(event_id='timer.b6c1b80bc89444b0aeb51bd6c8d1c8b1.2321ad891ada42b3aefd63eca89d291f.0', event_type=<AlertEventType.COUNTDOWN: 'countdown'>, scheduled_at=Instant(value=datetime.datetime(2026, 11, 3, 15, 53, 6, 648342, tzinfo=datetime.timezone.utc)), priority=<AlertPriority.COUNTDOWN: 5>, action=<AlertAction.SOUND: 'sound'>, message_id=None, sound_ref=None, grace_period=datetime.timedelta(seconds=600), dedup_key='timer.b6c1b80bc89444b0aeb51bd6c8d1c8b1.2321ad891ada42b3aefd63eca89d291f.0', source='countdown', scope='timers.b6c1b80bc89444b0aeb51bd6c8d1c8b1', expires_at=None, reference_at=None, metadata={'timer_id': 'b6c1b80bc89444b0aeb51bd6c8d1c8b1', 'name': 'Other', 'cycle': '2321ad891ada42b3aefd63eca89d291f', 'attempt': 0, 'obey_quiet_hours': False}, timing=<AlertTiming.AT_OR_AFTER: 'atOrAfter'>)",
+      "queued": []
+    }
+  ],
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-ar-1gqgzn19",
+  "packageSha256": "bdfb0e9f2c34fd2ca5bcae498feb12ca6c2ed29a54320cb61386df16e9add944",
+  "errorHeadersInLog": []
+}

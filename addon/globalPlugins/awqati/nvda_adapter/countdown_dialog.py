@@ -248,6 +248,12 @@ class CountdownDialog(wx.Dialog):
                 for column, value in enumerate(values):
                     if self.list.GetItemText(index, column) != value:
                         self.list.SetItem(index, column, value)
+                # Global navigation and the native list share one selection.
+                selected = identity == self.control.selected
+                if self.list.IsSelected(index) != selected:
+                    self.list.Select(index, selected)
+                    if selected:
+                        self.list.Focus(index)
             self.update_buttons()
         finally:
             self.refreshing = False

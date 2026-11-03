@@ -15,14 +15,15 @@ class Task51ContractTests(unittest.TestCase):
 
 	def test_exact_default_gestures_are_unique(self):
 		gestures = re.findall(r'gesture="kb:([^"]+)"', self.source)
-		self.assertEqual(23, len(gestures))
-		self.assertEqual(23, len(set(value.lower() for value in gestures)))
+		self.assertEqual(30, len(gestures))
+		self.assertEqual(30, len(set(value.lower() for value in gestures)))
 		self.assertEqual({
 			"nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
 			"nvda+shift+f11", "nvda+shift+f12", "nvda+alt+f12", "nvda+g", "nvda+h",
 			"nvda+shift+h", "nvda+control+h", "nvda+shift+p", "nvda+f8", "nvda+alt+f8",
 			"nvda+j", "nvda+shift+j", "nvda+control+j",
 			"nvda+control+f12", "nvda+shift+f8", "nvda+alt+p", "nvda+control+shift+j", "nvda+windows+j", "nvda+windows+shift+j",
+			"nvda+y", "nvda+shift+y", "nvda+alt+y", "nvda+control+y", "nvda+control+shift+y", "nvda+windows+y", "nvda+windows+shift+y",
 		}, {value.lower() for value in gestures})
 
 	def test_nine_commands_are_visible_without_default_gestures(self):
@@ -40,8 +41,7 @@ class Task51ContractTests(unittest.TestCase):
 			"script_stopwatchCopy",  "script_stopwatchStatus", "script_stopwatchCount",
 			"script_stopwatchLap", "script_stopwatchToggle",  "script_stopwatchLastLap",
 
-			"script_countdownWindow", "script_countdownSelected", "script_countdownToggle",
-			"script_countdownRestart", "script_countdownStopAlert", "script_countdownCount", "script_countdownNearest",
+			"script_countdownCount", "script_countdownNearest",
 		}, set(methods))
 
 	def test_native_repeat_dispatch_is_single_and_has_no_private_wait_timer(self):

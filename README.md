@@ -1,12 +1,12 @@
 # Awqati
 
-The development build **5.0.0-dev17** separates stopwatch actions from immediate
-multi-press queries, moves alarm snooze to NVDA+Shift+F8, and opens local prayer
-times with NVDA+Alt+P while NVDA+Shift+P only verifies online after consent.
-World-clock speech relies on NVDA's normal interruption. Existing sounds and
-stored data are preserved. See `docs/multi_press_implementation_followup_ar.md`
-and `docs/shortcut_map_dev17_ar.md` for the complete map, verification and limits.
-Owner acceptance of the new gestures and audible response remains open.
+Development build **5.0.0-dev18** adds the seven approved timer shortcuts.
+NVDA+Y reports the selected timer immediately; pressing twice reports its state
+and total timer count. Navigation preserves running timers, restart always asks
+for confirmation, and silence targets one currently ringing timer.
+See `docs/shortcut_map_dev18_ar.md` and `docs/countdown_dev18_acceptance_ar.md`.
+Owner testing remains required; this is not an official release.
+
 
 Build **5.0.0-dev15** activates the signed World clock data
 channel on the independent `world-clock-data` branch of the official Awqati

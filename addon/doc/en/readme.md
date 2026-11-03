@@ -541,9 +541,9 @@ The separate Alarms and Timers section and launch buttons have been removed. NVD
 
 Switching or closing settings does not stop operations or change ticking selection. Tool actions and editor saves remain immediate and independent of Apply/Cancel in NVDA settings. Other Clock settings retain normal Apply/OK/Cancel behavior. The main settings buttons replace the separate manager Close button. Owner acceptance of earlier behavior and dev14 world-clock navigation/naming is recorded. The new dev15 update behavior awaits owner acceptance.
 
-## Current shortcut map — 5.0.0-dev17
+## Current shortcut map — 5.0.0-dev18
 
-All commands remain available in NVDA Input gestures under Awqati. Existing personal bindings follow NVDA’s usual precedence and are not overwritten. NVDA+F12 still overlaps NVDA’s native time/date command by the owner’s decision. Windows means the Windows logo key. Countdown commands remain unbound pending approval.
+All commands remain available in NVDA Input gestures under Awqati. Existing personal bindings follow NVDA’s usual precedence and are not overwritten. NVDA+F12 still overlaps NVDA’s native time/date command by the owner’s decision. Windows means the Windows logo key. The seven timer defaults are enabled in dev18.
 
 | Default gesture | Function |
 | --- | --- |
@@ -570,6 +570,13 @@ All commands remain available in NVDA Input gestures under Awqati. Existing pers
 | NVDA+f8 | Press once to announce the next personal alarm, twice for the enabled alarm count, or three times to stop the current alarm. |
 | NVDA+shift+f8 | Snooze the current personal alarm. |
 | NVDA+Ctrl+f12 | Press once to announce the first city's time, twice for the second city's time, and three times for the third city's time. |
+| NVDA+Y | Press once to announce the selected timer's name and remaining time, twice to announce its state and the number of timers. |
+| NVDA+Shift+Y | Start, pause or resume the selected timer. |
+| NVDA+Alt+Y | Open timers. |
+| NVDA+Ctrl+Y | Silence one currently ringing timer and announce its name, regardless of selection. |
+| NVDA+Ctrl+Shift+Y | Restart the selected timer from its original duration after confirmation. |
+| NVDA+Windows+Y | Select the next timer and announce its name and remaining time. |
+| NVDA+Windows+Shift+Y | Select the previous timer and announce its name and remaining time. |
 
 Available without a default binding:
 
@@ -580,11 +587,6 @@ Available without a default binding:
 - Toggle prayer-time alerts. (`togglePrayerAlerts`).
 - Toggle the automatic clock alert. (`toggleClockAlert`).
 - Toggle quiet hours. (`toggleQuietHours`).
-- Open countdown timers. (`countdownWindow`).
-- Announce selected countdown timer and remaining time. (`countdownSelected`).
-- Start, pause or resume selected countdown timer. (`countdownToggle`).
-- Restart selected countdown timer with confirmation. (`countdownRestart`).
-- Stop selected countdown timer alert. (`countdownStopAlert`).
 - Announce number of active countdown timers. (`countdownCount`).
 - Announce countdown timer nearest to completion. (`countdownNearest`).
 - Copy stopwatch results. (`stopwatchCopy`).
@@ -596,3 +598,5 @@ Available without a default binding:
 - Stop the current personal alarm. (`stopPersonalAlarm`).
 - Copy diagnostic information. (`diagnostics`).
 - Check for data updates. (`dataUpdates`).
+
+Closing the window retains selection for the NVDA session. Navigation wraps in current list order without changing timer states. The second press reports all timers, including saved and finished timers. Every restart requires confirmation, defaulting to No. With no timer ringing, the command reports this. Count and nearest commands remain assignable. Existing personal gesture overrides retain NVDA precedence.

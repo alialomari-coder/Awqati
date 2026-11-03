@@ -1,0 +1,120 @@
+{
+  "build": "5.0.0-dev18",
+  "date": "2026-11-03",
+  "baseCommit": "0e8348d",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev18.nvda-addon",
+  "sha256": "bdfb0e9f2c34fd2ca5bcae498feb12ca6c2ed29a54320cb61386df16e9add944",
+  "bytes": 14491047,
+  "sourceFilesVerified": 1601,
+  "zipIntegrity": true,
+  "enginesDataAndSoundFilesUnchangedIgnoringTextLineEndings": 1563,
+  "previousPackagesRestored": [
+    {
+      "file": "awqati-5.0.0-dev10.nvda-addon",
+      "sha256": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5"
+    },
+    {
+      "file": "awqati-5.0.0-dev11.nvda-addon",
+      "sha256": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475"
+    },
+    {
+      "file": "awqati-5.0.0-dev12.nvda-addon",
+      "sha256": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be"
+    },
+    {
+      "file": "awqati-5.0.0-dev13.nvda-addon",
+      "sha256": "a8283dbb3dc2e106ee86f10beaddad96d158e1fa28009fb15bc938a5d53198eb"
+    },
+    {
+      "file": "awqati-5.0.0-dev14.nvda-addon",
+      "sha256": "d1909b000f105452ab959e8e2bf3e61a6523b6986f8dcac488da746f9adf3850"
+    },
+    {
+      "file": "awqati-5.0.0-dev15.nvda-addon",
+      "sha256": "65d8341b730a6821e94712b7ad72d05e76bcebb5a5e2abc4a7637d87b3b6e48c"
+    },
+    {
+      "file": "awqati-5.0.0-dev16.nvda-addon",
+      "sha256": "4960e7586ff18dbe9474ba674d96e3c47ed937dbdf7632ddeb3e004d9420d3bc"
+    },
+    {
+      "file": "awqati-5.0.0-dev17.nvda-addon",
+      "sha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00"
+    }
+  ],
+  "gate": {
+    "command": "python tools/run_checks.py",
+    "python": "3.12.14",
+    "cases": 1166,
+    "passed": 1163,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "log": "docs/countdown_dev18_checks.log"
+  },
+  "nativeBytecode": {
+    "python": "3.13.5",
+    "cases": 3,
+    "passed": 3,
+    "log": "docs/countdown_dev18_bytecode.log"
+  },
+  "newBehaviorTests": 12,
+  "gestures": {
+    "defaults": 30,
+    "commands": 48,
+    "unassigned": 18,
+    "namingProbes": 1512,
+    "officialVersions": [
+      "2026.1",
+      "2026.2",
+      "2026.3"
+    ],
+    "newExactConflicts": 0,
+    "existingF12ConflictRetained": true,
+    "evidence": "docs/countdown_dev18_gestures.json"
+  },
+  "ownerAcceptance": "pending",
+  "published": false,
+  "push": false,
+  "liveIntegration": {
+    "status": "passed_in_independent_ar_and_en_runs",
+    "languages": {
+      "ar": {
+        "checks": 75,
+        "passed": true,
+        "nvda": "2026.3",
+        "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-ar-1gqgzn19",
+        "packageSha256": "bdfb0e9f2c34fd2ca5bcae498feb12ca6c2ed29a54320cb61386df16e9add944",
+        "errorHeaders": 0,
+        "inputLayouts": [
+          "00000409",
+          "00000401"
+        ],
+        "evidence": "docs/countdown_dev18_live_ar.json"
+      },
+      "en": {
+        "checks": 75,
+        "passed": true,
+        "nvda": "2026.3",
+        "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-0fouzhtw",
+        "packageSha256": "bdfb0e9f2c34fd2ca5bcae498feb12ca6c2ed29a54320cb61386df16e9add944",
+        "errorHeaders": 0,
+        "inputLayouts": [
+          "00000409",
+          "00000401"
+        ],
+        "evidence": "docs/countdown_dev18_live_en.json"
+      }
+    },
+    "scope": "Programmatic InputManager dispatch on real NVDA 2026.3 private desktops; real wx, eSpeak and audio; no physical key, listening or braille claim.",
+    "retryFailure": "docs/countdown_dev18_native_retry_failure.log",
+    "retryReason": "Windows PermissionError while atomically replacing the synthetic profile timer data; separate final language runs succeeded."
+  },
+  "userState": {
+    "personalConfigurationUnchanged": true,
+    "filesChecked": 15,
+    "activeDesktopNeverSwitched": true,
+    "personalNVDAProcessPreserved": true,
+    "nativeDesktopPreflightVerified": true
+  }
+}

@@ -1,0 +1,8 @@
+test_installed_native_engine_all_three_counts_and_two_maps (test_stopwatch.GesturesTests.test_installed_native_engine_all_three_counts_and_two_maps) ... ok
+test_production_scripts_with_native_engine_no_unintended_operations (test_stopwatch_followup.NativeFollowupDispatchTests.test_production_scripts_with_native_engine_no_unintended_operations) ... ok
+test_native_nvda_engine_reaches_production_world_clock_script (test_world_clock_gestures.WorldGestureTests.test_native_nvda_engine_reaches_production_world_clock_script) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.553s
+
+OK

@@ -14,7 +14,7 @@ APPROVED={
     'script_stopwatchInfo','script_stopwatchLaps','script_stopwatchCurrentLap',
     'script_stopwatchReset','script_stopwatchLap','script_stopwatchToggle','script_stopwatchTotal',
     'script_personalAlarmInfo','script_stopPersonalAlarm','script_snoozePersonalAlarm','script_worldClock',
-    'script_countdownSelected','script_countdownToggle','script_countdownRestart','script_countdownStopAlert',
+    'script_countdownWindow','script_countdownSelected','script_countdownToggle','script_countdownRestart','script_countdownStopAlert',
     'script_countdownCount','script_countdownNearest',
     'script_stopwatchCopy','script_stopwatchStatus','script_stopwatchCount','script_stopwatchLastLap',
     'script_openSettings','script_toggleAllAlerts','script_repeatLastAlert','script_togglePrimaryCalendar','_toggle',
@@ -32,7 +32,7 @@ def restore_dev17_plugin(tree):
         expected.body=[n for n in expected.body if '_stopwatch_presses' not in ast.unparse(n)]
         if ast.dump(current)!=ast.dump(expected):raise AssertionError('Unexpected lifecycle edit '+name)
     cls.body=[deepcopy(old[n.name]) if isinstance(n,ast.FunctionDef) and n.name in APPROVED|{'__init__','terminate'} else n
-              for n in cls.body if not (isinstance(n,ast.FunctionDef) and n.name=='script_prayerTimesWindow')]
+              for n in cls.body if not (isinstance(n,ast.FunctionDef) and n.name in {'script_prayerTimesWindow','script_countdownNext','script_countdownPrevious'})]
     index=next(i for i,n in enumerate(baseline.body) if isinstance(n,ast.ImportFrom) and n.module=='stopwatch_gestures')
     tree.body.insert(index,deepcopy(baseline.body[index]))
     return tree

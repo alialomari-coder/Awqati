@@ -155,11 +155,62 @@ class CountdownControl:
         identity = self.identity()
         if not identity:
             return
-        state = self.service.rows[identity]["state"]
-        if state in ("running", "paused") and wx.MessageBox(_("Restart this timer from its original duration?"),
+        if wx.MessageBox(_("Restart this timer from its original duration?"),
                 _("Countdown Timers"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self.dialog or gui.mainFrame) != wx.YES:
             return
         self.change("restart", identity)
+
+    def stop_current_alert(self):
+        """Silence only the presenting timer, regardless of list selection.
+
+        Cancel output before committing acknowledgement, so a storage failure
+        cannot leave the audible ring playing. Queued timers remain untouched.
+        """
+        current = self.runtime.presenter.current
+        if not current or current.event_type is not AlertEventType.COUNTDOWN:
+            ui.message(_("There is no ringing timer currently."))
+            return
+        identity = current.metadata.get("timer_id")
+        if not self.service or identity not in self.service.definitions:
+            ui.message(_("There is no ringing timer currently."))
+            return
+        name = self.service.definitions[identity].name
+        self.cancel_scope(identity)
+        def acknowledge():
+            if not self.service.rows[identity]["ack"]:
+                self.service.transition(identity, "ack")
+            ui.message(_("Alert for timer {name} stopped.").format(name=name))
+        self.perform(acknowledge)
+
+    def announce_remaining(self):
+        identity = self.identity()
+        if identity:
+            ui.message(_("{name}. Remaining: {time}.").format(
+                name=self.service.definitions[identity].name,
+                time=spoken(self.service.remaining(identity), _)))
+
+    def status_count(self):
+        identity = self.identity()
+        if identity:
+            state_label = STATE_LABELS[self.service.rows[identity]["state"]]
+            ui.message(_("{name}, {state}. Timers: {count}.").format(
+                name=self.service.definitions[identity].name,
+                state=_(state_label),
+                count=len(self.service.definitions)))
+
+    def navigate(self, step):
+        def operation():
+            ordered = self.service.ordered()
+            if not ordered:
+                ui.message(_("There are no countdown timers."))
+                return
+            if self.selected in ordered:
+                index = (ordered.index(self.selected) + step) % len(ordered)
+            else:
+                index = 0 if step > 0 else len(ordered) - 1
+            self.selected = ordered[index]
+            self.announce_remaining()
+        self.perform(operation)
 
     def stop_alert(self):
         identity = self.identity()

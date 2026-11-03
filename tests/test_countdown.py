@@ -273,12 +273,11 @@ class CountdownTests(unittest.TestCase):
         self.assertIn("انتهى", format_alert_message(event, "ar"))
         self.assertIn("Reading", format_alert_message(event, "en"))
 
-    def test_countdown_scripts_have_no_default_gestures(self):
+    def test_countdown_scripts_keep_legacy_names_and_add_seven_defaults(self):
         tree = ast.parse((ROOT / "addon/globalPlugins/awqati/nvda_adapter/plugin.py").read_text(encoding="utf-8"))
         scripts = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("script_countdown")]
-        self.assertEqual(7, len(scripts))
-        for node in scripts:
-            self.assertFalse(any(k.arg == "gesture" for d in node.decorator_list for k in d.keywords))
+        self.assertEqual(9, len(scripts))
+        self.assertEqual(7, sum(any(k.arg == "gesture" for d in n.decorator_list for k in d.keywords) for n in scripts))
 
     def test_all_one_hundred_repetitions_survive_more_than_ten_minutes(self):
         self.service.put(replace(self.timer, repeat=True, count=100, interval=300))
@@ -419,6 +418,8 @@ class CountdownTests(unittest.TestCase):
         from awqati.nvda_adapter.audio_service import AudioService
         from awqati.application.countdown_ticking import TickPlan
         ns["AudioService"] = AudioService
+        from awqati.nvda_adapter.countdown_formatter import STATE_LABELS, spoken
+        ns.update(AlertEventType=T, STATE_LABELS=STATE_LABELS, spoken=spoken)
         exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), "exec"), ns)
         control = ns["CountdownControl"].__new__(ns["CountdownControl"])
         control.service, control.selected, control.closed, control.dialog = self.service, self.identity, False, None
@@ -494,6 +495,11 @@ class CountdownTests(unittest.TestCase):
         manager = ns["CountdownDialog"].__new__(ns["CountdownDialog"])
 
         class List:
+            def IsSelected(self, index): return self.GetItemData(index) == getattr(self, "selection", None)
+            def Select(self, index, selected=True):
+                if selected: self.selection = self.GetItemData(index)
+                elif self.IsSelected(index): self.selection = None
+            def Focus(self, index): self.focus = self.GetItemData(index)
             def __init__(self):
                 self.rows, self.sorts, self.inserts, self.deletes = [], 0, 0, 0
             def GetItemCount(self): return len(self.rows)
