@@ -1,6 +1,12 @@
 # Awqati
 
-The development build **5.0.0-dev13** adds an offline World clock as the fourth
+The development build **5.0.0-dev14** fixes World clock keyboard navigation and
+adds language-specific city/country display names through the Edit name context
+command. It replaces the missing wx.WXK_APPS constant proven in the owner's NVDA
+log, and serves cached row text to Windows accessibility. Owner live acceptance
+of this correction remains open; see `docs/world_clock_followup.md`.
+
+The World clock is the fourth
 Clock time tool, with bilingual city search, persistent ordering and the native
 NVDA+Ctrl+F12 three-press query. It fixes the native Timers list name.
 The reviewed catalog contains 1211 cities and geographical representatives,

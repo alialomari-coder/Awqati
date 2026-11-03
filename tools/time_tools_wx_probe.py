@@ -4,12 +4,14 @@ Requires wxPython on PYTHONPATH. NVDA APIs are injected test boundaries;
 this is not a claim of speech, braille or in-process NVDA acceptance.
 """
 import ast
+import ctypes
 import gettext
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
+import subprocess
 from datetime import datetime, timezone
 from threading import Event, Thread
 from zipfile import BadZipFile
@@ -132,6 +134,48 @@ def run(language):
         for name in names: require(getattr(panel,name) is getattr(dialog,name),'shared handler '+name)
     writes=(watch_repo.writes,timer_repo.writes)
     host.select('world_clock');wx.Yield();world_view=host.views['world_clock']
+    # Reproduce the exact dev13 key exception against NVDA's actual wx module.
+    baseline=subprocess.check_output(['git','show','be287576:addon/globalPlugins/awqati/nvda_adapter/world_clock_dialog.py'],cwd=ROOT).decode('utf8')
+    old_key=next(n for n in ast.walk(ast.parse(baseline)) if isinstance(n,ast.FunctionDef) and n.name=='key')
+    baseline_ns={'wx':wx};exec(compile(ast.Module(body=[old_key],type_ignores=[]),'dev13-key-handler','exec'),baseline_ns)
+    try:baseline_ns['key'](world_view,SimpleNamespace(GetKeyCode=lambda:wx.WXK_DOWN,ControlDown=lambda:False,ShiftDown=lambda:False,Skip=lambda:None))
+    except AttributeError as error:require('WXK_APPS' in str(error),'exact dev13 key exception')
+    else:raise RuntimeError('dev13 keyboard defect not reproduced')
+    selected_events=[]
+    def selection_probe(event):selected_events.append(event.GetIndex());event.Skip()
+    world_view.list.Bind(wx.EVT_LIST_ITEM_SELECTED,selection_probe)
+    send=ctypes.WinDLL('user32').SendMessageW
+    send.argtypes=(ctypes.c_void_p,ctypes.c_uint,ctypes.c_size_t,ctypes.c_ssize_t);send.restype=ctypes.c_ssize_t
+    saved_rows=world.service.rows;focus_passes=0;native_arrow_steps=0
+    for rows in ((),saved_rows[:1],saved_rows):
+        world.service.rows=rows;world.refresh()
+        for repeat in range(10):
+            host.choice.SetFocus();wx.Yield();world_view.list.SetFocus();wx.Yield();focus_passes+=1
+            for code in (wx.WXK_DOWN,wx.WXK_UP,wx.WXK_TAB,wx.WXK_ESCAPE):
+                key=wx.KeyEvent(wx.wxEVT_CHAR_HOOK);key.m_keyCode=code
+                world_view.list.GetEventHandler().ProcessEvent(key)
+                require(key.GetSkipped(),'normal keyboard event is forwarded')
+            if len(rows)>1:
+                world_view.list.Select(0);world_view.list.Focus(0);wx.Yield()
+                for code,target in ((wx.WXK_DOWN,1),(wx.WXK_DOWN,2),(wx.WXK_UP,1),(wx.WXK_UP,0)):
+                    virtual_key=0x28 if code==wx.WXK_DOWN else 0x26
+                    send(world_view.list.GetHandle(),0x100,virtual_key,0);send(world_view.list.GetHandle(),0x101,virtual_key,0);wx.Yield()
+                    require(world_view.list.GetFirstSelected()==target,'native arrow navigation: '+repr((target,world_view.list.GetFirstSelected())))
+                    require(world.selected_id==rows[target].city_id,'selection identity follows native arrows')
+                    native_arrow_steps+=1
+    world.service.rows=saved_rows;world.refresh();wx.Yield()
+    require(len(selected_events)<=100,'bounded selection events during focus and native arrow navigation')
+    before=len(selected_events);before_messages=len(messages);before_bytes=world.repository.path.read_bytes()
+    for repeat in range(10):
+        world_view.list.update_texts();wx.Yield()
+        for index in range(3):native_list_properties(world_view.list.GetHandle(),index+1)
+    require(len(selected_events)==before and len(messages)==before_messages,'time/MSAA refresh does not reselect or announce')
+    require(world.repository.path.read_bytes()==before_bytes,'focus and arrows do not save data')
+    original_text=world.text;world.text=lambda city:(_ for _ in ()).throw(RuntimeError('calculation from accessibility callback'))
+    try:
+        for repeat in range(100):
+            for index in range(3):require(world_view.list.GetItemText(index),'cached native row text')
+    finally:world.text=original_text
     native_world=native_list_properties(world_view.list.GetHandle())
     require(native_world=={'name':translate('Selected cities'),'role':33},'world-clock selected-list MSAA name and role')
     before_messages=len(messages);before_state=world.repository.path.read_bytes()
@@ -146,6 +190,43 @@ def run(language):
     require(world.service.rows[0].city_id==moved and world.selected_id==moved,'move city preserves its identity')
     restored=WorldClockService(world.service.catalog,StopwatchRepository(world.repository.path))
     require(restored.rows==world.service.rows,'city ordering restored from actual file')
+    edited_city=world.service.rows[world_view.index()]
+    menu_labels=[];original_popup=world_view.list.PopupMenu
+    try:
+        world_view.list.PopupMenu=lambda menu:menu_labels.extend(item.GetItemLabelText() for item in menu.GetMenuItems())
+        world_view.context()
+    finally:world_view.list.PopupMenu=original_popup
+    require(menu_labels==[translate(text) for text in ('Move up','Move down','Delete city','Edit name')],'native context menu retains actions and adds Edit name')
+    names_before=world.service.names(edited_city,language)
+    editor_class=world_view_ns['EditCityNameDialog']
+    editor=editor_class(frame,world,edited_city)
+    require((editor.city_name.GetValue(),editor.country_name.GetValue())==names_before,'edit current field values')
+    editor.city_name.SetValue('Cancelled city')
+    wx.CallAfter(lambda:editor.EndModal(wx.ID_CANCEL));require(editor.ShowModal()==wx.ID_CANCEL,'cancel name dialog');editor.Destroy()
+    require(world.service.names(edited_city,language)==names_before,'cancel preserves names')
+    custom_name='أغادير الخاصة' if language=='ar' else 'My city'
+    custom_country='بلدي الخاص' if language=='ar' else 'My country'
+    editor=editor_class(frame,world,edited_city);editor.city_name.SetValue('  '+custom_name+'  ');editor.country_name.SetValue(custom_country)
+    original_box=wx.MessageBox;validation_messages=[]
+    try:
+        wx.MessageBox=lambda *a,**k:validation_messages.append(a)
+        editor.country_name.SetValue(' ');editor.save(None)
+        require(validation_messages and editor.city_name.GetValue()=='  '+custom_name+'  ','invalid input preserves dialog data')
+    finally:wx.MessageBox=original_box
+    editor.country_name.SetValue(custom_country);wx.CallAfter(lambda:editor.save(None));require(editor.ShowModal()==wx.ID_OK,'save edited names');editor.Destroy()
+    require(world.service.names(edited_city,language)==(custom_name,custom_country),'trimmed names saved')
+    require(custom_name in world.text(edited_city) and custom_country in world.text(edited_city),'custom names in clock query')
+    restored=WorldClockService(world.service.catalog,StopwatchRepository(world.repository.path))
+    require(restored.names(edited_city,language)==(custom_name,custom_country),'custom names survive actual file reload')
+    other_language='en' if language=='ar' else 'ar'
+    require(restored.names(edited_city,other_language)==((edited_city.name_ar,edited_city.country_ar) if other_language=='ar' else (edited_city.name_en,edited_city.country_en)),'other language unaffected')
+    editor=editor_class(frame,world,edited_city);editor.restore(None)
+    require((editor.city_name.GetValue(),editor.country_name.GetValue())==names_before,'restore previews reference names')
+    require(world.service.names(edited_city,language)==(custom_name,custom_country),'restore not saved until Save')
+    wx.CallAfter(lambda:editor.EndModal(wx.ID_CANCEL));editor.ShowModal();editor.Destroy()
+    editor=editor_class(frame,world,edited_city);editor.restore(None)
+    wx.CallAfter(lambda:editor.save(None));editor.ShowModal();editor.Destroy()
+    require(world.service.names(edited_city,language)==names_before,'restore saves original names')
     city_dialog=world_view_ns['AddCityDialog'](frame,world);city_dialog.Show();wx.Yield()
     require(city_dialog.available.GetCount()==len(world.service.catalog.cities),'all available cities visible without a query')
     native_available=native_list_properties(city_dialog.available.GetHandle())
@@ -190,7 +271,10 @@ def run(language):
         'noWritesOnSwitchOrClose':True,'runningAfterDestroy':True,'nativeTimerList':native_timer,
         'nativeFirstTimerRow':native_row,'wxAccessibleFallback':True,'worldClockSelectedList':native_world,
         'worldClockAvailableList':native_available,'worldClockSearchAddMoveDeletePersistence':True,
-        'worldClockSilentRefresh':True,'worldClockNativeRows':city_times,'nvdaSpeechAndBrailleTested':False}
+        'worldClockSilentRefresh':True,'worldClockNativeRows':city_times,'nvdaSpeechAndBrailleTested':False,
+        'dev13KeyExceptionReproduced':True,'focusEntriesEmptyOneMany':focus_passes,'nativeArrowSteps':native_arrow_steps,
+        'selectionEventsBounded':len(selected_events),'accessibilityUsesCachedText':True,
+        'editNameSaveCancelRestoreValidationAndLanguageIsolation':True}
 
 
 if __name__=='__main__':

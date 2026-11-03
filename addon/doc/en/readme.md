@@ -487,6 +487,10 @@ The Time tools selector follows all existing Clock controls. Its options are Ala
 
 ## World clock — 5.0.0-dev13
 
+In dev14, the city context menu includes Edit name. Select a city and press the Applications key or Shift+F10. Choose Edit name. The dialog contains City name, Country name, Save, Cancel, and Restore original names, in that order. Both fields start with the current display values; either can be changed independently. Names must contain 1–160 characters after trimming outer spaces, without control or format characters. Invalid input stays in the open dialog for correction. Restore original names previews the reference names for the current interface language; Save applies them, while Cancel or Escape discards unsaved edits.
+
+Custom names appear in selected rows, time queries and messages about that city. Arabic and English overrides are independent and survive closing settings, restarting NVDA, updating the add-on or city data, and reordering. The reference catalog, stable geographical identity, timezone, DST rules and time calculations are unchanged. Deleting a selected city removes its user display overrides only. Dev14 also corrects the key-handler exception that prevented normal arrow navigation, including in an empty list; row text is cached outside accessibility callbacks. Live owner acceptance remains required.
+
 Open Awqati settings with NVDA+Alt+A, choose Clock, then World clock in Time tools.
 Selected cities is a single-selection list. Up/Down reads each city's current
 time, weekday and difference from the computer's Windows local time, including

@@ -1,0 +1,67 @@
+{
+  "version": "5.0.0-dev14",
+  "date": "2026-11-03",
+  "ownerAcceptance": "OPEN: owner must verify freeze resolution, city browsing and custom names in live NVDA",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev14.nvda-addon",
+  "packageSha256": "d1909b000f105452ab959e8e2bf3e61a6523b6986f8dcac488da746f9adf3850",
+  "packageBytes": 14481795,
+  "zipIntegrity": "passed",
+  "allAddonSourceBytesMatchPackage": true,
+  "rootCause": {
+    "source": "owner actual nvda-old.log, read-only; no private log uploaded",
+    "date": "2026-11-03",
+    "firstOccurrence": "13:20:37.599",
+    "lastOccurrence": "13:20:45.456",
+    "occurrences": 10,
+    "component": "world_clock_dialog.py:key",
+    "exception": "AttributeError: module 'wx' has no attribute 'WXK_APPS'",
+    "mechanism": "Ordinary keys reached a nonexistent constant before event.Skip, suppressing native navigation even with no rows.",
+    "independentReproduction": "Original dev13 production handler executed with the actual installed NVDA wx module; exact exception reproduced.",
+    "fix": "Verified wx.WXK_WINDOWS_MENU=395; ordinary keys forwarded; no artificial delays.",
+    "focusSelectionLoopProven": false,
+    "additionalDefect": "Context menu local underscore from HitTest shadowed gettext, producing UnboundLocalError; independently reproduced and fixed."
+  },
+  "checks": {
+    "command": "python tools/run_checks.py",
+    "testsRun": 1120,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "newRegressionTests": 14,
+    "skipReason": "Three installed NVDA CPython 3.13 engine tests; separately passed 3/3 with no skips.",
+    "requiredChecks": "ALL REQUIRED CHECKS PASSED",
+    "gettextMessages": 1454,
+    "nativeEngineEvidence": "docs/world_clock_followup_native_engine.json",
+    "windowsEvidence": "docs/world_clock_followup_native_wx.json"
+  },
+  "displayNames": {
+    "languages": [
+      "ar",
+      "en"
+    ],
+    "storage": "world_clock_cities.json / displayNames / stable city ID / language / city or country",
+    "maxCharactersPerName": 160,
+    "trimOuterSpaces": true,
+    "controlsAndFormatCharactersRejected": true,
+    "transactionalSave": true,
+    "referenceDatabaseModified": false,
+    "timezoneRulesModified": false,
+    "restore": "Previews current-language reference names; Save commits, Cancel discards."
+  },
+  "preservedPackages": {
+    "awqati-5.0.0-dev10.nvda-addon": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5",
+    "awqati-5.0.0-dev11.nvda-addon": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475",
+    "awqati-5.0.0-dev12.nvda-addon": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be",
+    "awqati-5.0.0-dev13.nvda-addon": "a8283dbb3dc2e106ee86f10beaddad96d158e1fa28009fb15bc938a5d53198eb",
+    "awqati-5.0.0-dev14.nvda-addon": "6a0cb19fdcb8c6dcfeaa525b0f4feb27a7c50828575503dbbf287a67b9a35ff6"
+  },
+  "limitations": {
+    "liveInProcessNvdaSpeechBrailleTested": false,
+    "personalNvdaModifiedOrRestarted": false,
+    "officialRelease": false,
+    "dataChannelPublished": false,
+    "gitPush": false
+  },
+  "manualAcceptanceInstructions": "docs/world_clock_followup.md",
+  "syncReceipt": "docs/world_clock_followup_sync.json"
+}

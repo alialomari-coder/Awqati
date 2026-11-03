@@ -4246,6 +4246,24 @@ msgstr "جارٍ الإلغاء..."
 msgid "Cancel"
 msgstr "إلغاء"
 
+msgid "Edit name"
+msgstr "تعديل الاسم"
+
+msgid "City name:"
+msgstr "اسم المدينة:"
+
+msgid "Country name:"
+msgstr "اسم الدولة:"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Restore original names"
+msgstr "استعادة الأسماء الأصلية"
+
+msgid "Enter a city name and a country name, each from 1 to 160 characters, without control characters."
+msgstr "أدخل اسم المدينة واسم الدولة، على أن يتكون كل اسم من حرف واحد إلى 160 حرفًا دون أحرف تحكم."
+
 msgid "All six online prayer times are within two minutes of Awqati's internal times."
 msgstr "المواقيت الستة عبر الإنترنت متقاربة مع مواقيت أوقاتي الداخلية بفارق لا يتجاوز دقيقتين."
 

@@ -55,7 +55,10 @@ class WorldClockControl:
     def text(self, city):
         presentation=self.runtime.settings.runtime_settings.clock.presentations[ClockType.ZAWALI]
         instant=datetime.now(timezone.utc)
-        return describe_city(city,instant,self.zones,self.local(instant),self.language(),presentation)
+        return describe_city(city,instant,self.zones,self.local(instant),self.language(),presentation,self.service.display(city,self.language()))
+
+    def city_name(self,city):
+        return self.service.display(city,self.language())[0]
 
     def announce(self,index):
         if self.closed.is_set():return
@@ -80,7 +83,7 @@ class WorldClockControl:
             added=self.service.add(city)
         except (OSError,ValueError):self.save_error();return
         self.refresh(city.city_id if added else None)
-        ui.message((_('Added {city}.') if added else _('{city} is already in your list.')).format(city=city.name(self.language())))
+        ui.message((_('Added {city}.') if added else _('{city} is already in your list.')).format(city=self.city_name(city)))
 
     def update(self):
         if self.updating or self.closed.is_set() or self.service is None:return

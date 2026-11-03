@@ -12,16 +12,57 @@ class SelectedCityList(wx.ListCtrl):
     def __init__(self,parent,control):
         super().__init__(parent,style=wx.LC_REPORT|wx.LC_SINGLE_SEL|wx.LC_VIRTUAL,size=(750,270),name=_('Selected cities'))
         self.control=control
+        self.texts=()
         self.InsertColumn(0,_('City time and local time difference'),width=1000)
         set_list_name(self,_('Selected cities'))
 
     def OnGetItemText(self,item,column):
-        rows=self.control.service.rows
-        if not 0<=item<len(rows):return ''
-        city=rows[item]
-        try:return self.control.text(city)
-        except (OSError,ValueError,KeyError):
-            return city.name(self.control.language())+', '+_('The city time is unavailable. Existing data were preserved.')
+        # Windows/NVDA may request this synchronously while handling focus.
+        # Never calculate times, access files, select items or speak here.
+        return self.texts[item] if 0<=item<len(self.texts) else ''
+
+    def update_texts(self):
+        texts=[]
+        for city in self.control.service.rows:
+            try:texts.append(self.control.text(city))
+            except (OSError,ValueError,KeyError):
+                texts.append(self.control.city_name(city)+', '+_('The city time is unavailable. Existing data were preserved.'))
+        self.texts=tuple(texts)
+        self.Refresh(False)
+
+
+class EditCityNameDialog(wx.Dialog):
+    def __init__(self,parent,control,city):
+        super().__init__(parent,title=_('Edit name'))
+        direction(self);self.control=control;self.city=city;self.language=control.language()
+        box=wx.BoxSizer(wx.VERTICAL)
+        city_name,country_name=control.service.names(city,self.language)
+        box.Add(wx.StaticText(self,label=_('City name:')),flag=wx.ALL,border=5)
+        self.city_name=wx.TextCtrl(self,value=city_name,name=_('City name:'))
+        box.Add(self.city_name,flag=wx.ALL|wx.EXPAND,border=5)
+        box.Add(wx.StaticText(self,label=_('Country name:')),flag=wx.ALL,border=5)
+        self.country_name=wx.TextCtrl(self,value=country_name,name=_('Country name:'))
+        box.Add(self.country_name,flag=wx.ALL|wx.EXPAND,border=5)
+        save=wx.Button(self,wx.ID_SAVE,label=_('Save'))
+        cancel=wx.Button(self,wx.ID_CANCEL,label=_('Cancel'))
+        restore=wx.Button(self,label=_('Restore original names'))
+        save.Bind(wx.EVT_BUTTON,self.save);restore.Bind(wx.EVT_BUTTON,self.restore)
+        for button in (save,cancel,restore):box.Add(button,flag=wx.ALL,border=5)
+        save.SetDefault();self.SetSizerAndFit(box);self.city_name.SetFocus();self.city_name.SelectAll()
+
+    def restore(self,event):
+        city=self.control.service.catalog.cities.get(self.city.city_id,self.city)
+        names=(city.name_ar,city.country_ar) if self.language=='ar' else (city.name_en,city.country_en)
+        self.city_name.SetValue(names[0]);self.country_name.SetValue(names[1]);self.city_name.SetFocus()
+
+    def save(self,event):
+        try:self.control.service.edit_names(self.city.city_id,self.language,self.city_name.GetValue(),self.country_name.GetValue())
+        except ValueError:
+            wx.MessageBox(_('Enter a city name and a country name, each from 1 to 160 characters, without control characters.'),_('Edit name'),wx.OK|wx.ICON_ERROR,self)
+            return
+        except OSError:self.control.save_error();return
+        self.control.refresh(self.city.city_id)
+        self.EndModal(wx.ID_OK)
 
 
 class AddCityDialog(wx.Dialog):
@@ -76,11 +117,12 @@ class WorldClockPanel(wx.Panel):
         self.list.Bind(wx.EVT_CHAR_HOOK,self.key)
         self.list.Bind(wx.EVT_CONTEXT_MENU,self.context)
         self.Bind(wx.EVT_WINDOW_DESTROY,self.destroyed)
-        self.timer=wx.Timer(self);self.Bind(wx.EVT_TIMER,lambda e:self.list.Refresh(False),self.timer);self.timer.Start(1000)
+        self.timer=wx.Timer(self);self.Bind(wx.EVT_TIMER,lambda e:self.list.update_texts(),self.timer);self.timer.Start(1000)
         self.refresh()
 
     def refresh(self):
         rows=self.control.service.rows
+        self.list.update_texts()
         self.list.SetItemCount(len(rows))
         index=next((i for i,c in enumerate(rows) if c.city_id==self.control.selected_id),0 if rows else -1)
         if index>=0:
@@ -107,14 +149,14 @@ class WorldClockPanel(wx.Panel):
         if target==index:return
         city=self.control.service.rows[target]
         self.control.refresh(city.city_id)
-        ui.message(_('{city}, position {position}.').format(city=city.name(self.control.language()),position=target+1))
+        ui.message(_('{city}, position {position}.').format(city=self.control.city_name(city),position=target+1))
         self.list.SetFocus()
 
     def delete(self):
         index=self.index()
         if index<0:return
         city=self.control.service.rows[index]
-        if wx.MessageBox(_('Delete {city} from the world clock?').format(city=city.name(self.control.language())),
+        if wx.MessageBox(_('Delete {city} from the world clock?').format(city=self.control.city_name(city)),
                 _('World clock'),wx.YES_NO|wx.CANCEL|wx.NO_DEFAULT|wx.ICON_QUESTION,self)!=wx.YES:
             self.list.SetFocus();return
         try:self.control.service.delete(index)
@@ -127,18 +169,25 @@ class WorldClockPanel(wx.Panel):
         code=event.GetKeyCode()
         if event.ControlDown() and code in (wx.WXK_UP,wx.WXK_DOWN):self.move(-1 if code==wx.WXK_UP else 1)
         elif code==wx.WXK_DELETE:self.delete()
-        elif code==wx.WXK_APPS or (code==wx.WXK_F10 and event.ShiftDown()):self.context()
+        elif code==wx.WXK_WINDOWS_MENU or (code==wx.WXK_F10 and event.ShiftDown()):self.context()
         else:event.Skip()
+
+    def edit_name(self):
+        index=self.index()
+        if index<0:return
+        with EditCityNameDialog(self,self.control,self.control.service.rows[index]) as dialog:dialog.ShowModal()
+        self.list.SetFocus()
 
     def context(self,event=None):
         if event is not None and event.GetPosition()!=wx.Point(-1,-1):
-            index,_=self.list.HitTest(self.list.ScreenToClient(event.GetPosition()))
+            index=self.list.HitTest(self.list.ScreenToClient(event.GetPosition()))[0]
             if index>=0:self.list.Select(index);self.list.Focus(index)
         index=self.index();count=len(self.control.service.rows)
         menu=wx.Menu()
         for label,enabled,action in ((_('Move up'),index>0,lambda:self.move(-1)),
                 (_('Move down'),0<=index<count-1,lambda:self.move(1)),
-                (_('Delete city'),index>=0,self.delete)):
+                (_('Delete city'),index>=0,self.delete),
+                (_('Edit name'),index>=0,self.edit_name)):
             item=menu.Append(wx.ID_ANY,label);item.Enable(enabled)
             menu.Bind(wx.EVT_MENU,lambda e,action=action:action(),item)
         try:self.list.PopupMenu(menu)

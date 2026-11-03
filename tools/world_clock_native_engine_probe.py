@@ -69,7 +69,7 @@ def main():
         'skipped':len(result.skipped),'result':output.getvalue(),'defaultGestureAudit':audits,
         'liveKeyInjection':False,'liveNvdaSpeechAndBraille':False,
         'translationFixture':'Production compiled gettext MO replaces the build-time Babel PO reader only; assertions and production scripts unchanged.'}
-    path=ROOT/'docs/world_clock_native_engine.json'
+    path=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'docs/world_clock_native_engine.json'
     path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n','utf8')
     print(json.dumps({k:v for k,v in report.items() if k not in ('result','defaultGestureAudit')},ensure_ascii=True))
     if not result.wasSuccessful() or result.skipped or any(a['gestureMatches'] for a in audits):

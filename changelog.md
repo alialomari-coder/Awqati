@@ -1,3 +1,12 @@
+## 5.0.0-dev14 — 2026-11-03 — World clock keyboard and display names
+
+- Fix the repeated AttributeError in the owner's real NVDA log: wx.WXK_APPS does not exist in bundled wx. Use verified WXK_WINDOWS_MENU and forward ordinary arrows, Tab and Escape. Preserve native selection and menu behavior without delays.
+- Cache rendered row text outside Windows accessibility callbacks; focus and selection handlers do not calculate time, rebuild the list, speak or save.
+- Fix the independently reproduced context-menu UnboundLocalError: HitTest unpacking shadowed the gettext function with a local underscore.
+- Add Edit name in the city context menu, with independent city/country fields, Save, Cancel and Restore original names. Validate trimmed 1–160 character names and reject control/format characters. Store per-language display overrides separately from reference records and preserve them through reloads, reordering and data updates.
+- Add regression tests for keys, cached reads, persistence, DST invariance and the native deferred three-press query, plus real Windows/wx keyboard and editor checks in Arabic and English.
+- No official release or data-channel publication. Owner live NVDA speech/braille and freeze-resolution acceptance remain required.
+
 ## 5.0.0-dev13 — 2026-11-03 — Offline World clock
 
 - Add World clock as the fourth embedded time tool: bilingual alphabetical search, stable city identities, atomic persistence, reordering, confirmation before deletion, context menus and silent virtual-list refresh.
