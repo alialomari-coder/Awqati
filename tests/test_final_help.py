@@ -1,7 +1,10 @@
 """Release help must cover live default commands in accessible HTML and Markdown."""
 import ast
+from html.parser import HTMLParser
 from pathlib import Path
+import re
 import unittest
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,13 +16,85 @@ class FinalHelpTests(unittest.TestCase):
             ('en', ('Clock', 'The four time tools', 'Alarms', 'Timers', 'Stopwatch', 'World clock', 'Date')),
         ):
             text = (ROOT / f'addon/doc/{language}/readme.md').read_text('utf8')
-            headings = [('### ' if i in (0, 6) else '#### ' if i == 1 else '##### ') + label
+            headings = [('## ' if i in (0, 6) else '### ') + label
                         for i, label in enumerate(labels)]
             positions = [text.index('\n' + heading + '\n') for heading in headings]
             self.assertEqual(sorted(positions), positions)
-            shortcut_section = text[text.index('## اختصارات لوحة المفاتيح المعتمدة' if language == 'ar' else '## Approved keyboard shortcuts'):]
-            positions = [shortcut_section.index('### ' + label + '\n') for label in labels[2:6]]
+            shortcut_section = text[text.index('# اختصارات لوحة المفاتيح المعتمدة' if language == 'ar' else '# Approved keyboard shortcuts'):]
+            categories = (('اختصارات المنبهات', 'اختصارات المؤقتات', 'اختصارات ساعة الإيقاف', 'اختصارات الساعة العالمية')
+                          if language == 'ar' else ('Alarm shortcuts', 'Timer shortcuts', 'Stopwatch shortcuts', 'World-clock shortcuts'))
+            positions = [shortcut_section.index('## ' + label + '\n') for label in categories]
             self.assertEqual(sorted(positions), positions)
+
+    def test_semantic_outline_links_and_bilingual_structure(self):
+        outlines, links = [], []
+
+        class GuideParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.stack, self.levels, self.links, self.ids = [], [], [], []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag not in ('meta', 'br', 'hr', 'img', 'input', 'link'):
+                    self.stack.append(tag)
+                if re.fullmatch(r'h[1-6]', tag):
+                    self.levels.append(int(tag[1]))
+                if 'href' in attrs:
+                    self.links.append(attrs['href'])
+                if 'id' in attrs:
+                    self.ids.append(attrs['id'])
+
+            def handle_endtag(self, tag):
+                assert self.stack and self.stack.pop() == tag, tag
+
+        for language in ('ar', 'en'):
+            path = ROOT / f'addon/doc/{language}/readme.html'
+            parser = GuideParser()
+            parser.feed(path.read_text('utf8'))
+            self.assertEqual(parser.stack, [])
+            self.assertEqual(parser.levels[0], 1)
+            self.assertTrue(set(parser.levels) == {1, 2, 3})
+            self.assertTrue(all(b <= a + 1 for a, b in zip(parser.levels, parser.levels[1:])))
+            self.assertEqual(len(parser.ids), len(set(parser.ids)))
+            for href in parser.links:
+                target = urlsplit(href)
+                if target.scheme == 'mailto':
+                    self.assertRegex(target.path, r'^[^\s@]+@[^\s@]+$')
+                elif target.scheme in ('http', 'https'):
+                    self.assertTrue(target.netloc)
+                else:
+                    self.assertFalse(target.scheme)
+                    self.assertTrue((path.parent / target.path).is_file())
+                    if target.fragment:
+                        self.assertIn(target.fragment, parser.ids)
+            outlines.append(parser.levels)
+            links.append(parser.links)
+        self.assertEqual(*outlines)
+        self.assertEqual(*links)
+
+    def test_nine_shortcut_categories_match_in_both_languages(self):
+        groups = []
+        for language, start, end, categories in (
+            ('ar', '# اختصارات لوحة المفاتيح المعتمدة', '# تلقي ملاحظاتكم',
+             ['الاختصارات العامة', 'اختصارات مواقيت الصلاة', 'اختصارات الساعة والتوقيت',
+              'اختصارات التقاويم والتواريخ', 'اختصارات التنبيهات والأذكار', 'اختصارات المنبهات',
+              'اختصارات المؤقتات', 'اختصارات ساعة الإيقاف', 'اختصارات الساعة العالمية']),
+            ('en', '# Approved keyboard shortcuts', '# Sending feedback',
+             ['General shortcuts', 'Prayer-time shortcuts', 'Clock and time shortcuts',
+              'Calendar and date shortcuts', 'Alert and adhkar shortcuts', 'Alarm shortcuts',
+              'Timer shortcuts', 'Stopwatch shortcuts', 'World-clock shortcuts']),
+        ):
+            text = (ROOT / f'addon/doc/{language}/readme.md').read_text('utf8')
+            section = text[text.index(start):text.index(end)]
+            self.assertEqual(re.findall(r'^## (.+)$', section, re.M), categories)
+            groups.append([re.findall(r'^- (NVDA\+[^:]+):', part, re.M)
+                           for part in re.split(r'^## .+$', section, flags=re.M)[1:]])
+            history = text[text.index('# سجل التغييرات' if language == 'ar' else '# Change log'):]
+            self.assertIn('5.0.0', history.split('## ')[1])
+            self.assertNotIn('-dev', history)
+        self.assertEqual(*groups)
+        self.assertEqual([len(g) for g in groups[0]], [1, 3, 2, 3, 4, 3, 7, 6, 1])
 
     def test_no_unassigned_section_or_internal_command_names_and_generated_docs_match(self):
         from tools.build_release_docs import build_arabic_markdown, markdown_to_html

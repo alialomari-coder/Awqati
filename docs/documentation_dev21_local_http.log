@@ -1,0 +1,6 @@
+test_local_http_server_fetches_manifest_and_archive_without_live_internet (test_world_clock_weekly.RuleUpdateTests.test_local_http_server_fetches_manifest_and_archive_without_live_internet) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.443s
+
+OK

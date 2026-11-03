@@ -1,0 +1,17 @@
+{
+  "version": "5.0.0-dev21",
+  "size": 14476585,
+  "sha256": "646e13895c71144d3f91fa56e15388321dcf338aeca6247e0be50e079ec644d0",
+  "zip_integrity": "passed",
+  "files": 1607,
+  "changed_from_dev20": [
+    "doc/ar/readme.html",
+    "doc/ar/readme.md",
+    "doc/en/readme.html",
+    "doc/en/readme.md",
+    "manifest.ini"
+  ],
+  "all_other_files_unchanged_with_text_newline_normalization": true,
+  "manifest_only_version_changed": true,
+  "packaged_guides_match_sources": true
+}
