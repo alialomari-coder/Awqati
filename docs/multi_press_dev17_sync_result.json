@@ -1,0 +1,30 @@
+{
+  "build": "5.0.0-dev17",
+  "date": "2026-11-03",
+  "implementationCommit": "06c1a5f2e6994541286421cca82f28f0333fae01",
+  "explicitUploadApproval": true,
+  "cloudUploadVerified": true,
+  "files": [
+    {
+      "name": "package",
+      "driveFileId": "1vdh_tt0NpVMdfe8YxjAR_BkQG7qFWeI9",
+      "sha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00",
+      "sizeBytes": 14489153,
+      "readbackMatched": true
+    },
+    {
+      "name": "delivery",
+      "driveFileId": "1-iX7kGapoZU4bjxYnH0veeqIH7bjIKl9",
+      "sha256": "82b522fc8d98b0d5306ca3ae9b65e5bb4d2ef24e01c0f3b21ee4e8bbf5c65bda",
+      "sizeBytes": 14490482,
+      "readbackMatched": true
+    }
+  ],
+  "manifestEntriesVerified": 44,
+  "zipIntegrityVerified": true,
+  "approvedArchivesRepacked": false,
+  "sharingChanged": false,
+  "cloudFilesDeleted": 0,
+  "finalOwnerAcceptance": "pending",
+  "snapshotNote": "Uploaded archive preserves the pre-approval delivery snapshot. Its pending-sync statements are superseded by this receipt and the subsequent local STATUS entry."
+}
