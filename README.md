@@ -1,18 +1,26 @@
 # Awqati
 
-The development build **5.0.0-dev14** fixes World clock keyboard navigation and
+The development build **5.0.0-dev15** activates the signed World clock data
+channel on the independent `world-clock-data` branch of the official Awqati
+repository. Updates include actual IANA rules, verified and atomically activated
+without restarting NVDA. Automatic weekly checks default to enabled; manual
+checks remain available. See `docs/world_clock_update.md` for results and channel
+maintenance. Owner accepted dev14 navigation and custom names; update acceptance
+remains open.
+
+Build **5.0.0-dev14** fixes World clock keyboard navigation and
 adds language-specific city/country display names through the Edit name context
 command. It replaces the missing wx.WXK_APPS constant proven in the owner's NVDA
-log, and serves cached row text to Windows accessibility. Owner live acceptance
-of this correction remains open; see `docs/world_clock_followup.md`.
+log, and serves cached row text to Windows accessibility. The owner accepted
+navigation and custom names; see `docs/world_clock_followup.md` for that correction.
 
 The World clock is the fourth
 Clock time tool, with bilingual city search, persistent ordering and the native
 NVDA+Ctrl+F12 three-press query. It fixes the native Timers list name.
 The reviewed catalog contains 1211 cities and geographical representatives,
 248 country/territory codes and 303 timezone keys, using IANA 2026f.
-Signed manual data updates are implemented; their prepared data channel has
-not been published. Owner live NVDA speech/braille acceptance remains pending.
+Signed manual and automatic data updates use the published data-only channel.
+Live owner acceptance of the new update behavior remains pending.
 Version 4.0.0 is still the published stable release. See
 `docs/world_clock_source_review.md` for sources, limitations and test steps.
 

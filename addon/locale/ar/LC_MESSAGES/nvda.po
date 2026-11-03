@@ -4261,6 +4261,15 @@ msgstr "حفظ"
 msgid "Restore original names"
 msgstr "استعادة الأسماء الأصلية"
 
+msgid "Update data automatically"
+msgstr "تحديث البيانات تلقائيًا"
+
+msgid "World clock update settings could not be saved."
+msgstr "تعذر حفظ إعدادات تحديث الساعة العالمية."
+
+msgid "This data update requires a newer version of Awqati. No data were changed."
+msgstr "يتطلب تحديث البيانات هذا إصدارًا أحدث من أوقاتي. لم تتغير البيانات."
+
 msgid "Enter a city name and a country name, each from 1 to 160 characters, without control characters."
 msgstr "أدخل اسم المدينة واسم الدولة، على أن يتكون كل اسم من حرف واحد إلى 160 حرفًا دون أحرف تحكم."
 

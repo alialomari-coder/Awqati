@@ -489,7 +489,7 @@ The Time tools selector follows all existing Clock controls. Its options are Ala
 
 In dev14, the city context menu includes Edit name. Select a city and press the Applications key or Shift+F10. Choose Edit name. The dialog contains City name, Country name, Save, Cancel, and Restore original names, in that order. Both fields start with the current display values; either can be changed independently. Names must contain 1–160 characters after trimming outer spaces, without control or format characters. Invalid input stays in the open dialog for correction. Restore original names previews the reference names for the current interface language; Save applies them, while Cancel or Escape discards unsaved edits.
 
-Custom names appear in selected rows, time queries and messages about that city. Arabic and English overrides are independent and survive closing settings, restarting NVDA, updating the add-on or city data, and reordering. The reference catalog, stable geographical identity, timezone, DST rules and time calculations are unchanged. Deleting a selected city removes its user display overrides only. Dev14 also corrects the key-handler exception that prevented normal arrow navigation, including in an empty list; row text is cached outside accessibility callbacks. Live owner acceptance remains required.
+Custom names appear in selected rows, time queries and messages about that city. Arabic and English overrides are independent and survive closing settings, restarting NVDA, updating the add-on or city data, and reordering. The reference catalog, stable geographical identity, timezone, DST rules and time calculations are unchanged. Deleting a selected city removes its user display overrides only. Dev14 also corrects the key-handler exception that prevented normal arrow navigation, including in an empty list; row text is cached outside accessibility callbacks. The owner accepted dev14 navigation and custom names; acceptance of dev15 update behavior remains open.
 
 Open Awqati settings with NVDA+Alt+A, choose Clock, then World clock in Time tools.
 Selected cities is a single-selection list. Up/Down reads each city's current
@@ -519,10 +519,25 @@ Beijing represents China's national time. No IANA technical IDs appear in city l
 
 Update data manually checks the signed data channel. Downloads, validation and
 activation run in the background. A failed connection or invalid update preserves
-local data and selected cities. There are no automatic startup requests. The new
-data channel is prepared locally but has not been published, so live update success
-is not yet available. Diagnostics include the catalog, IANA and CLDR versions.
+local data, selected order and both-language custom names. The published channel
+is the independent world-clock-data branch in the official Awqati repository,
+accessed through GitHub's public HTTPS contents API with the installed trust key.
+It updates actual IANA rules and replaces the world timezone provider and its
+cache as one version; no NVDA restart is needed. Diagnostics include catalog,
+IANA and CLDR versions.
+
+Since dev15, Update data automatically is checked by default beside the manual
+button. One persisted weekly deadline is scheduled at least one minute after
+startup; a recent successful check prevents an early request. There is no
+continuously polling timer. Disabling the checkbox stops automatic checks while
+manual Update data remains available regardless of the schedule. Failures stay
+silent, preserve local data and focus, record diagnostics, and retry after one
+hour, six hours, one day, then one week. No-change checks are silent. A real
+installed update is announced after important Awqati alerts using queued speech.
+Last successful check and last actual data update are stored separately. Manual
+checks distinguish current data, successful update, network failure, invalid
+data, and an incompatible minimum Awqati version. Only one worker can run.
 
 The separate Alarms and Timers section and launch buttons have been removed. NVDA+Alt+F8 opens the embedded alarms, NVDA+Ctrl+J opens the embedded stopwatch, and the existing customizable countdown opening command opens embedded timers. All other commands and gestures remain unchanged. Alarm and timer editors retain every existing option in their normal dialogs.
 
-Switching or closing settings does not stop operations or change ticking selection. Tool actions and editor saves remain immediate and independent of Apply/Cancel in NVDA settings. Other Clock settings retain normal Apply/OK/Cancel behavior. The main settings buttons replace the separate manager Close button. The owner accepted dev11 behavior and sounds; this new organization awaits owner keyboard, speech and braille acceptance.
+Switching or closing settings does not stop operations or change ticking selection. Tool actions and editor saves remain immediate and independent of Apply/Cancel in NVDA settings. Other Clock settings retain normal Apply/OK/Cancel behavior. The main settings buttons replace the separate manager Close button. Owner acceptance of earlier behavior and dev14 world-clock navigation/naming is recorded. The new dev15 update behavior awaits owner acceptance.

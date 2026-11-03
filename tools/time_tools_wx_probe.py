@@ -28,7 +28,8 @@ from test_stopwatch import Clock, MemoryRepository, Stopwatch
 from test_countdown import Memory, CountdownService, Countdown
 from msaa_probe import native_list_properties, NativePropertyServices, NAME_PROPERTY
 from awqati.application.world_clock import WorldClockService, describe_city
-from awqati.infrastructure.world_clock import load_data, active_root, WorldClockUpdater, WorldDataError
+from awqati.application.world_clock_updates import WorldUpdatePolicy
+from awqati.infrastructure.world_clock import load_data, active_root, WorldClockUpdater, WorldDataError, WorldDataIncompatible
 from awqati.infrastructure.windows_local_time import WindowsLocalTimezone
 from awqati.infrastructure.stopwatch import StopwatchRepository
 from awqati.domain import ClockType, ClockPresentationSettings
@@ -81,9 +82,9 @@ def run(language):
         presentations={ClockType.ZAWALI:ClockPresentationSettings()})))
     world_ns={'wx':wx,'_':translate,'ui':SimpleNamespace(message=messages.append),'languageHandler':SimpleNamespace(getLanguage=lambda:language),
         'Event':Event,'Thread':Thread,'Path':Path,'json':json,'datetime':datetime,'timezone':timezone,
-        'WorldClockService':WorldClockService,'describe_city':describe_city,'ClockType':ClockType,
+        'WorldClockService':WorldClockService,'WorldUpdatePolicy':WorldUpdatePolicy,'describe_city':describe_city,'ClockType':ClockType,
         'StopwatchRepository':StopwatchRepository,'WindowsLocalTimezone':WindowsLocalTimezone,
-        'load_data':load_data,'active_root':active_root,'WorldClockUpdater':WorldClockUpdater,'WorldDataError':WorldDataError,'BadZipFile':BadZipFile}
+        'load_data':load_data,'active_root':active_root,'WorldClockUpdater':WorldClockUpdater,'WorldDataError':WorldDataError,'WorldDataIncompatible':WorldDataIncompatible,'BadZipFile':BadZipFile}
     definitions('world_clock_control.py',world_ns)
     world=world_ns['WorldClockControl'](Path(world_temp.name),runtime,ROOT/'addon/globalPlugins/awqati')
     require(world.service is not None,'offline world-clock loading')
@@ -134,6 +135,16 @@ def run(language):
         for name in names: require(getattr(panel,name) is getattr(dialog,name),'shared handler '+name)
     writes=(watch_repo.writes,timer_repo.writes)
     host.select('world_clock');wx.Yield();world_view=host.views['world_clock']
+    require(world_view.automatic.GetValue() and world.policy.enabled,'automatic data updates default enabled')
+    native_automatic=native_list_properties(world_view.automatic.GetHandle())
+    require(native_automatic['name']==translate('Update data automatically') and native_automatic['role']==44,'automatic checkbox native accessible name/role')
+    for enabled in (False,True):
+        world_view.automatic.SetValue(enabled)
+        event=wx.CommandEvent(wx.EVT_CHECKBOX.typeId,world_view.automatic.GetId());event.SetEventObject(world_view.automatic)
+        world_view.automatic.GetEventHandler().ProcessEvent(event);wx.Yield()
+        require(world.policy.enabled==enabled,'checkbox applies automatic update setting')
+        restored_policy=WorldUpdatePolicy(StopwatchRepository(Path(world_temp.name)/'world_clock_updates.json'))
+        require(restored_policy.enabled==enabled,'automatic update setting persists')
     # Reproduce the exact dev13 key exception against NVDA's actual wx module.
     baseline=subprocess.check_output(['git','show','be287576:addon/globalPlugins/awqati/nvda_adapter/world_clock_dialog.py'],cwd=ROOT).decode('utf8')
     old_key=next(n for n in ast.walk(ast.parse(baseline)) if isinstance(n,ast.FunctionDef) and n.name=='key')
@@ -259,6 +270,28 @@ def run(language):
     native_ns['IAccessibleHandler'].accPropServices = None
     native_ns['set_list_name'](fallback, translate('Timers list'))
     require(native_list_properties(fallback.GetHandle()) == {'name':translate('Timers list'), 'role':33}, 'wx.Accessible fallback name and native role')
+    live_button=None
+    if '--live-update' in sys.argv and language=='ar':
+        # Explicit opt-in only: dispatch the real native button and pump wx while
+        # the production worker contacts the published public HTTPS channel.
+        button=next(child for child in world_view.GetChildren() if isinstance(child,wx.Button) and child.GetLabel()==translate('Update data'))
+        def click_and_wait():
+            event=wx.CommandEvent(wx.EVT_BUTTON.typeId,button.GetId());event.SetEventObject(button)
+            button.GetEventHandler().ProcessEvent(event)
+            loop=wx.GUIEventLoop();timed_out=[]
+            def done():
+                if world.updating:wx.CallLater(25,done)
+                else:loop.Exit()
+            guard=wx.CallLater(60000,lambda:(timed_out.append(True),loop.Exit()))
+            wx.CallAfter(done);loop.Run();guard.Stop()
+            require(not timed_out,'live native-button update completed without blocking GUI')
+        city=world.service.rows[0];world.service.edit_names(city.city_id,'ar','المدينة المخصصة',city.country_ar)
+        user_before=world.repository.path.read_bytes();old_version=world.service.catalog.version
+        click_and_wait();require(messages[-1]==translate('World clock data updated.'),'live native-button actual update message')
+        require(world.service.catalog.version>old_version,'live native-button activates newer data')
+        require(world.repository.path.read_bytes()==user_before and world.service.names(world.service.rows[0],'ar')[0]=='المدينة المخصصة','live button preserves user names and file')
+        click_and_wait();require(messages[-1]==translate('World clock data are up to date.'),'live native-button no-update message')
+        live_button={'newDataVersion':world.service.catalog.version,'actualUpdate':True,'secondCheckUpToDate':True,'userFileAndNamesPreserved':True,'guiResponsiveWhileWorkerRuns':True}
     frame.Destroy(); wx.Yield()
     require(timers.dialog is None and watch_control.dialog is None,'detached UI references')
     require(watch.state=='running' and service.rows[first.timer_id]['state']=='running','running after settings destruction')
@@ -274,7 +307,7 @@ def run(language):
         'worldClockSilentRefresh':True,'worldClockNativeRows':city_times,'nvdaSpeechAndBrailleTested':False,
         'dev13KeyExceptionReproduced':True,'focusEntriesEmptyOneMany':focus_passes,'nativeArrowSteps':native_arrow_steps,
         'selectionEventsBounded':len(selected_events),'accessibilityUsesCachedText':True,
-        'editNameSaveCancelRestoreValidationAndLanguageIsolation':True}
+        'editNameSaveCancelRestoreValidationAndLanguageIsolation':True,'automaticUpdateCheckboxNativeAndPersistent':True,'liveNativeButton':live_button}
 
 
 if __name__=='__main__':

@@ -1,3 +1,11 @@
+## 5.0.0-dev15 — 2026-11-03 — Published data channel and weekly updates
+
+- Record owner acceptance of dev14 navigation and display names. Confirm the previous update manifest was absent (GitHub 404); replace that endpoint with the public official-repository data-only branch over GitHub's HTTPS contents API.
+- Publish signed manifest and full data archive, IANA 2026f/CLDR49, using the existing preinstalled RSA trust anchor. Pin repository and branch, distinguish incompatible builds, and keep all downloaded files inside validated data staging.
+- Add default-enabled Update data automatically checkbox. Use a persisted weekly deadline after startup, separate successful-check and actual-update dates, one worker, and bounded silent retries after one hour, six hours, one day, then one week. Keep manual checks independent of that schedule.
+- Preserve city order and both-language display overrides; replace the world timezone provider on activation so real updated TZif rules immediately apply. Defer automatic success notification behind important alerts; no automatic failure/no-change messages.
+- Verify public download, signature, activation, no-change and rollback with Python 3.12 and NVDA's actual Python 3.13 runtime, plus offline local-server/scheduler/failure regression tests. No official add-on release, main-branch push or layered commands.
+
 ## 5.0.0-dev14 — 2026-11-03 — World clock keyboard and display names
 
 - Fix the repeated AttributeError in the owner's real NVDA log: wx.WXK_APPS does not exist in bundled wx. Use verified WXK_WINDOWS_MENU and forward ordinary arrows, Tab and Escape. Preserve native selection and menu behavior without delays.

@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "channel": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/manifest.json?ref=world-clock-data",
+  "publicHttpsWithoutAuthentication": true,
+  "signatureVerifiedWithPreinstalledKey": true,
+  "downloadAndActivation": true,
+  "noUpdateOnlyFetchesManifest": true,
+  "rollback": true,
+  "offlineUse": true,
+  "userSelectionOrderAndBothLanguagesPreserved": true,
+  "historicalIana": "2026c",
+  "newIana": "2026f",
+  "instant": "2026-11-01T06:00:00+00:00",
+  "beforeOffsetsMinutes": {
+    "America/Havana": -300,
+    "Asia/Tokyo": 540,
+    "Africa/Casablanca": 0
+  },
+  "afterOffsetsMinutes": {
+    "America/Havana": -240,
+    "Asia/Tokyo": 540,
+    "Africa/Casablanca": 0
+  },
+  "newProviderAndZoneObjects": true,
+  "requests": [
+    {
+      "url": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/manifest.json?ref=world-clock-data",
+      "bytes": 1491,
+      "sha256": "40b99f725eecca872e674cd6a5bb23a2e761eb7d12f8934898ca6ebe8e5fc75e"
+    },
+    {
+      "url": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/world-clock-2026-11-03.3.zip?ref=world-clock-data",
+      "bytes": 409264,
+      "sha256": "d50f1c36dc2262f6c24ca54de00982ea6abdea80f52ba733709d146585309e8d"
+    },
+    {
+      "url": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/manifest.json?ref=world-clock-data",
+      "bytes": 1491,
+      "sha256": "40b99f725eecca872e674cd6a5bb23a2e761eb7d12f8934898ca6ebe8e5fc75e"
+    }
+  ],
+  "privateNvdaTouched": false,
+  "liveNvdaButtonSpeechBrailleTested": false
+}

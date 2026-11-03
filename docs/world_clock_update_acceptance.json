@@ -1,0 +1,117 @@
+{
+  "version": "5.0.0-dev15",
+  "date": "2026-11-03",
+  "ownerAcceptedDev14NavigationAndNames": true,
+  "newUpdateOwnerAcceptance": "OPEN",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev15.nvda-addon",
+  "packageSha256": "65d8341b730a6821e94712b7ad72d05e76bcebb5a5e2abc4a7637d87b3b6e48c",
+  "packageBytes": 14486196,
+  "zipIntegrity": "passed",
+  "allAddonSourceBytesMatchPackage": true,
+  "previousFailure": {
+    "oldManifestAbsent": true,
+    "oldManifestGithubApiStatus": 404,
+    "oldDirectHttpsTest": "SSL connection could not be established",
+    "qualification": "Old raw-host TLS failure was observed in this execution environment, not proven as the owner machine cause. No remote manifest existed regardless."
+  },
+  "channel": {
+    "url": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/manifest.json?ref=world-clock-data",
+    "branch": "world-clock-data",
+    "dataCommit": "16bc4a794be414d66eed9ade19606b2e2dc4ea5a",
+    "publishedPaths": [
+      "world-clock/manifest.json",
+      "world-clock/world-clock-2026-11-03.3.zip",
+      "world-clock/README.md"
+    ],
+    "manifest": {
+      "bytes": 409264,
+      "catalogVersion": "2026-11-03.3",
+      "cldrVersion": "49",
+      "createdAt": "2026-11-03T00:00:00Z",
+      "dataSchema": 1,
+      "fileName": "world-clock-2026-11-03.3.zip",
+      "ianaVersion": "2026f",
+      "keySha256": "c729c2bfa8084dbd8a4b46931bf43b76f03e1b3b0e3c2713c92438d453218af1",
+      "minAwqatiVersion": "5.0.0-dev15",
+      "schemaVersion": 1,
+      "sha256": "d50f1c36dc2262f6c24ca54de00982ea6abdea80f52ba733709d146585309e8d",
+      "signature": "988f519bfeeeb2b757f03126fc91820c32b4254237d0dbd41dd3d546412a1203acd632a1f52d81d5fcafeee2a3a45a245bdc06107b7f636c7db9040669d488ad77b472c763c25cf8ca0c28d4c6c634e1ccfb61a2fdd51221469511a698404a98132168b6d0e683bbed148a4db18f21ac4ce31fad681b0fa0349aa02398a1325202b4fd4dde905381c4512fe4b86c8193a44589540164a37763ff3ba6d16c228037e61a411431a59b8ceb8230f7b5d207e1a5d2ec4de0eb89e805890b89ba0512aae5b0f4a9f1e81372356c0b36fcf2d22bfaeb9db10a82d959e9b7b764edf3d6724606b355391868992caebc638fd05b63bdb4781d8caea7a71d3d0cbbba225b211a5e7727ba4b173c1501bbd2c7f7620478e032cf66d7d06adbb97af85c558cffc83a563d764db65362f781a6f615480b660a68229c95dddc65dd940d86ebe20c9ab11961351038a5fa9cebbacadc240c77a8a9a75c75b22bee6e7f02ae77a586a3797f527d24c2e96de0c53b7f8ab1748a55333b7c185217a010960aacc75f",
+      "signatureAlgorithm": "RSA-PKCS1-v1_5-SHA256",
+      "sources": {
+        "CLDR": "49",
+        "GeoNames": "daily retrieved 2026-11-03",
+        "IANA": "2026f",
+        "boundaries": "2026f",
+        "tzdata": "2026.6"
+      },
+      "url": "https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/world-clock-2026-11-03.3.zip?ref=world-clock-data",
+      "version": "2026-11-03.3"
+    },
+    "masterModified": false,
+    "addonReleaseCreated": false,
+    "oldReleasesDeleted": false,
+    "permissionsChanged": false
+  },
+  "checks": {
+    "command": "python tools/run_checks.py",
+    "testsRun": 1138,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "newOfflineTests": 18,
+    "nativeOnlySkips": "Separately passed 3/3 under installed NVDA CPython 3.13.15",
+    "requiredChecks": "ALL REQUIRED CHECKS PASSED",
+    "localTcpFixture": "127.0.0.1; permission enabled for sandbox test sockets",
+    "livePublicHttpsTests": [
+      "docs/world_clock_update_live.json",
+      "docs/world_clock_update_live_nvda_runtime.json"
+    ],
+    "actualWxButtonOverPublicChannel": "docs/world_clock_update_live_button.json",
+    "nativeCheckboxAndRegression": "docs/world_clock_update_native_wx.json"
+  },
+  "realIanaRuleUpdate": {
+    "before": "2026c",
+    "after": "2026f",
+    "instant": "2026-11-01T06:00:00Z",
+    "HavanaBeforeUtcOffsetMinutes": -300,
+    "HavanaAfterUtcOffsetMinutes": -240,
+    "TokyoUnchangedMinutes": 540,
+    "newProviderAndZoneObjects": true,
+    "restartRequired": false,
+    "cityOrderAndBothLanguageOverridesPreserved": true
+  },
+  "weeklyPolicy": {
+    "enabledByDefault": true,
+    "intervalDays": 7,
+    "minimumStartupDelaySeconds": 60,
+    "pollingTimer": false,
+    "separateLastSuccessfulCheckAndDataUpdate": true,
+    "retryDelaysSeconds": [
+      3600,
+      21600,
+      86400,
+      604800
+    ],
+    "automaticFailureAndNoChangeSilent": true,
+    "manualIndependentOfSchedule": true,
+    "singleWorker": true,
+    "diagnosticState": "world_clock_updates.json / lastError",
+    "successNotice": "after priority alerts, NVDA NEXT speech priority"
+  },
+  "maintenanceTool": "tools/publish_world_clock_channel.py",
+  "privateKeyTrackedOrUploaded": false,
+  "historicalPackages": {
+    "awqati-5.0.0-dev10.nvda-addon": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5",
+    "awqati-5.0.0-dev11.nvda-addon": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475",
+    "awqati-5.0.0-dev12.nvda-addon": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be",
+    "awqati-5.0.0-dev13.nvda-addon": "a8283dbb3dc2e106ee86f10beaddad96d158e1fa28009fb15bc938a5d53198eb",
+    "awqati-5.0.0-dev14.nvda-addon": "d1909b000f105452ab959e8e2bf3e61a6523b6986f8dcac488da746f9adf3850",
+    "awqati-5.0.0-dev15.nvda-addon": "fd536f4bda834f4aff37e4c9a0e9e7b13ef3b5d7717a29b5a22b3f937fab41fb"
+  },
+  "limitations": [
+    "Live installed NVDA button/speech/braille acceptance still belongs to owner; independent native wx button tested.",
+    "No app code pushed, official 5.0 release, or layered commands."
+  ],
+  "report": "docs/world_clock_update.md",
+  "syncReceipt": "docs/world_clock_update_sync.json"
+}

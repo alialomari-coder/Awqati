@@ -1,0 +1,102 @@
+[
+  {
+    "language": "ar",
+    "status": "passed",
+    "nativeChoiceLabels": [
+      "المنبهات",
+      "المؤقتات",
+      "ساعة الإيقاف",
+      "الساعة العالمية"
+    ],
+    "tools": 4,
+    "twoRunningTimers": true,
+    "tabAndShiftTab": true,
+    "selectorFocus": true,
+    "selectionPreserved": true,
+    "sharedHandlers": true,
+    "noWritesOnSwitchOrClose": true,
+    "runningAfterDestroy": true,
+    "nativeTimerList": {
+      "name": "قائمة المؤقتات",
+      "role": 33
+    },
+    "nativeFirstTimerRow": {
+      "name": "First",
+      "role": 34
+    },
+    "wxAccessibleFallback": true,
+    "worldClockSelectedList": {
+      "name": "المدن المختارة",
+      "role": 33
+    },
+    "worldClockAvailableList": {
+      "name": "المدن المتاحة",
+      "role": 33
+    },
+    "worldClockSearchAddMoveDeletePersistence": true,
+    "worldClockSilentRefresh": true,
+    "worldClockNativeRows": [
+      "طوكيو (اليابان)، الساعة 8 و31 دقيقة مساءً من يوم الثلاثاء، متقدمة على توقيتك المحلي بست ساعات",
+      "لندن (المملكة المتحدة)، الساعة 11 و31 دقيقة صباحًا من يوم الثلاثاء، متأخرة عن توقيتك المحلي بثلاث ساعات",
+      "القاهرة (مصر)، الساعة 1 و31 دقيقة مساءً من يوم الثلاثاء، متأخرة عن توقيتك المحلي بساعة واحدة"
+    ],
+    "nvdaSpeechAndBrailleTested": false,
+    "dev13KeyExceptionReproduced": true,
+    "focusEntriesEmptyOneMany": 30,
+    "nativeArrowSteps": 40,
+    "selectionEventsBounded": 45,
+    "accessibilityUsesCachedText": true,
+    "editNameSaveCancelRestoreValidationAndLanguageIsolation": true,
+    "automaticUpdateCheckboxNativeAndPersistent": true
+  },
+  {
+    "language": "en",
+    "status": "passed",
+    "nativeChoiceLabels": [
+      "Alarms",
+      "Timers",
+      "Stopwatch",
+      "World clock"
+    ],
+    "tools": 4,
+    "twoRunningTimers": true,
+    "tabAndShiftTab": true,
+    "selectorFocus": true,
+    "selectionPreserved": true,
+    "sharedHandlers": true,
+    "noWritesOnSwitchOrClose": true,
+    "runningAfterDestroy": true,
+    "nativeTimerList": {
+      "name": "Timers list",
+      "role": 33
+    },
+    "nativeFirstTimerRow": {
+      "name": "First",
+      "role": 34
+    },
+    "wxAccessibleFallback": true,
+    "worldClockSelectedList": {
+      "name": "Selected cities",
+      "role": 33
+    },
+    "worldClockAvailableList": {
+      "name": "Available cities",
+      "role": 33
+    },
+    "worldClockSearchAddMoveDeletePersistence": true,
+    "worldClockSilentRefresh": true,
+    "worldClockNativeRows": [
+      "Tokyo (Japan), 8 and 31 minutes PM on Tuesday, 6 hours ahead of your local time",
+      "London (United Kingdom), 11 and 31 minutes AM on Tuesday, 3 hours behind your local time",
+      "Cairo (Egypt), 1 and 31 minutes PM on Tuesday, 1 hour behind your local time"
+    ],
+    "nvdaSpeechAndBrailleTested": false,
+    "dev13KeyExceptionReproduced": true,
+    "focusEntriesEmptyOneMany": 30,
+    "nativeArrowSteps": 40,
+    "selectionEventsBounded": 45,
+    "accessibilityUsesCachedText": true,
+    "editNameSaveCancelRestoreValidationAndLanguageIsolation": true,
+    "automaticUpdateCheckboxNativeAndPersistent": true
+  }
+]

@@ -112,6 +112,12 @@ class WorldClockPanel(wx.Panel):
         add=wx.Button(self,label=_('Add city'));update=wx.Button(self,label=_('Update data'))
         add.Bind(wx.EVT_BUTTON,self.add);update.Bind(wx.EVT_BUTTON,lambda e:control.update())
         box.Add(add,flag=wx.ALL,border=5);box.Add(update,flag=wx.ALL,border=5)
+        self.automatic=wx.CheckBox(self,label=_('Update data automatically'),name=_('Update data automatically'))
+        self.automatic.SetValue(control.policy.enabled)
+        def automatic_changed(event):
+            if not control.set_automatic(self.automatic.GetValue()):self.automatic.SetValue(control.policy.enabled)
+        self.automatic.Bind(wx.EVT_CHECKBOX,automatic_changed)
+        box.Add(self.automatic,flag=wx.ALL,border=5)
         self.SetSizer(box)
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED,self.selected)
         self.list.Bind(wx.EVT_CHAR_HOOK,self.key)

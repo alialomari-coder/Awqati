@@ -1,0 +1,34 @@
+{
+  "version": "5.0.0-dev15",
+  "date": "2026-11-03",
+  "status": "verified",
+  "transport": "connected Google Drive; G drive unavailable",
+  "deliveryMethod": "source delivery ZIP preserves all relative task paths, plus separate installable add-on",
+  "uploadedFiles": [
+    {
+      "name": "awqati-5.0.0-dev15.nvda-addon",
+      "id": "13WhoR_SefSbxVSTtGI7unMBJfUrL-f4y",
+      "parentId": "1OC1G7cLbZZ9_YLwE3n7kfjnnWbqBdpSy",
+      "sha256": "65d8341b730a6821e94712b7ad72d05e76bcebb5a5e2abc4a7637d87b3b6e48c",
+      "downloadedSha256": "65d8341b730a6821e94712b7ad72d05e76bcebb5a5e2abc4a7637d87b3b6e48c",
+      "verified": true
+    },
+    {
+      "name": "awqati-world-clock-dev15-source-delivery.zip",
+      "id": "1EngYb08ht6xW_VNdlYVV1znqoQVpxfGJ",
+      "parentId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+      "sha256": "700c4773b4aa29e13f61ef96540214380e4ddbd997ffc6961a83e8b27b2f9ebd",
+      "downloadedSha256": "700c4773b4aa29e13f61ef96540214380e4ddbd997ffc6961a83e8b27b2f9ebd",
+      "verified": true
+    }
+  ],
+  "verifiedFilesInsideDownloadedSourceArchive": 29,
+  "sourceTaskFiles": 25,
+  "mismatches": 0,
+  "deletions": 0,
+  "sharingChanges": 0,
+  "privateNvdaLogsUploaded": false,
+  "officialRelease": false,
+  "dataChannelPublished": true,
+  "note": "Final synchronization receipt uploaded separately after verification; the source ZIP is the verified snapshot before this receipt."
+}

@@ -16,12 +16,25 @@ from . import timezone_provider
 from .world_zoneinfo._zoneinfo import ZoneInfo as ReferenceZoneInfo
 
 
-CHANNEL='https://raw.githubusercontent.com/alialomari-coder/awqati-data/main/world-clock/manifest.json'
-PREFIX=CHANNEL.rsplit('/',1)[0]+'/'
+PREFIX='https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/'
+CHANNEL=PREFIX+'manifest.json?ref=world-clock-data'
+APP_VERSION='5.0.0-dev15'
 
 
 class WorldDataError(ValueError):
     pass
+
+
+class WorldDataIncompatible(WorldDataError):
+    pass
+
+
+def version_parts(value):
+    import re
+    if not isinstance(value,str) or not re.fullmatch(r'\d+(?:[.-]\d+)*(?:-dev\d+)?',value):
+        raise WorldDataError('Invalid version')
+    release,_,development=value.partition('-dev')
+    return tuple(int(x) for x in release.replace('-','.').split('.'))+(int(development) if development else 1000000,)
 
 
 class WorldTimezoneProvider(BundledTimezoneProvider):
@@ -133,12 +146,13 @@ def verify_signature(manifest, key):
 
 def trusted_url(url):
     parsed=urlparse(url)
-    return url.startswith(PREFIX) and parsed.scheme=='https' and parsed.hostname=='raw.githubusercontent.com' and not parsed.username and not parsed.query and not parsed.fragment and '..' not in parsed.path.split('/')
+    return url.startswith(PREFIX) and parsed.scheme=='https' and parsed.hostname=='api.github.com' and not parsed.username and parsed.query in ('','ref=world-clock-data') and not parsed.fragment and '..' not in parsed.path.split('/') and '%' not in parsed.path
 
 
 def download(url, limit, cancelled=lambda:False):
     if not trusted_url(url):raise WorldDataError('Untrusted update origin')
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Awqati-WorldClock/1'}),timeout=15) as response:
+    if not urlparse(url).query:url+='?ref=world-clock-data'
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Awqati-WorldClock/1','Accept':'application/vnd.github.raw+json'}),timeout=20) as response:
         if not trusted_url(response.geturl()):raise WorldDataError('Untrusted redirect')
         parts=[];size=0
         while True:
@@ -159,14 +173,12 @@ class WorldClockUpdater:
         manifest=json.loads(self.fetch(CHANNEL,65536,cancelled).decode('utf8'))
         if not verify_signature(manifest,self.key):raise WorldDataError('Invalid update signature')
         if manifest.get('schemaVersion')!=1 or manifest.get('dataSchema')!=1:
-            raise WorldDataError('Incompatible data release')
+            raise WorldDataIncompatible('Incompatible data schema')
+        if version_parts(manifest.get('minAwqatiVersion','5.0.0-dev13'))>version_parts(APP_VERSION):
+            raise WorldDataIncompatible('A newer Awqati build is required')
         version=manifest.get('version')
-        def parts(value):
-            if not isinstance(value,str):raise WorldDataError('Invalid version')
-            try:return tuple(int(x) for x in value.replace('-','.').split('.'))
-            except ValueError:raise WorldDataError('Invalid version')
-        if parts(version)<parts(current_version):raise WorldDataError('Downgrade rejected')
-        if parts(version)==parts(current_version):return None
+        if version_parts(version)<version_parts(current_version):raise WorldDataError('Downgrade rejected')
+        if version_parts(version)==version_parts(current_version):return None
         if not trusted_url(manifest.get('url','')):raise WorldDataError('Untrusted archive')
         data=self.fetch(manifest['url'],8*1024*1024,cancelled)
         if len(data)!=manifest.get('bytes') or hashlib.sha256(data).hexdigest()!=manifest.get('sha256'):
@@ -186,7 +198,7 @@ class WorldClockUpdater:
                     name=info.filename;relative=PurePosixPath(name);size+=info.file_size
                     if (size>32*1024*1024 or name in seen or relative.is_absolute() or '\\' in name or ':' in name
                         or any(part in ('..','.') for part in relative.parts) or info.is_dir()
-                        or (info.external_attr>>16)&0o170000==0o120000 or name.lower().endswith(('.py','.exe','.dll','.pyd','.pyc'))):
+                        or (info.external_attr>>16)&0o170000==0o120000 or name.lower().endswith(('.py','.exe','.dll','.pyd','.pyc','.ps1','.bat','.cmd','.js','.vbs','.com','.scr','.msi'))):
                         raise WorldDataError('Unsafe update archive')
                     seen.add(name);path=stage/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(archive.read(info))
             catalog,_,_=load_data(stage,full=True)
