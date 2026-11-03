@@ -8,18 +8,20 @@ import wx
 from .alarm_dialogs import AlarmManager
 from .countdown_dialog import CountdownDialog
 from .stopwatch_dialog import StopwatchDialog
+from .world_clock_dialog import WorldClockPanel
 
 addonHandler.initTranslation()
 
-TOOL_ORDER = ("alarms", "timers", "stopwatch")
+TOOL_ORDER = ("alarms", "timers", "stopwatch", "world_clock")
 
 
 class TimeToolsState:
-    def __init__(self, runtime, countdowns, stopwatch):
+    def __init__(self, runtime, countdowns, stopwatch, world_clock=None):
         self.runtime, self.countdowns, self.stopwatch = runtime, countdowns, stopwatch
         self.selected = "alarms"
         self.panel = None
         self.requested = None
+        self.world_clock = world_clock
 
     def request(self, identity):
         if identity not in TOOL_ORDER:
@@ -97,7 +99,7 @@ class TimeToolsHost:
         self.parent, self.sizer, self.state, self.layout = parent, sizer, state, layout
         self.views = {}
         sizer.Add(wx.StaticText(parent, label=_("Time tools:")), flag=wx.TOP, border=8)
-        self.choice = wx.Choice(parent, choices=[_("Alarms"), _("Timers"), _("Stopwatch")],
+        self.choice = wx.Choice(parent, choices=[_("Alarms"), _("Timers"), _("Stopwatch"), _("World clock")],
             name=_("Time tools"))
         self.choice.SetSelection(TOOL_ORDER.index(state.selected))
         sizer.Add(self.choice, flag=wx.EXPAND)
@@ -127,10 +129,13 @@ class TimeToolsHost:
                 view = CountdownPanel(self.parent, state.countdowns)
             elif identity == "stopwatch" and state.stopwatch.watch is not None:
                 view = StopwatchPanel(self.parent, state.stopwatch)
+            elif identity == "world_clock" and state.world_clock is not None and state.world_clock.service is not None:
+                view = WorldClockPanel(self.parent, state.world_clock)
             else:
                 view = wx.Panel(self.parent)
                 box = wx.BoxSizer(wx.VERTICAL)
-                message = (_("Countdown data could not be read. The existing file was preserved.") if identity == "timers" else
+                message = (_("World clock data could not be read. Existing files were preserved.") if identity == "world_clock" else
+                    _("Countdown data could not be read. The existing file was preserved.") if identity == "timers" else
                     _("Stopwatch data could not be read. The existing file was preserved; other Awqati features remain available."))
                 box.Add(wx.StaticText(view, label=message))
                 view.SetSizer(box)

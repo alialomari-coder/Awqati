@@ -1,3 +1,12 @@
+## 5.0.0-dev13 — 2026-11-03 — Offline World clock
+
+- Add World clock as the fourth embedded time tool: bilingual alphabetical search, stable city identities, atomic persistence, reordering, confirmation before deletion, context menus and silent virtual-list refresh.
+- Add NVDA+Ctrl+F12: native deferred single/double/triple press announces the first/second/third city without earlier announcements or changing selection.
+- Bundle a geographically verified catalog and IANA 2026f rules. Correct GeoNames associations using independent OSM boundaries; retain documented exceptions and provenance. Use the PSF-licensed reference ZoneInfo implementation when NVDA lacks zoneinfo.
+- Prepare signed, recoverable manual data updates on a background worker. The new data channel is not published; no live update success is claimed.
+- Name the native timer list Timers list / قائمة المؤقتات through wx and Windows MSAA. Record owner acceptance of dev12; preserve the existing three tools, their sounds, shortcuts and engines.
+- Live owner speech/braille acceptance remains pending. No layered commands or official release.
+
 ## 5.0.0-dev12 — Clock page time tools
 
 - Embed the complete existing alarm, countdown and stopwatch interfaces below a native Time tools selector at the end of Clock settings.

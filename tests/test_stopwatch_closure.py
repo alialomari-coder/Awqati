@@ -42,7 +42,8 @@ class StopwatchClosureTests(unittest.TestCase):
                 return self.generic_visit(node)
         # The clock-page follow-up changes window routing only; every
         # other plugin node still passes the full historical comparison.
-        from time_tools_history import restore_plugin_window_routing
+        from time_tools_history import restore_plugin_window_routing, strip_world_clock_wiring
+        new = strip_world_clock_wiring(self, new)
         new = restore_plugin_window_routing(new, old)
         new = CountdownWiring().visit(new)
         self.assertEqual(ast.dump(old), ast.dump(new))

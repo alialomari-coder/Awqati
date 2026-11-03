@@ -9,6 +9,10 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
+from datetime import datetime, timezone
+from threading import Event, Thread
+from zipfile import BadZipFile
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +24,13 @@ from awqati.nvda_adapter.stopwatch_formatter import numeric, MODE_LABELS, STATE_
 from awqati.nvda_adapter.countdown_formatter import STATE_LABELS as TIMER_STATES
 from test_stopwatch import Clock, MemoryRepository, Stopwatch
 from test_countdown import Memory, CountdownService, Countdown
+from msaa_probe import native_list_properties, NativePropertyServices, NAME_PROPERTY
+from awqati.application.world_clock import WorldClockService, describe_city
+from awqati.infrastructure.world_clock import load_data, active_root, WorldClockUpdater, WorldDataError
+from awqati.infrastructure.windows_local_time import WindowsLocalTimezone
+from awqati.infrastructure.stopwatch import StopwatchRepository
+from awqati.domain import ClockType, ClockPresentationSettings
+from ctypes import byref
 
 
 def require(condition, detail):
@@ -37,6 +48,11 @@ def run(language):
     namespace['STATE_LABELS']=TIMER_STATES; namespace['direction']=direction
     # Function globals must remain independent between the three original views.
     countdown_ns=namespace.copy(); definitions('countdown_dialog.py',countdown_ns,{'CountdownDialog','duration'})
+    property_services = NativePropertyServices()
+    native_ns = {'wx':wx, 'byref':byref, 'oleacc':SimpleNamespace(PROPID_ACC_NAME=NAME_PROPERTY),
+        'IAccessibleHandler':SimpleNamespace(accPropServices=property_services)}
+    definitions('native_accessibility.py',native_ns,{'set_list_name'})
+    countdown_ns['set_list_name'] = native_ns['set_list_name']
     alarm_ns={'wx':wx,'_':translate, 'set_direction':direction}
     definitions('alarm_dialogs.py',alarm_ns,{'AlarmManager'})
     # The stopwatch globals use their original state label map.
@@ -58,15 +74,31 @@ def run(language):
     timers=SimpleNamespace(service=service,selected=first.timer_id,dialog=None,runtime=runtime)
     for method in ('toggle','change','restart','stop_alert','announce','preview'):
         setattr(timers,method,lambda *a,m=method:actions.append(m))
+    world_temp=tempfile.TemporaryDirectory();messages=[]
+    runtime.settings=SimpleNamespace(runtime_settings=SimpleNamespace(clock=SimpleNamespace(
+        presentations={ClockType.ZAWALI:ClockPresentationSettings()})))
+    world_ns={'wx':wx,'_':translate,'ui':SimpleNamespace(message=messages.append),'languageHandler':SimpleNamespace(getLanguage=lambda:language),
+        'Event':Event,'Thread':Thread,'Path':Path,'json':json,'datetime':datetime,'timezone':timezone,
+        'WorldClockService':WorldClockService,'describe_city':describe_city,'ClockType':ClockType,
+        'StopwatchRepository':StopwatchRepository,'WindowsLocalTimezone':WindowsLocalTimezone,
+        'load_data':load_data,'active_root':active_root,'WorldClockUpdater':WorldClockUpdater,'WorldDataError':WorldDataError,'BadZipFile':BadZipFile}
+    definitions('world_clock_control.py',world_ns)
+    world=world_ns['WorldClockControl'](Path(world_temp.name),runtime,ROOT/'addon/globalPlugins/awqati')
+    require(world.service is not None,'offline world-clock loading')
+    for city in ('London','Tokyo','Cairo'):world.add(world.service.catalog.search(city)[0])
+    world_view_ns={'wx':wx,'_':translate,'ui':SimpleNamespace(message=messages.append),'direction':direction,
+        'set_list_name':native_ns['set_list_name']}
+    definitions('world_clock_dialog.py',world_view_ns)
+    host_ns['WorldClockPanel']=world_view_ns['WorldClockPanel']
     frame=wx.Frame(None,title='Awqati isolated wx probe',size=(900,800)); direction(frame)
     parent=wx.Panel(frame); box=wx.BoxSizer(wx.VERTICAL); parent.SetSizer(box)
     frame_box=wx.BoxSizer(wx.VERTICAL); frame_box.Add(parent,1,wx.EXPAND); frame.SetSizer(frame_box)
-    state=host_ns['TimeToolsState'](runtime,timers,watch_control)
+    state=host_ns['TimeToolsState'](runtime,timers,watch_control,world)
     host=host_ns['TimeToolsHost'](parent,box,state,lambda:parent.Layout())
     frame.Show(); wx.Yield()
-    expected=('المنبهات','المؤقتات','ساعة الإيقاف') if language=='ar' else ('Alarms','Timers','Stopwatch')
+    expected=('المنبهات','المؤقتات','ساعة الإيقاف','الساعة العالمية') if language=='ar' else ('Alarms','Timers','Stopwatch','World clock')
     require(tuple(host.choice.GetStrings())==expected,'translated choice labels')
-    for tool in ('alarms','timers','stopwatch','timers','alarms','stopwatch'):
+    for tool in ('alarms','timers','stopwatch','world_clock','timers','alarms','stopwatch'):
         host.select(tool); wx.Yield()
         require(wx.Window.FindFocus() is host.choice,'selector focus')
         for identity,view in host.views.items():
@@ -80,6 +112,10 @@ def run(language):
         require(wx.Window.FindFocus() is host.choice,'Shift+Tab returns to selector')
         host.choice.SetFocus()
     timer_view=host.views['timers']; stopwatch_view=host.views['stopwatch']
+    native_timer = native_list_properties(timer_view.list.GetHandle())
+    require(native_timer == {'name':translate('Timers list'), 'role':33}, 'native MSAA timer list name and role: '+repr(native_timer))
+    native_row = native_list_properties(timer_view.list.GetHandle(), 1)
+    require(translate('Timers list') not in native_row['name'] and native_row['name'], 'row retains its own name without list-name repetition')
     timer_view.list.Select(0); timer_view.list.Focus(0); wx.Yield()
     selected=timers.selected; native_selected=timer_view.list.GetFirstSelected()
     host.select('stopwatch'); clock.advance(5); host.select('timers'); timer_view.refresh()
@@ -95,13 +131,66 @@ def run(language):
         (host_ns['StopwatchPanel'],namespace['StopwatchDialog'],('change_mode','tick','refresh'))):
         for name in names: require(getattr(panel,name) is getattr(dialog,name),'shared handler '+name)
     writes=(watch_repo.writes,timer_repo.writes)
+    host.select('world_clock');wx.Yield();world_view=host.views['world_clock']
+    native_world=native_list_properties(world_view.list.GetHandle())
+    require(native_world=={'name':translate('Selected cities'),'role':33},'world-clock selected-list MSAA name and role')
+    before_messages=len(messages);before_state=world.repository.path.read_bytes()
+    host.choice.SetFocus();world_view.list.Refresh(False);wx.Yield()
+    require(wx.Window.FindFocus() is host.choice and len(messages)==before_messages,'world-clock refresh is silent and preserves focus')
+    require(world.repository.path.read_bytes()==before_state,'world-clock refresh does not write')
+    selected_before=world.selected_id
+    for index in range(3):world.announce(index)
+    require(world.selected_id==selected_before and world.repository.path.read_bytes()==before_state,'three-city query does not select, save or reorder')
+    world_view.list.Select(1);world_view.list.Focus(1);wx.Yield()
+    moved=world.service.rows[1].city_id;world_view.move(-1)
+    require(world.service.rows[0].city_id==moved and world.selected_id==moved,'move city preserves its identity')
+    restored=WorldClockService(world.service.catalog,StopwatchRepository(world.repository.path))
+    require(restored.rows==world.service.rows,'city ordering restored from actual file')
+    city_dialog=world_view_ns['AddCityDialog'](frame,world);city_dialog.Show();wx.Yield()
+    require(city_dialog.available.GetCount()==len(world.service.catalog.cities),'all available cities visible without a query')
+    native_available=native_list_properties(city_dialog.available.GetHandle())
+    require(native_available['name']==translate('Available cities') and native_available['role']==33,'available-city list MSAA name and role')
+    for query in ('London','لندن','ابو ظبي'):
+        city_dialog.query.SetFocus();city_dialog.query.SetValue(query)
+        if city_dialog.pending:city_dialog.pending.Stop()
+        city_dialog.filter();wx.Yield()
+        require(city_dialog.available.GetCount()>0,'bilingual incremental search '+query)
+        require(wx.Window.FindFocus() is city_dialog.query,'search keeps typing focus')
+    city_dialog.query.SetValue('Sydney')
+    if city_dialog.pending:city_dialog.pending.Stop()
+    city_dialog.filter();city_dialog.add(None);wx.Yield()
+    require(len(world.service.rows)==4 and city_dialog.IsShown(),'adding a city keeps dialog open')
+    city_dialog.add(None);require(len(world.service.rows)==4,'duplicate city rejected')
+    city_dialog.Destroy();wx.Yield()
+    # Exercise confirmation outcomes through the production handler with a
+    # controlled message-box result; no personal NVDA state is involved.
+    original_box=wx.MessageBox
+    try:
+        wx.MessageBox=lambda *a,**k:wx.NO
+        old_rows=world.service.rows;world_view.delete();require(world.service.rows==old_rows,'delete refusal preserves cities')
+        wx.MessageBox=lambda *a,**k:wx.YES
+        world_view.delete();require(len(world.service.rows)==3 and wx.Window.FindFocus() is world_view.list,'confirmed delete restores list focus')
+    finally:wx.MessageBox=original_box
+    city_times=[world_view.list.GetItemText(i) for i in range(len(world.service.rows))]
+    require(all(text and translate('Selected cities') not in text for text in city_times),'native rows expose current times without repeating list name')
+    fallback = wx.ListCtrl(frame, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
+    fallback.InsertColumn(0, 'Timer'); fallback.InsertItem(0, 'Fallback timer')
+    native_ns['IAccessibleHandler'].accPropServices = None
+    native_ns['set_list_name'](fallback, translate('Timers list'))
+    require(native_list_properties(fallback.GetHandle()) == {'name':translate('Timers list'), 'role':33}, 'wx.Accessible fallback name and native role')
     frame.Destroy(); wx.Yield()
     require(timers.dialog is None and watch_control.dialog is None,'detached UI references')
     require(watch.state=='running' and service.rows[first.timer_id]['state']=='running','running after settings destruction')
     require(writes==(watch_repo.writes,timer_repo.writes),'no storage writes from switching or closing')
-    return {'language':language,'status':'passed','nativeChoiceLabels':expected,'tools':3,'twoRunningTimers':True,
+    require(world.dialog is None and world.service.rows,'destroying view preserves world-clock cities')
+    world.close();world_temp.cleanup()
+    property_services.close()
+    return {'language':language,'status':'passed','nativeChoiceLabels':expected,'tools':4,'twoRunningTimers':True,
         'tabAndShiftTab':True,'selectorFocus':True,'selectionPreserved':True,'sharedHandlers':True,
-        'noWritesOnSwitchOrClose':True,'runningAfterDestroy':True,'nvdaSpeechAndBrailleTested':False}
+        'noWritesOnSwitchOrClose':True,'runningAfterDestroy':True,'nativeTimerList':native_timer,
+        'nativeFirstTimerRow':native_row,'wxAccessibleFallback':True,'worldClockSelectedList':native_world,
+        'worldClockAvailableList':native_available,'worldClockSearchAddMoveDeletePersistence':True,
+        'worldClockSilentRefresh':True,'worldClockNativeRows':city_times,'nvdaSpeechAndBrailleTested':False}
 
 
 if __name__=='__main__':

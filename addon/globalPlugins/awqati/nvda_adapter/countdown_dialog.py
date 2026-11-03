@@ -9,6 +9,7 @@ from ..domain.countdown import Countdown, INTERVALS
 from ..infrastructure.audio_files import validate_wav, atomic_copy
 from .settings_sections import is_rtl_language
 from .countdown_formatter import STATE_LABELS
+from .native_accessibility import set_list_name
 
 addonHandler.initTranslation()
 
@@ -159,7 +160,8 @@ class CountdownDialog(wx.Dialog):
         self.refreshing = False
         self.order = None
         box = wx.BoxSizer(wx.VERTICAL)
-        self.list = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, size=(750, 260), name=_("Countdown timers"))
+        self.list = wx.ListCtrl(self, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, size=(750, 260), name=_("Timers list"))
+        set_list_name(self.list, _("Timers list"))
         for index, label in enumerate((_("Timer name"), _("Original duration"), _("State"), _("Remaining"), _("Reusable"))):
             self.list.InsertColumn(index, label, width=145)
         box.Add(self.list, flag=wx.ALL | wx.EXPAND, border=8)

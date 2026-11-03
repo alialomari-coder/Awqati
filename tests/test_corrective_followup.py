@@ -167,10 +167,11 @@ class InputGestureDescriptionTests(unittest.TestCase):
 
 	def test_all_twenty_one_visible_commands_have_direct_english_and_arabic_descriptions(self) -> None:
 		descriptions = self.descriptions()
-		legacy = {name: value for name, value in descriptions.items() if not name.startswith(("script_stopwatch", "script_countdown"))}
+		legacy = {name: value for name, value in descriptions.items() if not name.startswith(("script_stopwatch", "script_countdown", "script_worldClock"))}
 		self.assertEqual(25, len(legacy))
-		self.assertEqual(44, len(descriptions))
-		self.assertEqual(44, len({english for english, _arabic in descriptions.values()}))
+		self.assertEqual(45, len(descriptions))
+		self.assertEqual(45, len({english for english, _arabic in descriptions.values()}))
+		self.assertIn("script_worldClock", descriptions)
 		for method, (english, arabic) in descriptions.items():
 			with self.subTest(method=method):
 				self.assertTrue(english.endswith("."))

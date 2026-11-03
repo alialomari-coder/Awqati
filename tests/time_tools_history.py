@@ -39,3 +39,33 @@ def restore_plugin_window_routing(tree, previous):
                 return None
             return self.generic_visit(node)
     return Routing().visit(tree)
+
+
+def strip_world_clock_wiring(test, tree):
+    """Remove exactly the reviewed task-3 additions; compare every old node."""
+    tree=deepcopy(tree)
+    additions=[
+        'self._world_clock = None',
+        'self._world_presses = StopwatchGestures()',
+        'self._world_clock = WorldClockControl(root, self._runtime, addon_root)',
+        'self._runtime.world_clock = self._world_clock',
+        'self._world_presses.close()',
+        'if self._world_clock: self._world_clock.close()',
+    ]
+    dumps={ast.dump(ast.parse(text).body[0]):0 for text in additions}
+    class WorldWiring(ast.NodeTransformer):
+        def generic_visit(self,node):
+            key=ast.dump(node)
+            if key in dumps:
+                dumps[key]+=1;return None
+            return super().generic_visit(node)
+        def visit_ImportFrom(self,node):
+            if node.module=='world_clock_control':
+                test.assertEqual(['WorldClockControl'],[n.name for n in node.names]);return None
+            return node
+        def visit_FunctionDef(self,node):
+            if node.name=='script_worldClock':return None
+            return self.generic_visit(node)
+    tree=WorldWiring().visit(tree)
+    test.assertEqual([1]*len(dumps),list(dumps.values()))
+    return tree

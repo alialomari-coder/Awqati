@@ -109,6 +109,23 @@ class TimeToolsIntegrationTests(unittest.TestCase):
             with self.subTest(filename=filename):
                 previous = ast.parse(subprocess.check_output(['git','show','1a977d9:'+ (ADAPTER/filename).relative_to(ROOT).as_posix()],cwd=ROOT))
                 current = restore_dialog_constructor(ast.parse((ADAPTER/filename).read_text('utf-8')),name)
+                if filename == 'countdown_dialog.py':
+                    # Task 3 permits exactly this two-statement accessibility fix.
+                    dialog_class = next(n for n in current.body if isinstance(n, ast.ClassDef) and n.name == name)
+                    builder = next(n for n in dialog_class.body if isinstance(n, ast.FunctionDef) and n.name == '__init__')
+                    label = ast.parse('set_list_name(self.list, _("Timers list"))').body[0]
+                    matches = [n for n in builder.body if ast.dump(n) == ast.dump(label)]
+                    self.assertEqual(1, len(matches))
+                    builder.body.remove(matches[0])
+                    names = [n for n in ast.walk(builder) if isinstance(n, ast.keyword) and n.arg == 'name'
+                             and isinstance(n.value, ast.Call) and n.value.args and isinstance(n.value.args[0], ast.Constant)
+                             and n.value.args[0].value == 'Timers list']
+                    self.assertEqual(1, len(names))
+                    names[0].value.args[0].value = 'Countdown timers'
+                    imports = [n for n in current.body if isinstance(n, ast.ImportFrom) and n.module == 'native_accessibility']
+                    self.assertEqual(1, len(imports))
+                    self.assertEqual(['set_list_name'], [n.name for n in imports[0].names])
+                    current.body.remove(imports[0])
                 self.assertEqual(ast.dump(previous),ast.dump(current))
 
     def test_engines_storage_sounds_and_controllers_unchanged_from_dev11(self):
@@ -128,8 +145,11 @@ class TimeToolsIntegrationTests(unittest.TestCase):
     def test_all_script_commands_and_gestures_unchanged(self):
         current = ast.parse((ADAPTER/'plugin.py').read_text('utf-8'))
         previous = ast.parse(subprocess.check_output(['git','show','1a977d9:'+ (ADAPTER/'plugin.py').relative_to(ROOT).as_posix()],cwd=ROOT))
-        scripts=lambda tree: [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_')]
+        scripts=lambda tree: [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name!='script_worldClock']
         self.assertEqual(scripts(previous),scripts(current))
+        extra=[n for n in ast.walk(current) if isinstance(n,ast.FunctionDef) and n.name=='script_worldClock']
+        self.assertEqual(1,len(extra))
+        self.assertIn('kb:NVDA+control+f12',ast.unparse(extra[0]))
 
     def test_open_commands_request_corresponding_embedded_tool(self):
         ns = {'wx':SimpleNamespace(), 'compat':SimpleNamespace(open_awqati_settings=lambda cls: calls.append('settings')), 'AwqatiSettingsPanel':object}

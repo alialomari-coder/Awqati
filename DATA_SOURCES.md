@@ -61,6 +61,20 @@ No automatic network request is made at NVDA startup or when settings are opened
 
 ## Detailed provenance
 
+The World Clock task 3 follow-up resolves the initial source conflicts using
+independent OpenStreetMap timezone-boundary-builder 2026f polygons. Its separate
+offline resources under `data/world_clock/` use IANA 2026f / Python tzdata 2026.6,
+Unicode CLDR 49, GeoNames daily exports retrieved 2026-11-03, additional Wikidata
+names and a reviewed FAO AGROVOC name component. The derived catalog is ODbL 1.0;
+separate timezone resources retain their original licenses. Attribution and full
+license notices ship beside the resources. Existing prayer/time-tool datasets
+retain their versions. `infrastructure/world_zoneinfo/` contains the unmodified
+PSF-licensed CPython reference ZoneInfo and notices for trimmed NVDA runtimes.
+Sources, exact hashes, correction/exclusion records, reproducibility and limits:
+`docs/world_clock_source_review.md`, `docs/world_clock_data_review.json`,
+`data_sources/world_clock_reviews.v1.json`. The earlier rejected source audit is
+historical evidence, not the database shipped in dev13.
+
 The five stopwatch confirmation WAVs are original synthesized sine tones generated
 by `tools/build_stopwatch_sounds.py`, licensed with Awqati under GPL-2.0-or-later.
 They contain no external recordings. Their short PCM files reuse the existing

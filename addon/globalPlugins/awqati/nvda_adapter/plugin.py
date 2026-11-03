@@ -46,6 +46,7 @@ from .stopwatch_control import StopwatchControl
 from .countdown_control import CountdownControl
 from .stopwatch_gestures import StopwatchGestures
 from .duration_formatter import format_minutes
+from .world_clock_control import WorldClockControl
 from .settings_panel import AwqatiSettingsPanel
 from .settings_sections import supported_language
 from .text_dialog import SelectableTextDialog
@@ -71,6 +72,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._stopwatch = None
 		self._countdowns = None
 		self._stopwatch_presses = StopwatchGestures()
+		self._world_clock = None
+		self._world_presses = StopwatchGestures()
 		try:
 			self._compose()
 		except (SettingsRepositoryError, SettingsValidationError) as error:
@@ -159,7 +162,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		)
 		self._stopwatch = StopwatchControl(root, self._runtime, addon_root)
 		self._countdowns = CountdownControl(root, self._runtime)
-		self._context.time_tools = TimeToolsState(self._runtime, self._countdowns, self._stopwatch)
+		self._world_clock = WorldClockControl(root, self._runtime, addon_root)
+		self._runtime.world_clock = self._world_clock
+		self._context.time_tools = TimeToolsState(self._runtime, self._countdowns, self._stopwatch, self._world_clock)
 		configure(self._context)
 		if AwqatiSettingsPanel not in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.append(AwqatiSettingsPanel)
@@ -433,11 +438,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_dataUpdates(self, gesture): self._context.check_data_updates()
 
 
+	@scriptHandler.script(description=_("Announce the times of the first three cities. Press once for the first, twice for the second, or three times for the third."), category=CATEGORY, gesture="kb:NVDA+control+f12")
+	def script_worldClock(self, gesture):
+		if self._world_clock and not self._terminated:
+			self._world_presses.submit(tuple(lambda index=index: self._world_clock.announce(index) for index in range(3)))
+
 	def terminate(self) -> None:
 		if self._terminated:
 			return
 		self._terminated = True
 		self._stopwatch_presses.close()
+		self._world_presses.close()
+		if self._world_clock: self._world_clock.close()
 		if self._countdowns: self._countdowns.close()
 		if self._stopwatch: self._stopwatch.close()
 		if self._actions: self._actions.close()

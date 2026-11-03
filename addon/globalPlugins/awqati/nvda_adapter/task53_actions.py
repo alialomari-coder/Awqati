@@ -171,6 +171,10 @@ class Task53Actions:
 			self._diagnostics_snapshot(),
 			{key: _(value) for key, value in DIAGNOSTIC_LABELS.items()},
 		)
+		world = getattr(self.runtime, "world_clock", None)
+		if world is not None and world.service is not None:
+			report += "\n" + _("World clock data: {cities}; IANA {iana}; CLDR {cldr}").format(
+				cities=world.service.catalog.version, iana=world.metadata["ianaVersion"], cldr=world.metadata["cldrVersion"])
 		if api.copyToClip(report):
 			ui.message(_("Awqati diagnostic information has been copied to the clipboard."))
 		else:

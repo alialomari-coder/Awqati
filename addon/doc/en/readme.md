@@ -479,7 +479,45 @@ Closing the manager retains selection and ticking during the session. After NVDA
 
 ## Time tools in Clock settings — 5.0.0-dev12
 
-The Time tools selector follows all existing Clock controls. Its options are Alarms, Timers and Stopwatch. The chosen tool appears immediately beneath the selector; focus stays on the selector. Tab enters its controls and Shift+Tab returns. Hidden tools leave keyboard navigation. Views keep their selections and input while switching tools or settings sections. The last tool is remembered for this NVDA session without a new stored setting.
+In dev13, Tab announces the native timer list as “Timers list”. Navigate its
+items with Up/Down as before. The owner accepted the dev12 organization.
+World clock is the fourth option, following Alarms, Timers and Stopwatch.
+
+The Time tools selector follows all existing Clock controls. Its options are Alarms, Timers, Stopwatch and World clock. The chosen tool appears immediately beneath the selector; focus stays on the selector. Tab enters its controls and Shift+Tab returns. Hidden tools leave keyboard navigation. Views keep their selections and input while switching tools or settings sections. The last tool is remembered for this NVDA session without a new stored setting.
+
+## World clock — 5.0.0-dev13
+
+Open Awqati settings with NVDA+Alt+A, choose Clock, then World clock in Time tools.
+Selected cities is a single-selection list. Up/Down reads each city's current
+time, weekday and difference from the computer's Windows local time, including
+half-hour and 45-minute differences. The prayer location is independent.
+The list updates without periodic speech or focus changes.
+
+Choose Add city. Search for a city in Arabic or English, or browse Available
+cities immediately in alphabetical order. Search accepts partial names and
+common Arabic hamza/spacing differences. Choose Add; the dialog stays open for
+more additions. Duplicate cities are rejected. Escape or Close closes it.
+
+In Selected cities, Ctrl+Up/Ctrl+Down moves the selected city, and Delete asks
+for confirmation. Shift+F10, the Applications key or right-click opens Move up,
+Move down and Delete city. Ordering is saved immediately and survives restarting
+NVDA and upgrading. Cancel in settings does not undo city operations.
+
+NVDA+Ctrl+F12 announces the first city with one press, the second with two, and
+the third with three. Only the final requested city is announced, using NVDA's
+native multi-press timeout. Empty or shorter lists have explicit messages.
+The query never changes selection or saves settings, and requires no network.
+
+Times use bundled IANA 2026f rules, including daylight-saving changes, and your
+existing civil clock display preferences. A few inhabited islands or regions
+represent their distinct rules. Urumqi is explicitly labeled Xinjiang local time;
+Beijing represents China's national time. No IANA technical IDs appear in city lists.
+
+Update data manually checks the signed data channel. Downloads, validation and
+activation run in the background. A failed connection or invalid update preserves
+local data and selected cities. There are no automatic startup requests. The new
+data channel is prepared locally but has not been published, so live update success
+is not yet available. Diagnostics include the catalog, IANA and CLDR versions.
 
 The separate Alarms and Timers section and launch buttons have been removed. NVDA+Alt+F8 opens the embedded alarms, NVDA+Ctrl+J opens the embedded stopwatch, and the existing customizable countdown opening command opens embedded timers. All other commands and gestures remain unchanged. Alarm and timer editors retain every existing option in their normal dialogs.
 

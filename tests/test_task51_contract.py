@@ -15,13 +15,14 @@ class Task51ContractTests(unittest.TestCase):
 
 	def test_exact_default_gestures_are_unique(self):
 		gestures = re.findall(r'gesture="kb:([^"]+)"', self.source)
-		self.assertEqual(17, len(gestures))
-		self.assertEqual(17, len(set(value.lower() for value in gestures)))
+		self.assertEqual(18, len(gestures))
+		self.assertEqual(18, len(set(value.lower() for value in gestures)))
 		self.assertEqual({
 			"nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
 			"nvda+shift+f11", "nvda+shift+f12", "nvda+alt+f12", "nvda+g", "nvda+h",
 			"nvda+shift+h", "nvda+control+h", "nvda+shift+p", "nvda+f8", "nvda+alt+f8",
 			"nvda+j", "nvda+shift+j", "nvda+control+j",
+			"nvda+control+f12",
 		}, {value.lower() for value in gestures})
 
 	def test_nine_commands_are_visible_without_default_gestures(self):

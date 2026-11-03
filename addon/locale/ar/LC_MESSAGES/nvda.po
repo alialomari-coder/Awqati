@@ -5069,3 +5069,90 @@ msgstr "المنبهات"
 
 msgid "Timers"
 msgstr "المؤقتات"
+
+msgid "Timers list"
+msgstr "قائمة المؤقتات"
+
+msgid "Announce the times of the first three cities. Press once for the first, twice for the second, or three times for the third."
+msgstr "الإعلان عن أوقات المدن الثلاث الأولى. ضغطة للأولى، وضغطتان للثانية، وثلاث ضغطات للثالثة."
+
+msgid "World clock data: {cities}; IANA {iana}; CLDR {cldr}"
+msgstr "بيانات الساعة العالمية: {cities}؛ IANA {iana}؛ CLDR {cldr}"
+
+msgid "World clock"
+msgstr "الساعة العالمية"
+
+msgid "World clock data could not be read. Existing files were preserved."
+msgstr "تعذرت قراءة بيانات الساعة العالمية. تم الاحتفاظ بالملفات السابقة."
+
+msgid "No city has been added yet."
+msgstr "لم تُضف أي مدينة بعد"
+
+msgid "There is no second city."
+msgstr "لا توجد مدينة ثانية"
+
+msgid "There is no third city."
+msgstr "لا توجد مدينة ثالثة"
+
+msgid "The city time is unavailable. Existing data were preserved."
+msgstr "تعذر حساب وقت المدينة. تم الاحتفاظ بالبيانات السابقة."
+
+msgid "The city list could not be saved. The previous list was preserved."
+msgstr "تعذر حفظ قائمة المدن. تم الاحتفاظ بالقائمة السابقة."
+
+msgid "Added {city}."
+msgstr "تمت إضافة {city}"
+
+msgid "{city} is already in your list."
+msgstr "{city} موجودة بالفعل"
+
+msgid "Checking world clock data updates."
+msgstr "جارٍ التحقق من تحديثات بيانات الساعة العالمية."
+
+msgid "The update could not be verified. The previous data were retained."
+msgstr "تعذر التحقق من سلامة التحديث. تم الاحتفاظ بالبيانات السابقة"
+
+msgid "World clock data updated."
+msgstr "تم تحديث بيانات الساعة العالمية"
+
+msgid "World clock data are up to date."
+msgstr "بيانات الساعة العالمية محدثة"
+
+msgid "Could not connect to the update service. No data were changed."
+msgstr "تعذر الاتصال بخدمة التحديث. لم تتغير البيانات"
+
+msgid "Selected cities"
+msgstr "المدن المختارة"
+
+msgid "City time and local time difference"
+msgstr "وقت المدينة وفرق التوقيت المحلي"
+
+msgid "Add city"
+msgstr "أضف مدينة"
+
+msgid "Search for a city"
+msgstr "ابحث عن مدينة"
+
+msgid "Available cities"
+msgstr "المدن المتاحة"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Update data"
+msgstr "تحديث البيانات"
+
+msgid "{city}, position {position}."
+msgstr "{city}، المرتبة {position}"
+
+msgid "Delete {city} from the world clock?"
+msgstr "هل تريد حذف {city} من الساعة العالمية؟"
+
+msgid "Move up"
+msgstr "تحريك لأعلى"
+
+msgid "Move down"
+msgstr "تحريك لأسفل"
+
+msgid "Delete city"
+msgstr "حذف المدينة"

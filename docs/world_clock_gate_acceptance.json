@@ -1,0 +1,76 @@
+{
+  "version": "5.0.0-dev13",
+  "date": "2026-11-03",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev13.nvda-addon",
+  "packageSha256": "a8283dbb3dc2e106ee86f10beaddad96d158e1fa28009fb15bc938a5d53198eb",
+  "packageBytes": 14478328,
+  "packageIntegrity": "passed; every addon source file matches packaged bytes",
+  "catalog": {
+    "cities": 1211,
+    "countryOrEntityCodes": 248,
+    "canonicalZones": 303,
+    "correctedMappings": 10,
+    "exclusions": 252,
+    "unresolvedEssential": [],
+    "civilCoverageGaps": [],
+    "arabicSourceAttestation": "100%; not a separate human linguistic review of every spelling",
+    "catalogBytes": 498110,
+    "resourceBytes": 1019428,
+    "metadataSha256": "e40a5a6580a0c657b3e8ae78c4d81e457ffd0593d8f17d9ad1140b2e3ad8685e",
+    "sourceVersions": {
+      "CLDR": "49",
+      "GeoNames": "daily retrieved 2026-11-03",
+      "IANA": "2026f",
+      "boundaries": "2026f",
+      "tzdata": "2026.6"
+    }
+  },
+  "checks": {
+    "command": "python tools/run_checks.py",
+    "testsRun": 1106,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "skipReason": "NVDA Python 3.13 native-only cases; separately executed successfully",
+    "requiredChecks": "ALL REQUIRED CHECKS PASSED",
+    "nativeEngine": {
+      "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+      "testsRun": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "result": "test_installed_native_engine_all_three_counts_and_two_maps (test_stopwatch.GesturesTests.test_installed_native_engine_all_three_counts_and_two_maps) ... ok\ntest_production_scripts_with_native_engine_no_unintended_operations (test_stopwatch_followup.NativeFollowupDispatchTests.test_production_scripts_with_native_engine_no_unintended_operations) ... ok\ntest_native_nvda_engine_reaches_production_world_clock_script (test_world_clock_gestures.WorldGestureTests.test_native_nvda_engine_reaches_production_world_clock_script) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.268s\n\nOK\n",
+      "defaultGestureAudit": [
+        {
+          "archive": "C:\\Program Files\\NVDA\\library.zip",
+          "modulesScanned": 2096,
+          "unsupportedBytecode": [],
+          "gestureMatches": []
+        },
+        {
+          "archive": "C:\\NVDA\\library.zip",
+          "modulesScanned": 1823,
+          "unsupportedBytecode": [],
+          "gestureMatches": []
+        }
+      ],
+      "liveKeyInjection": false,
+      "liveNvdaSpeechAndBraille": false,
+      "translationFixture": "Production compiled gettext MO replaces the build-time Babel PO reader only; assertions and production scripts unchanged."
+    },
+    "windowsWxMsaaEvidence": "docs/world_clock_gate_native_wx.json"
+  },
+  "updateChannel": {
+    "prepared": true,
+    "published": false,
+    "liveNetworkUpdateVerified": false,
+    "signedFixtureUpdateAndFailureTests": "passed",
+    "archiveSha256": "0c683124f32505e6dc518f5119fc4736aecd29566ad23b172ec4c38c2dea89e6"
+  },
+  "limitations": [
+    "Live NVDA speech, braille and installation await owner acceptance.",
+    "No public data channel publication, app release or Git push.",
+    "Personal NVDA settings and running process untouched."
+  ],
+  "sourceReview": "docs/world_clock_source_review.md"
+}

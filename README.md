@@ -1,10 +1,14 @@
 # Awqati
 
-The development build **5.0.0-dev12** embeds Alarms, Timers and Stopwatch
-beneath the Time tools selector in Clock settings. Existing commands, sounds,
-data and timing services are preserved. Version 4.0.0 remains the published
-stable release. The new organization awaits owner acceptance;
-see `docs/time_tools_embedding.md` for testing and delivery details.
+The development build **5.0.0-dev13** adds an offline World clock as the fourth
+Clock time tool, with bilingual city search, persistent ordering and the native
+NVDA+Ctrl+F12 three-press query. It fixes the native Timers list name.
+The reviewed catalog contains 1211 cities and geographical representatives,
+248 country/territory codes and 303 timezone keys, using IANA 2026f.
+Signed manual data updates are implemented; their prepared data channel has
+not been published. Owner live NVDA speech/braille acceptance remains pending.
+Version 4.0.0 is still the published stable release. See
+`docs/world_clock_source_review.md` for sources, limitations and test steps.
 
 Awqati is an accessible add-on for the NVDA screen reader. It provides offline prayer times, Zawali and Ghurubi clocks, five calendars, Qibla direction, daily astronomical and Arabian-calendar information, and configurable alerts for prayer times, the clock, adhkar, and the daily Wird.
 
