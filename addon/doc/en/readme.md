@@ -507,9 +507,11 @@ for confirmation. Shift+F10, the Applications key or right-click opens Move up,
 Move down and Delete city. Ordering is saved immediately and survives restarting
 NVDA and upgrading. Cancel in settings does not undo city operations.
 
-NVDA+Ctrl+F12 announces the first city with one press, the second with two, and
-the third with three. Only the final requested city is announced, using NVDA's
-native multi-press timeout. Empty or shorter lists have explicit messages.
+Since dev16, NVDA+Ctrl+F12 announces the first city immediately on the first
+press, cancels prior speech and announces the second on the second press, then
+cancels prior speech and announces the third on the third press. It reads NVDA's
+native repeat counter synchronously, without an add-on timer or timeout changes.
+Empty or shorter lists have explicit messages.
 The query never changes selection or saves settings, and requires no network.
 
 Times use bundled IANA 2026f rules, including daylight-saving changes, and your

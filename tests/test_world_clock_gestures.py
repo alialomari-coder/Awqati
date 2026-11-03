@@ -1,5 +1,6 @@
-"""Production script and deferred native-repeat dispatcher, without injected keys."""
+"""Immediate production world-clock script and native NVDA repeat engine."""
 import ast
+import builtins
 import gettext
 import marshal
 from pathlib import Path
@@ -13,7 +14,6 @@ from time_tools_driver import ADAPTER,ROOT
 from test_world_clock import Memory,DATA
 from awqati.application.world_clock import WorldClockService
 from awqati.infrastructure.world_clock import load_data
-from awqati.nvda_adapter.stopwatch_gestures import StopwatchGestures
 
 
 def method_class(filename,method,namespace):
@@ -25,34 +25,33 @@ def method_class(filename,method,namespace):
     return namespace['Driver']
 
 
-class Job:
-    def __init__(self,delay,callback):self.delay=delay;self.callback=callback;self.cancelled=False
-    def cancel(self):self.cancelled=True
-
-
 class WorldGestureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.catalog,_,_=load_data(DATA)
 
     def make(self,language='en',cities=3):
-        self.calls=[];self.jobs=[];self.count=0
+        self.calls=[];self.events=[];self.count=0
         translate=gettext.translation('nvda',ROOT/'build/awqati/locale',languages=[language],fallback=True).gettext
-        controller=method_class('world_clock_control.py','announce',{'ui':SimpleNamespace(message=self.calls.append),'_':translate})()
+        def message(text):self.calls.append(text);self.events.append(('announce',text))
+        controller=method_class('world_clock_control.py','announce',{'ui':SimpleNamespace(message=message),'_':translate})()
         controller.service=WorldClockService(self.catalog,Memory());controller.closed=Event()
         for name in ('London','Tokyo','Cairo')[:cities]:controller.service.add(self.catalog.search(name)[0])
         controller.language=lambda:language;controller.text=lambda city:city.name(language)
         controller.selected_id='unrelated-ui-selection'
-        driver=method_class('plugin.py','script_worldClock',{})()
+        fake_speech=SimpleNamespace(cancelSpeech=lambda:self.events.append(('cancel',None)))
+        def import_boundary(name,*args,**kwargs):
+            return fake_speech if name=='speech' else builtins.__import__(name,*args,**kwargs)
+        self.native=SimpleNamespace(getLastScriptRepeatCount=lambda:self.count)
+        driver=method_class('plugin.py','script_worldClock',{'scriptHandler':self.native,
+            '__builtins__':dict(vars(builtins),__import__=import_boundary)})()
         driver._world_clock=controller;driver._terminated=False
-        def schedule(delay,callback):
-            job=Job(delay,callback);self.jobs.append(job);return job
-        driver._world_presses=StopwatchGestures(schedule=schedule,repeat=lambda:self.count,timeout=lambda:723)
         return driver,controller
 
     def press(self,driver,times):
-        for count in range(times):self.count=count;driver.script_worldClock(None)
-        self.assertFalse(self.calls)
-        for job in self.jobs:job.callback()
+        for count in range(times):
+            self.count=count;before=len(self.calls);driver.script_worldClock(None)
+            self.assertEqual(before+(1 if count<3 else 0),len(self.calls))
+        self.assertEqual(['cancel','announce']*min(times,3),[kind for kind,_ in self.events])
 
     def test_single_double_triple_only_announce_the_requested_city_in_both_languages(self):
         for language in ('ar','en'):
@@ -61,28 +60,39 @@ class WorldGestureTests(unittest.TestCase):
                     driver,control=self.make(language)
                     before=control.service.repository.writes;rows=control.service.rows
                     self.press(driver,presses)
-                    self.assertEqual([rows[presses-1].name(language)],self.calls)
+                    self.assertEqual([city.name(language) for city in rows[:presses]],self.calls)
                     self.assertEqual(rows,control.service.rows)
                     self.assertEqual(before,control.service.repository.writes)
                     self.assertEqual('unrelated-ui-selection',control.selected_id)
-                    self.assertTrue(all(job.delay==723 for job in self.jobs))
+                    self.assertFalse(hasattr(driver,'_world_presses'))
 
     def test_empty_one_and_two_city_lists_have_localized_messages(self):
         for language in ('ar','en'):
             for count,presses,message in ((0,1,'لم تُضف أي مدينة بعد' if language=='ar' else 'No city has been added yet.'),
                     (1,2,'لا توجد مدينة ثانية' if language=='ar' else 'There is no second city.'),
                     (2,3,'لا توجد مدينة ثالثة' if language=='ar' else 'There is no third city.')):
-                driver,_=self.make(language,count);self.press(driver,presses);self.assertEqual([message],self.calls)
+                driver,_=self.make(language,count);self.press(driver,presses);self.assertEqual(message,self.calls[-1])
 
     def test_reordered_cities_are_queried_in_user_order(self):
         driver,control=self.make();control.service.move(2,-1);control.service.move(1,-1)
         self.press(driver,1);self.assertEqual([control.service.rows[0].name_en],self.calls)
 
-    def test_shutdown_and_fourth_press_cancel_pending_actions(self):
-        driver,_=self.make();driver.script_worldClock(None);driver._world_presses.close()
-        for job in self.jobs:job.callback()
-        self.assertEqual([],self.calls)
-        driver,_=self.make();self.press(driver,4);self.assertEqual([],self.calls)
+    def test_shutdown_and_fourth_press_have_no_extra_speech_or_pending_actions(self):
+        driver,_=self.make();driver._terminated=True;driver.script_worldClock(None)
+        self.assertEqual([],self.calls);self.assertEqual([],self.events)
+        driver,control=self.make();self.press(driver,4)
+        self.assertEqual([city.name_en for city in control.service.rows],self.calls)
+
+    def test_script_contains_no_scheduler_or_timeout_and_other_scripts_are_unchanged(self):
+        import subprocess
+        current=ast.parse((ADAPTER/'plugin.py').read_text('utf8'))
+        previous=ast.parse(subprocess.check_output(['git','show','7de23726:addon/globalPlugins/awqati/nvda_adapter/plugin.py'],cwd=ROOT).decode('utf8'))
+        scripts=lambda tree:{n.name:ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name!='script_worldClock'}
+        self.assertEqual(scripts(previous),scripts(current))
+        script=next(n for n in ast.walk(current) if isinstance(n,ast.FunctionDef) and n.name=='script_worldClock')
+        names={n.attr for n in ast.walk(script) if isinstance(n,ast.Attribute)}
+        self.assertTrue({'getLastScriptRepeatCount','cancelSpeech','announce'}<=names)
+        self.assertFalse({'CallLater','schedule','submit','multiPressTimeout'}&names)
 
     def test_new_gesture_is_unique_and_all_previous_gestures_are_preserved(self):
         tree=ast.parse((ADAPTER/'plugin.py').read_text('utf8'))
@@ -106,11 +116,16 @@ class WorldGestureTests(unittest.TestCase):
                 config=SimpleNamespace(conf={'keyboard':{'multiPressTimeout':500}}),
                 willSayAllResume=lambda gesture:False,log=SimpleNamespace(exception=lambda *a:errors.append(a)))
             execute=FunctionType(functions['executeScript'],ns);repeat=FunctionType(functions['getLastScriptRepeatCount'],ns)
-            driver._world_presses.repeat=repeat
-            for _ in range(presses):now[0]+=.1;execute(driver.script_worldClock,SimpleNamespace(displayName='World clock'))
-            self.assertFalse(errors);self.assertFalse(self.calls)
-            for job in self.jobs:job.callback()
-            self.assertEqual([control.service.rows[presses-1].name_en],self.calls)
+            self.native.getLastScriptRepeatCount=repeat
+            for index in range(presses):
+                now[0]+=.1;execute(driver.script_worldClock,SimpleNamespace(displayName='World clock'))
+                self.assertEqual(index+1,len(self.calls))
+                self.assertEqual(control.service.rows[index].name_en,self.calls[-1])
+            self.assertFalse(errors)
+            self.assertEqual(['cancel','announce']*presses,[kind for kind,_ in self.events])
+            # A new native sequence after its existing timeout starts at zero.
+            now[0]+=1;execute(driver.script_worldClock,SimpleNamespace(displayName='World clock'))
+            self.assertEqual(control.service.rows[0].name_en,self.calls[-1]);self.assertEqual(presses+1,len(self.calls))
 
 
 if __name__=='__main__':unittest.main()

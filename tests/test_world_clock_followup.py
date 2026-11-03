@@ -93,12 +93,12 @@ class DisplayNameTests(unittest.TestCase):
         self.assertEqual(self.city.zone,control.service.rows[0].zone)
 
     def test_three_press_production_dispatch_uses_custom_third_name(self):
-        # Reuse the exact deferred production-script driver, with real formatter.
+        # Reuse the immediate production-script driver, with real formatter.
         driver_test=gesture_driver.WorldGestureTests();driver_test.catalog=self.catalog;driver,control=driver_test.make()
         city=control.service.rows[2];control.service.edit_names(city.city_id,'en','My third city','My country')
         control.text=lambda city:describe_city(city,datetime(2026,7,1,12,tzinfo=timezone.utc),self.zones,timezone.utc,'en',ClockPresentationSettings(),control.service.display(city,'en'))
         driver_test.press(driver,3)
-        self.assertEqual(1,len(driver_test.calls));self.assertIn('My third city (My country)',driver_test.calls[0])
+        self.assertEqual(3,len(driver_test.calls));self.assertIn('My third city (My country)',driver_test.calls[-1])
 
 
 class KeyboardAndCacheTests(unittest.TestCase):

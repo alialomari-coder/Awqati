@@ -1,0 +1,39 @@
+{
+  "version": "5.0.0-dev16",
+  "scope": "Only immediate world-clock query behavior; other script methods match 7de23726 byte-for-byte AST.",
+  "inspection": {
+    "source": "installed NVDA library.zip / scriptHandler.pyc",
+    "engine": "executeScript updates _lastScriptCount before calling the script; getLastScriptRepeatCount returns the zero-based native count.",
+    "previousDelay": "Awqati StopwatchGestures deferred the world-clock action using the existing NVDA multiPressTimeout.",
+    "current": "Direct getLastScriptRepeatCount then speech.cancelSpeech then world_clock.announce(count) synchronously.",
+    "addonWorldClockTimerRemoved": true,
+    "nvdaSettingsChanged": false,
+    "otherShortcutsChanged": false
+  },
+  "checks": {
+    "command": "python tools/run_checks.py",
+    "testsRun": 1139,
+    "failures": 0,
+    "skipped": 3,
+    "nativeEngineTestsSeparatelyPassed": 3,
+    "immediateEachPressBeforeScriptReturn": true,
+    "cancelBeforeEveryAnnouncement": true,
+    "nativeSequenceResetAfterPause": true,
+    "shortListsCustomNamesOrderPersistenceAndOtherCommands": "passed"
+  },
+  "nativeEvidence": "docs/world_clock_immediate_native_engine.json",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev16.nvda-addon",
+  "packageBytes": 14486349,
+  "sha256": "4960e7586ff18dbe9474ba674d96e3c47ed937dbdf7632ddeb3e004d9420d3bc",
+  "zipIntegrity": "passed",
+  "sourceMatchesPackage": true,
+  "liveNvdaSpeechOrBrailleTested": false,
+  "personalNvdaSettingsOrProcessTouched": false,
+  "officialRelease": false,
+  "manualTest": [
+    "Install dev16 and restart NVDA.",
+    "Press NVDA+Ctrl+F12 once: first city starts immediately.",
+    "Press twice then three times rapidly: each cancels the previous speech and announces the next city.",
+    "Wait beyond your existing NVDA multi-press interval, then press once: first city again."
+  ]
+}

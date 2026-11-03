@@ -46,10 +46,8 @@ def strip_world_clock_wiring(test, tree):
     tree=deepcopy(tree)
     additions=[
         'self._world_clock = None',
-        'self._world_presses = StopwatchGestures()',
         'self._world_clock = WorldClockControl(root, self._runtime, addon_root)',
         'self._runtime.world_clock = self._world_clock',
-        'self._world_presses.close()',
         'if self._world_clock: self._world_clock.close()',
     ]
     dumps={ast.dump(ast.parse(text).body[0]):0 for text in additions}

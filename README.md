@@ -1,6 +1,10 @@
 # Awqati
 
-The development build **5.0.0-dev15** activates the signed World clock data
+The development build **5.0.0-dev16** makes NVDA+Ctrl+F12 immediate: each native
+repeat count cancels prior speech and announces its city synchronously, without
+an add-on delay. Other shortcuts and NVDA settings are unchanged.
+
+Build **5.0.0-dev15** activates the signed World clock data
 channel on the independent `world-clock-data` branch of the official Awqati
 repository. Updates include actual IANA rules, verified and atomically activated
 without restarting NVDA. Automatic weekly checks default to enabled; manual

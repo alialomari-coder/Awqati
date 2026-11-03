@@ -1,3 +1,8 @@
+## 5.0.0-dev16 — Immediate world-clock query
+
+- Use NVDA's native repeat counter synchronously for NVDA+Ctrl+F12. Each of the first three presses cancels previous speech and immediately announces its corresponding city; no add-on timer or waiting for later presses.
+- Remove the world-clock deferred dispatcher; preserve every other command, shortcut and NVDA setting. Update regression tests and both guides for the approved immediate behavior.
+
 ## 5.0.0-dev15 — 2026-11-03 — Published data channel and weekly updates
 
 - Record owner acceptance of dev14 navigation and display names. Confirm the previous update manifest was absent (GitHub 404); replace that endpoint with the public official-repository data-only branch over GitHub's HTTPS contents API.

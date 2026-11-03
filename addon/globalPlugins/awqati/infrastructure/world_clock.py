@@ -18,7 +18,7 @@ from .world_zoneinfo._zoneinfo import ZoneInfo as ReferenceZoneInfo
 
 PREFIX='https://api.github.com/repos/alialomari-coder/Awqati/contents/world-clock/'
 CHANNEL=PREFIX+'manifest.json?ref=world-clock-data'
-APP_VERSION='5.0.0-dev15'
+APP_VERSION='5.0.0-dev16'
 
 
 class WorldDataError(ValueError):

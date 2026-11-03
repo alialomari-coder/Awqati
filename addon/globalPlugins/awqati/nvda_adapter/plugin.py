@@ -73,7 +73,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._countdowns = None
 		self._stopwatch_presses = StopwatchGestures()
 		self._world_clock = None
-		self._world_presses = StopwatchGestures()
 		try:
 			self._compose()
 		except (SettingsRepositoryError, SettingsValidationError) as error:
@@ -441,14 +440,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@scriptHandler.script(description=_("Announce the times of the first three cities. Press once for the first, twice for the second, or three times for the third."), category=CATEGORY, gesture="kb:NVDA+control+f12")
 	def script_worldClock(self, gesture):
 		if self._world_clock and not self._terminated:
-			self._world_presses.submit(tuple(lambda index=index: self._world_clock.announce(index) for index in range(3)))
+			count = scriptHandler.getLastScriptRepeatCount()
+			if 0 <= count < 3:
+				import speech
+				speech.cancelSpeech()
+				self._world_clock.announce(count)
 
 	def terminate(self) -> None:
 		if self._terminated:
 			return
 		self._terminated = True
 		self._stopwatch_presses.close()
-		self._world_presses.close()
 		if self._world_clock: self._world_clock.close()
 		if self._countdowns: self._countdowns.close()
 		if self._stopwatch: self._stopwatch.close()
