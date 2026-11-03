@@ -444,19 +444,16 @@ alialomary@gmail.com
 
 # Change log
 
-## Version 5.0.0 — upcoming
+## Version 5.0.0
 
-This summarizes the upcoming official release; the official version has not been published yet.
+This version introduces four new time management tools, along with improvements to performance, stability and ease of use.
 
-- Added four keyboard-accessible time tools inside Clock settings, with independent data storage and recovery after restart.
-- Personal alarms: weekday recurrence, independent sounds and actions, stop and snooze; shortcuts open the tool, query the next alarm and enabled count, and control ringing.
-- Timers: multiple simultaneous quick or saved countdowns, with start, pause, resume, confirmed restart, silencing and navigation; audio confirmations and optional ticking for the selected timer.
-- Stopwatch: independent elapsed-time measurement, lap recording and queries, copying results and confirmed reset; immediate shortcuts control timing and query elapsed time and status.
-- World clock: search, add and reorder cities and customize their Arabic and English display names, with bundled time-zone data for offline use. Its shortcut queries the first three cities; a separate signed data channel supports optional automatic weekly checks.
-- Improved responsiveness by using NVDA's native repeat counter for multi-press shortcuts, removing press-wait delays from stopwatch controls and world-clock queries, and protecting deferred speech against stale results.
-- Improved world-clock lists, context menus and keyboard navigation, time-tool data storage and recovery, overlapping alerts and handling of Windows clock changes.
-- Fixed calculation-method selection for custom locations: an explicit method is requested when using Automatic by country, preserving previous data on cancellation.
-- Cleaned up duplicate entries in Input Gestures while preserving existing user bindings, and organized both guides and their shortcuts by function.
+- **Alarms:** Create multiple personal alarms, choose repeat days and alarm sounds, and snooze or stop ringing.
+- **Timers:** Run multiple countdown timers at the same time, with options to pause, resume and restart them, customize their sounds and enable clock ticking.
+- **Stopwatch:** Measure time, record laps, and review and copy the results.
+- **World clock:** Check the time in cities around the world, add and reorder favorite cities, and customize their names, accounting for time zone differences and daylight saving time.
+- **Keyboard shortcuts:** Add dedicated shortcuts for the new time tools, improve responsiveness and organize commands.
+- **General improvements:** Enhance add-on stability, improve some interfaces, and update the Arabic and English help guides.
 
 ## Version 4.0.0
 
