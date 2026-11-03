@@ -5,7 +5,7 @@ NVDA+Y reports the selected timer immediately; pressing twice reports its state
 and total timer count. Navigation preserves running timers, restart always asks
 for confirmation, and silence targets one currently ringing timer.
 See `docs/shortcut_map_dev18_ar.md` and `docs/countdown_dev18_acceptance_ar.md`.
-Owner testing remains required; this is not an official release.
+The owner has accepted dev18 and closed the task; this is not an official release.
 
 
 Build **5.0.0-dev15** activates the signed World clock data

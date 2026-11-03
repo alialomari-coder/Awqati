@@ -73,7 +73,7 @@
     "existingF12ConflictRetained": true,
     "evidence": "docs/countdown_dev18_gestures.json"
   },
-  "ownerAcceptance": "pending",
+  "ownerAcceptance": "accepted",
   "published": false,
   "push": false,
   "liveIntegration": {
@@ -116,5 +116,8 @@
     "activeDesktopNeverSwitched": true,
     "personalNVDAProcessPreserved": true,
     "nativeDesktopPreflightVerified": true
-  }
+  },
+  "taskStatus": "closed",
+  "ownerAcceptanceStatement": "تم اعتماد المهمة",
+  "implementationCommit": "250214a"
 }
