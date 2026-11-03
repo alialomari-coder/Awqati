@@ -7,6 +7,7 @@ import ast
 from copy import deepcopy
 from pathlib import Path
 import subprocess
+from textwrap import dedent
 
 ROOT=Path(__file__).resolve().parents[1]
 APPROVED={
@@ -25,6 +26,23 @@ def restore_dev17_plugin(tree):
     tree=deepcopy(tree)
     old_cls=next(n for n in baseline.body if isinstance(n,ast.ClassDef))
     cls=next(n for n in tree.body if isinstance(n,ast.ClassDef))
+    # Dev20 adds visibility inspection only. Strip precisely that startup
+    # block, retaining the full lifecycle invariant for every other statement.
+    startup=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='__init__')
+    visibility=ast.parse(dedent('''\
+        try:
+            import inputCore
+            from .legacy_commands import configure_legacy_visibility
+            configure_legacy_visibility(type(self), (
+                inputCore.manager.userGestureMap, inputCore.manager.localeGestureMap,
+            ))
+        except Exception:
+            logHandler.log.exception("Could not inspect legacy Awqati gesture bindings; command descriptions retained.")
+    ''')).body[0]
+    matching=[n for n in startup.body if ast.dump(n)==ast.dump(visibility)]
+    if len(matching)!=1:
+        raise AssertionError('Unexpected dev20 visibility startup block')
+    startup.body.remove(matching[0])
     old={n.name:n for n in old_cls.body if isinstance(n,ast.FunctionDef)}
     for name in ('__init__','terminate'):
         current=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name==name)

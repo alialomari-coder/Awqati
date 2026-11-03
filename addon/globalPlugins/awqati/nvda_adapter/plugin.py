@@ -66,6 +66,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def __init__(self) -> None:
 		super().__init__()
+		# Preserve customized legacy commands in Input Gestures, including their
+		# descriptions. Unassigned duplicates stay callable but leave the list.
+		try:
+			import inputCore
+			from .legacy_commands import configure_legacy_visibility
+			configure_legacy_visibility(type(self), (
+				inputCore.manager.userGestureMap, inputCore.manager.localeGestureMap,
+			))
+		except Exception:
+			logHandler.log.exception("Could not inspect legacy Awqati gesture bindings; command descriptions retained.")
 		self._context = self._runtime = self._content = self._monitor = self._actions = None
 		self._terminated = False
 		self._stopwatch = None

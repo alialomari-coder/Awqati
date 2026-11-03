@@ -1,0 +1,102 @@
+{
+  "build": "5.0.0-dev20",
+  "baseCommit": "d2f986b698341a161abae00c96eddeb4681c8198",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev20.nvda-addon",
+  "sha256": "6d460517a8b18b0fa74d6589184aa9f73bdeb585f1e04535b4a59450b439477e",
+  "bytes": 14473814,
+  "sourceFilesVerified": 1602,
+  "unchangedExistingPackageFiles": 1600,
+  "changedPackageFiles": [
+    "doc/ar/readme.html",
+    "doc/ar/readme.md",
+    "doc/en/readme.html",
+    "doc/en/readme.md",
+    "globalPlugins/awqati/nvda_adapter/plugin.py",
+    "manifest.ini"
+  ],
+  "addedPackageFiles": [
+    "globalPlugins/awqati/nvda_adapter/legacy_commands.py"
+  ],
+  "all48ScriptBodiesAndMetadataUnchanged": true,
+  "visibleCommandsWithoutLegacyBindings": 43,
+  "defaultCommands": 30,
+  "independentUnassignedCommands": 13,
+  "hiddenUnlessPreviouslyAssigned": [
+    "zawaliTime",
+    "stopwatchToggle",
+    "stopwatchLap",
+    "stopwatchStatus",
+    "stopwatchLastLap"
+  ],
+  "compatibilitySourcesTested": [
+    "NVDA 2026.1",
+    "NVDA 2026.2",
+    "NVDA 2026.3"
+  ],
+  "gate": {
+    "status": "passed",
+    "python": "3.12.14",
+    "cases": 1181,
+    "passed": 1178,
+    "skipped": 3,
+    "skipReason": "NVDA Python 3.13 bytecode; all three passed separately",
+    "log": "docs/command_cleanup_dev20_checks.log"
+  },
+  "nativeBytecode": {
+    "python": "3.13.5",
+    "passed": 3,
+    "log": "docs/command_cleanup_dev20_bytecode.log"
+  },
+  "initialGate": {
+    "status": "failed then corrected",
+    "historicalAssertions": 3,
+    "localhostNetworkSandboxError": 1,
+    "log": "docs/command_cleanup_dev20_initial_checks.log"
+  },
+  "retainedPackages": [
+    {
+      "name": "awqati-5.0.0-dev10.nvda-addon",
+      "sha256": "771ac067457938d210513c36acb1b3e408cbbce4109d7fa68fed17d7eaeb27b5"
+    },
+    {
+      "name": "awqati-5.0.0-dev11.nvda-addon",
+      "sha256": "6462563346fd2919b683c65b957745e1e6245de16687beea2fb9ea2abbd44475"
+    },
+    {
+      "name": "awqati-5.0.0-dev12.nvda-addon",
+      "sha256": "d27e1c2d08e9cf85945b76ef1721496e3c3dc4f5817c4ccc27a9deb1e619e8be"
+    },
+    {
+      "name": "awqati-5.0.0-dev13.nvda-addon",
+      "sha256": "a8283dbb3dc2e106ee86f10beaddad96d158e1fa28009fb15bc938a5d53198eb"
+    },
+    {
+      "name": "awqati-5.0.0-dev14.nvda-addon",
+      "sha256": "d1909b000f105452ab959e8e2bf3e61a6523b6986f8dcac488da746f9adf3850"
+    },
+    {
+      "name": "awqati-5.0.0-dev15.nvda-addon",
+      "sha256": "65d8341b730a6821e94712b7ad72d05e76bcebb5a5e2abc4a7637d87b3b6e48c"
+    },
+    {
+      "name": "awqati-5.0.0-dev16.nvda-addon",
+      "sha256": "4960e7586ff18dbe9474ba674d96e3c47ed937dbdf7632ddeb3e004d9420d3bc"
+    },
+    {
+      "name": "awqati-5.0.0-dev17.nvda-addon",
+      "sha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00"
+    },
+    {
+      "name": "awqati-5.0.0-dev18.nvda-addon",
+      "sha256": "bdfb0e9f2c34fd2ca5bcae498feb12ca6c2ed29a54320cb61386df16e9add944"
+    },
+    {
+      "name": "awqati-5.0.0-dev19.nvda-addon",
+      "sha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb"
+    }
+  ],
+  "personalNVDAProfileTouched": false,
+  "liveNVDAOrPhysicalKeyTest": false,
+  "published": false,
+  "uploadedToDrive": false
+}
