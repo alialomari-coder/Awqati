@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-03",
+  "baseCommit": "0953cca",
+  "studyOnly": true,
+  "productionFilesVerifiedUnchanged": 1602,
+  "cloudUploadVerified": false,
+  "syncState": "blocked_by_automatic_approval_review_pending_user_approval",
+  "destinationFolderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+  "files": [
+    {
+      "path": "STATUS.md",
+      "sha256": "9c6d85416d1af53972e3af3a5192081d682776b65acb6b85842c0849c77b538b",
+      "size": 300588
+    },
+    {
+      "path": "docs/multi_press_behavior_audit_ar.md",
+      "sha256": "e297c6e9efc86d8ff14970bb53defda44904b704bbc8da8d80c2302cd490713c",
+      "size": 41653
+    },
+    {
+      "path": "docs/multi_press_evidence.json",
+      "sha256": "7fb3ae066096ea7823e3ab40254284701d2c04b0df54342600bd991bdd2e564b",
+      "size": 323261
+    },
+    {
+      "path": "docs/multi_press_regression.log",
+      "sha256": "74dcc049474ee9378a5f269e40a12bc858a3b99d36410b465a224725ce95f533",
+      "size": 170506
+    },
+    {
+      "path": "docs/multi_press_regression_runtime.log",
+      "sha256": "09ee026286c016fd57dc6bc0fb5e79297374e472a885cd77d77a37e05c440c00",
+      "size": 178198
+    },
+    {
+      "path": "docs/multi_press_localhost_recheck.log",
+      "sha256": "7880d8f79c08157b9ea2ee7c40f935a0045fd7e4f872665f858e155d8307f4d0",
+      "size": 300
+    },
+    {
+      "path": "tools/audit_multi_press.py",
+      "sha256": "a4ee224ee283e6e12e5504da31bfd202911d757a754c087aec28e49b59c7bf58",
+      "size": 17955
+    }
+  ]
+}
