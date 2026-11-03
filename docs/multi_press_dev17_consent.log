@@ -1,0 +1,6 @@
+test_online_verification_cannot_start_worker_before_session_consent (test_multi_press_execution.NetworkFeedbackTests.test_online_verification_cannot_start_worker_before_session_consent) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+OK

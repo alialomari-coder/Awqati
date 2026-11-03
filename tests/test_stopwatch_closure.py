@@ -15,6 +15,8 @@ class StopwatchClosureTests(unittest.TestCase):
         previous = subprocess.check_output(['git', 'show', '10d4548:' + PLUGIN.relative_to(ROOT).as_posix()], cwd=ROOT).decode('utf-8')
         old = ast.parse(previous)
         new = ast.parse(PLUGIN.read_text(encoding='utf-8'))
+        from multipress_history import restore_dev17_plugin
+        new = restore_dev17_plugin(new)
         for tree in (old, new):
             cls = next(node for node in tree.body if isinstance(node, ast.ClassDef))
             method = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'script_stopwatchWindow')
@@ -64,7 +66,9 @@ class StopwatchClosureTests(unittest.TestCase):
             with self.subTest(relative=relative):
                 path = core / relative
                 original = subprocess.check_output(['git', 'show', '10d4548:' + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-                current = path.read_bytes()
+                from multipress_history import legacy_gestures_bytes, legacy_control_bytes
+                current = legacy_gestures_bytes() if relative.endswith('stopwatch_gestures.py') else path.read_bytes()
+                if relative.endswith('stopwatch_control.py'):current = legacy_control_bytes(current)
                 if path.suffix == '.py':
                     original, current = original.replace(b'\r\n', b'\n'), current.replace(b'\r\n', b'\n')
                 if relative == 'nvda_adapter/stopwatch_dialog.py':

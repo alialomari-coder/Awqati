@@ -15,7 +15,7 @@ import weakref
 from tests.test_stopwatch import ROOT, Clock, MemoryRepository, Stopwatch, controller_driver
 from awqati.application.alert_presenter import OutputResult
 from awqati.infrastructure.stopwatch import StopwatchRepository
-from awqati.nvda_adapter.stopwatch_gestures import StopwatchGestures
+from legacy_stopwatch_gestures import StopwatchGestures
 
 
 class CurrentLapTests(unittest.TestCase):
@@ -225,7 +225,7 @@ class OrderedFeedbackTests(unittest.TestCase):
         self.control.lap()
         self.clock.advance(180)
         self.finish()
-        self.assertEqual("Lap 1 recorded. Duration: 2 minutes.", self.messages[-1])
+        self.assertEqual("A new lap has been created. Lap 1 completed in 2 minutes.", self.messages[-1])
         self.assertNotIn("Total", self.messages[-1])
         self.assertEqual(180 * 10**9, self.control.watch.current_lap_ns())
 
@@ -273,8 +273,8 @@ class OrderedFeedbackTests(unittest.TestCase):
 class MessagesAndPreferencesTests(unittest.TestCase):
     def test_short_success_messages_in_arabic_and_english(self):
         expected = {
-            "en": ["Stopwatch started.", "Lap 1 recorded. Duration: 2 minutes.", "Stopwatch paused.", "Stopwatch resumed.", "Stopwatch reset."],
-            "ar": ["بدأت ساعة الإيقاف.", "تم تسجيل الجولة الأولى. مدتها دقيقتان.", "تم إيقاف الساعة مؤقتا.", "تم الاستئناف.", "تم تصفير ساعة الإيقاف."],
+            "en": ["Stopwatch started.", "A new lap has been created. Lap 1 completed in 2 minutes.", "Stopwatch paused.", "Stopwatch resumed.", "Stopwatch reset."],
+            "ar": ["بدأت ساعة الإيقاف.", "تم إنشاء جولة جديدة. مدة الجولة الأولى المنتهية: دقيقتان.", "تم إيقاف الساعة مؤقتا.", "تم الاستئناف.", "تم تصفير ساعة الإيقاف."],
         }
         for language in ("ar", "en"):
             with self.subTest(language=language):
@@ -374,7 +374,7 @@ class MessagesAndPreferencesTests(unittest.TestCase):
                             and any(isinstance(t, ast.Name) and t.id == "PATTERNS" for t in n.targets))
                     self.assertEqual(patterns(original), patterns(path.read_bytes()))
                 else:
-                    self.assertEqual(hashlib.sha256(original).digest(), hashlib.sha256(path.read_bytes()).digest())
+                    self.assertEqual(hashlib.sha256(original).digest(), hashlib.sha256(__import__('multipress_history').legacy_gestures_bytes() if relative.endswith('stopwatch_gestures.py') else path.read_bytes()).digest())
 
 
 class NativeFollowupDispatchTests(unittest.TestCase):
@@ -387,11 +387,11 @@ class NativeFollowupDispatchTests(unittest.TestCase):
         source = ROOT / "addon/globalPlugins/awqati/nvda_adapter/plugin.py"
         tree = ast.parse(source.read_text(encoding="utf-8"))
         original = next(node for node in tree.body if isinstance(node, ast.ClassDef))
-        original.body = [node for node in original.body if isinstance(node, ast.FunctionDef) and node.name in ("script_stopwatchInfo", "script_stopwatchLaps")]
+        original.body = [node for node in original.body if isinstance(node, ast.FunctionDef) and node.name in ("_press", "script_stopwatchInfo", "script_stopwatchLaps")]
         original.bases = []
         for method in original.body:
             method.decorator_list = []
-        space = {}
+        space = {"compat": __import__("awqati.nvda_adapter.compat", fromlist=["script_repeat_count"])}
         exec(compile(ast.fix_missing_locations(ast.Module(body=[original], type_ignores=[])), str(source), "exec"), space)
         for language in ("ar", "en"):
             for script_name in ("script_stopwatchInfo", "script_stopwatchLaps"):
@@ -414,22 +414,24 @@ class NativeFollowupDispatchTests(unittest.TestCase):
                             return SimpleNamespace(cancel=lambda: None)
                         plugin = space["GlobalPlugin"]()
                         plugin._stopwatch = control
-                        plugin._stopwatch_presses = StopwatchGestures(schedule, repeat, lambda: 500)
+                        original_repeat = space["compat"].script_repeat_count
+                        self.addCleanup(setattr, space["compat"], "script_repeat_count", original_repeat)
+                        space["compat"].script_repeat_count = repeat
                         for _ in range(presses):
                             now[0] += 0.1
                             execute(getattr(plugin, script_name), SimpleNamespace(displayName=script_name))
-                        self.assertEqual(("running", 0, []), (control.watch.state, len(control.watch.laps), messages))
+                        self.assertEqual("paused" if script_name == "script_stopwatchInfo" else "running", control.watch.state)
+                        self.assertEqual(0 if script_name == "script_stopwatchInfo" else 1, len(control.watch.laps))
                         for job in jobs:
                             job()
                         self.assertEqual([], errors)
                         if script_name == "script_stopwatchInfo":
-                            self.assertEqual("paused" if presses == 1 else "running", control.watch.state)
+                            self.assertEqual("paused", control.watch.state)
                             self.assertEqual(0, len(control.watch.laps))
                         else:
                             self.assertEqual("running", control.watch.state)
-                            self.assertEqual(1 if presses == 1 else 0, len(control.watch.laps))
-                            if presses == 2:
-                                self.assertIn("25", messages[-1])
+                            self.assertEqual(1, len(control.watch.laps))
+                            self.assertEqual([], jobs)
 
 
 if __name__ == "__main__":

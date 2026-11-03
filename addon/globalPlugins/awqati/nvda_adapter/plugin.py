@@ -44,7 +44,6 @@ from .alarm_dialogs import AlarmManager, next_alarm_text
 from .time_tools import TimeToolsState
 from .stopwatch_control import StopwatchControl
 from .countdown_control import CountdownControl
-from .stopwatch_gestures import StopwatchGestures
 from .duration_formatter import format_minutes
 from .world_clock_control import WorldClockControl
 from .settings_panel import AwqatiSettingsPanel
@@ -71,7 +70,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._terminated = False
 		self._stopwatch = None
 		self._countdowns = None
-		self._stopwatch_presses = StopwatchGestures()
 		self._world_clock = None
 		try:
 			self._compose()
@@ -176,6 +174,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return supported_language(languageHandler.getLanguage())
 
 	def _say(self, producer) -> None:
+		actions = getattr(self, "_actions", None)
+		if actions:
+			actions.invalidate_feedback()
 		try:
 			ui.message(producer())
 		except Exception as error:
@@ -186,9 +187,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"""Use the shared command path for both the gesture and settings button."""
 		self._say(lambda: self._content.qibla_text(self._language()))
 
-	def _press(self, handlers) -> None:
+	def _press(self, handlers, *, repeat_last=True) -> None:
 		"""Dispatch immediately using NVDA's native zero-based repeat count."""
-		compat.dispatch_repeated_script(handlers)
+		actions = getattr(self, "_actions", None)
+		if actions:
+			actions.invalidate_feedback()
+		compat.dispatch_repeated_script(handlers, repeat_last=repeat_last)
 
 	def _show_first_run(self) -> None:
 		if self._terminated or self._context is None or not first_run_location_required(self._context.settings.runtime_settings):
@@ -207,6 +211,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@scriptHandler.script(description=_("Open Awqati settings."), category=CATEGORY, gesture="kb:NVDA+alt+a")
 	def script_openSettings(self, gesture):
+		self._actions.invalidate_feedback()
 		compat.open_awqati_settings(AwqatiSettingsPanel)
 
 	@scriptHandler.script(description=_("Press once to announce current time details, twice to announce the previous time, or three times to announce today's prayer times."), category=CATEGORY, gesture="kb:NVDA+f11")
@@ -219,6 +224,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@scriptHandler.script(description=_("Toggle all automatic alerts."), category=CATEGORY, gesture="kb:NVDA+control+shift+f11")
 	def script_toggleAllAlerts(self, gesture):
+		self._actions.invalidate_feedback()
 		enabled = self._content.toggle("general.all_automatic_alerts_enabled")
 		ui.message(_("All automatic Awqati alerts have been enabled.") if enabled else _("All automatic Awqati alerts have been disabled."))
 
@@ -232,6 +238,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	@scriptHandler.script(description=_("Repeat the last spoken alert."), category=CATEGORY, gesture="kb:NVDA+shift+f12")
 	def script_repeatLastAlert(self, gesture):
+		self._actions.invalidate_feedback()
 		if not self._runtime.presenter.replay_last(): ui.message(_("No Awqati alert has been presented yet."))
 
 	@scriptHandler.script(description=_("Announce alert status."), category=CATEGORY, gesture="kb:NVDA+alt+f12")
@@ -263,15 +270,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._showDailyInfo,
 		))
 
-	@scriptHandler.script(description=_("Press once to verify today's prayer times online or twice to open today's prayer times window."), category=CATEGORY, gesture="kb:NVDA+shift+p")
+	@scriptHandler.script(description=_("Verify today's prayer times online."), category=CATEGORY, gesture="kb:NVDA+shift+p")
 	def script_prayerVerification(self, gesture):
-		self._press((lambda: wx.CallAfter(self._actions.verify_online, from_global_command=True), self._showPrayerTimes))
+		self._press((lambda: wx.CallAfter(self._actions.verify_online, from_global_command=True),), repeat_last=False)
+
+	@scriptHandler.script(description=_("Open today's prayer times window."), category=CATEGORY, gesture="kb:NVDA+alt+p")
+	def script_prayerTimesWindow(self, gesture):
+		self._actions.invalidate_feedback()
+		wx.CallAfter(self._showPrayerTimes)
 
 	@scriptHandler.script(description=_("Announce the Gregorian date."), category=CATEGORY)
 	def script_gregorianDate(self, gesture): self._say(lambda: self._content.date_text(CalendarId.GREGORIAN, self._language()))
 
 	@scriptHandler.script(description=_("Toggle the primary calendar between Lunar Hijri and Gregorian."), category=CATEGORY)
 	def script_togglePrimaryCalendar(self, gesture):
+		self._actions.invalidate_feedback()
 		value = self._content.toggle_primary_calendar()
 		ui.message(_("The primary calendar is now {calendar}.").format(calendar=_("Gregorian") if value is CalendarId.GREGORIAN else _("Lunar Hijri")))
 
@@ -279,6 +292,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_zawaliTime(self, gesture): self._say(lambda: self._content.clock_text(ClockType.ZAWALI, self._language()))
 
 	def _toggle(self, path, enabled_text, disabled_text):
+		self._actions.invalidate_feedback()
 		ui.message(enabled_text if self._content.toggle(path) else disabled_text)
 
 	@scriptHandler.script(description=_("Toggle recurring dhikr."), category=CATEGORY, gesture="kb:NVDA+shift+f11")
@@ -302,6 +316,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _openTimeTool(self, identity):
 		if self._terminated:
 			return
+		self._actions.invalidate_feedback()
 		self._context.time_tools.requested = identity
 		compat.open_awqati_settings(AwqatiSettingsPanel)
 		self._context.time_tools.request(identity)
@@ -314,87 +329,85 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_countdownWindow(self, gesture): wx.CallAfter(self._showCountdowns)
 
 	@scriptHandler.script(description=_("Announce selected countdown timer and remaining time."), category=CATEGORY)
-	def script_countdownSelected(self, gesture): self._countdowns.announce()
+	def script_countdownSelected(self, gesture): self._press((self._countdowns.announce,))
 
 	@scriptHandler.script(description=_("Start, pause or resume selected countdown timer."), category=CATEGORY)
-	def script_countdownToggle(self, gesture): self._countdowns.toggle()
+	def script_countdownToggle(self, gesture): self._press((self._countdowns.toggle,), repeat_last=False)
 
 	@scriptHandler.script(description=_("Restart selected countdown timer with confirmation."), category=CATEGORY)
-	def script_countdownRestart(self, gesture): wx.CallAfter(self._countdowns.restart)
+	def script_countdownRestart(self, gesture): self._press((lambda: wx.CallAfter(self._countdowns.restart),), repeat_last=False)
 
 	@scriptHandler.script(description=_("Stop selected countdown timer alert."), category=CATEGORY)
-	def script_countdownStopAlert(self, gesture): self._countdowns.stop_alert()
+	def script_countdownStopAlert(self, gesture): self._press((self._countdowns.stop_alert,), repeat_last=False)
 
 	@scriptHandler.script(description=_("Announce number of active countdown timers."), category=CATEGORY)
-	def script_countdownCount(self, gesture): self._countdowns.count()
+	def script_countdownCount(self, gesture): self._press((self._countdowns.count,))
 
 	@scriptHandler.script(description=_("Announce countdown timer nearest to completion."), category=CATEGORY)
-	def script_countdownNearest(self, gesture): self._countdowns.nearest()
+	def script_countdownNearest(self, gesture): self._press((self._countdowns.nearest,))
 
 	def _showStopwatch(self):
 		if self._stopwatch and not self._terminated:
 			self._openTimeTool("stopwatch")
 
-	@scriptHandler.script(description=_("Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+j")
+	@scriptHandler.script(description=_("Start, pause or resume the stopwatch according to its current state."), category=CATEGORY, gesture="kb:NVDA+j")
 	def script_stopwatchInfo(self, gesture):
 		if self._stopwatch:
-			self._stopwatch.cancel_feedback()
-			self._stopwatch_presses.submit((self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status))
+			self._press((self._stopwatch.toggle,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Press once to record a lap, twice for the current lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."), category=CATEGORY, gesture="kb:NVDA+shift+j")
+	@scriptHandler.script(description=_("Record a new stopwatch lap."), category=CATEGORY, gesture="kb:NVDA+shift+j")
 	def script_stopwatchLaps(self, gesture):
 		if self._stopwatch:
-			self._stopwatch.cancel_feedback()
-			self._stopwatch_presses.submit((self._stopwatch.lap, self._stopwatch.current_lap, self._stopwatch.reset))
+			self._press((self._stopwatch.lap,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Announce current stopwatch lap."), category=CATEGORY)
-	def script_stopwatchCurrentLap(self, gesture): self._stopwatch.current_lap()
+	@scriptHandler.script(description=_("Press once to announce the current lap duration, or twice to announce the last recorded lap."), category=CATEGORY, gesture="kb:NVDA+windows+shift+j")
+	def script_stopwatchCurrentLap(self, gesture): self._press((self._stopwatch.current_lap, self._stopwatch.last_lap))
 
 	@scriptHandler.script(description=_("Open the stopwatch window."), category=CATEGORY, gesture="kb:NVDA+control+j")
 	def script_stopwatchWindow(self, gesture):
 		wx.CallAfter(self._showStopwatch)
 
 	@scriptHandler.script(description=_("Copy stopwatch results."), category=CATEGORY)
-	def script_stopwatchCopy(self, gesture): self._stopwatch.copy()
+	def script_stopwatchCopy(self, gesture): self._press((self._stopwatch.copy,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Reset stopwatch with confirmation."), category=CATEGORY)
-	def script_stopwatchReset(self, gesture): wx.CallAfter(self._stopwatch.reset)
+	@scriptHandler.script(description=_("Reset stopwatch with confirmation."), category=CATEGORY, gesture="kb:NVDA+control+shift+j")
+	def script_stopwatchReset(self, gesture): self._press((lambda: wx.CallAfter(self._stopwatch.reset),), repeat_last=False)
 
 	@scriptHandler.script(description=_("Announce stopwatch status."), category=CATEGORY)
-	def script_stopwatchStatus(self, gesture): self._stopwatch.status()
+	def script_stopwatchStatus(self, gesture): self._press((self._stopwatch.status,))
 
 	@scriptHandler.script(description=_("Announce stopwatch lap count."), category=CATEGORY)
-	def script_stopwatchCount(self, gesture): self._stopwatch.count()
+	def script_stopwatchCount(self, gesture): self._press((self._stopwatch.count,))
 
 	@scriptHandler.script(description=_("Record stopwatch lap."), category=CATEGORY)
-	def script_stopwatchLap(self, gesture): self._stopwatch.lap()
+	def script_stopwatchLap(self, gesture): self._press((self._stopwatch.lap,), repeat_last=False)
 
 	@scriptHandler.script(description=_("Start, pause or resume stopwatch."), category=CATEGORY)
-	def script_stopwatchToggle(self, gesture): self._stopwatch.toggle()
+	def script_stopwatchToggle(self, gesture): self._press((self._stopwatch.toggle,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Announce stopwatch elapsed time."), category=CATEGORY)
-	def script_stopwatchTotal(self, gesture): self._stopwatch.total()
+	@scriptHandler.script(description=_("Press once to announce stopwatch elapsed time, or twice to announce its status and lap count."), category=CATEGORY, gesture="kb:NVDA+windows+j")
+	def script_stopwatchTotal(self, gesture): self._press((self._stopwatch.total, self._stopwatch.status))
 
 	@scriptHandler.script(description=_("Announce last stopwatch lap."), category=CATEGORY)
-	def script_stopwatchLastLap(self, gesture): self._stopwatch.last_lap()
+	def script_stopwatchLastLap(self, gesture): self._press((self._stopwatch.last_lap,))
 
 	@scriptHandler.script(description=_("Open personal alarms."), category=CATEGORY, gesture="kb:NVDA+alt+f8")
 	def script_personalAlarms(self, gesture):
 		wx.CallAfter(self._showAlarms)
 
-	@scriptHandler.script(description=_("Press once to announce the next personal alarm, twice for the enabled alarm count, three times to snooze, or four times to stop the current alarm. Each press takes effect immediately."), category=CATEGORY, gesture="kb:NVDA+f8")
+	@scriptHandler.script(description=_("Press once to announce the next personal alarm, twice for the enabled alarm count, or three times to stop the current alarm."), category=CATEGORY, gesture="kb:NVDA+f8")
 	def script_personalAlarmInfo(self, gesture):
 		self._press((lambda: ui.message(next_alarm_text(self._runtime)),
 			lambda: ui.message(_("Enabled personal alarms: {count}.").format(count=sum(alarm.enabled for alarm in self._runtime.alarms.alarms.values()))),
-			self._snoozePersonalAlarm, self._stopPersonalAlarm))
+			self._stopPersonalAlarm), repeat_last=False)
 
 	@scriptHandler.script(description=_("Stop the current personal alarm."), category=CATEGORY)
 	def script_stopPersonalAlarm(self, gesture):
-		self._stopPersonalAlarm()
+		self._press((self._stopPersonalAlarm,), repeat_last=False)
 
-	@scriptHandler.script(description=_("Snooze the current personal alarm."), category=CATEGORY)
+	@scriptHandler.script(description=_("Snooze the current personal alarm."), category=CATEGORY, gesture="kb:NVDA+shift+f8")
 	def script_snoozePersonalAlarm(self, gesture):
-		self._snoozePersonalAlarm()
+		self._press((self._snoozePersonalAlarm,), repeat_last=False)
 
 	def _stopPersonalAlarm(self):
 		try:
@@ -424,6 +437,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._show_text(_("Today's prayer times"), self._content.daily_prayer_times(_))
 
 	def _show_text(self, title, content):
+		self._actions.invalidate_feedback()
 		focus = wx.Window.FindFocus()
 		parent = focus.GetTopLevelParent() if focus is not None else None
 		if parent is None or not parent.IsShown():
@@ -437,20 +451,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_dataUpdates(self, gesture): self._context.check_data_updates()
 
 
-	@scriptHandler.script(description=_("Announce the times of the first three cities. Press once for the first, twice for the second, or three times for the third."), category=CATEGORY, gesture="kb:NVDA+control+f12")
+	@scriptHandler.script(description=_("Press once to announce the first city's time, twice for the second city's time, and three times for the third city's time."), category=CATEGORY, gesture="kb:NVDA+control+f12")
 	def script_worldClock(self, gesture):
 		if self._world_clock and not self._terminated:
+			actions = getattr(self, "_actions", None)
+			if actions:
+				actions.invalidate_feedback()
 			count = scriptHandler.getLastScriptRepeatCount()
-			if 0 <= count < 3:
-				import speech
-				speech.cancelSpeech()
-				self._world_clock.announce(count)
+			self._world_clock.announce(min(max(0, count), 2))
 
 	def terminate(self) -> None:
 		if self._terminated:
 			return
 		self._terminated = True
-		self._stopwatch_presses.close()
 		if self._world_clock: self._world_clock.close()
 		if self._countdowns: self._countdowns.close()
 		if self._stopwatch: self._stopwatch.close()

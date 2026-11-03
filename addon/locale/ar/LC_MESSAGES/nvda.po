@@ -4010,9 +4010,6 @@ msgstr "بالضغط عليه مرة واحدة يعلن عن التاريخ ا�
 msgid "Press once to announce astronomical daily information, twice to announce Arabian calendar daily information, or three times to open the daily information window."
 msgstr "بالضغط عليه مرة واحدة يعلن عن معلومات اليوم الفلكية، وبالضغط عليه مرتين يعلن عن معلومات اليوم في التقويم العربي، وبالضغط عليه ثلاث مرات يفتح نافذة معلومات اليوم."
 
-msgid "Press once to verify today's prayer times online or twice to open today's prayer times window."
-msgstr "بالضغط عليه مرة واحدة يتحقق من مواقيت اليوم عبر الإنترنت، وبالضغط عليه مرتين يفتح نافذة مواقيت اليوم."
-
 msgid "Announce the Gregorian date."
 msgstr "الإعلان عن التاريخ الميلادي."
 
@@ -4621,7 +4618,7 @@ msgid "Personal alarm data could not be saved safely. Automatic personal alarms 
 msgstr "تعذر حفظ بيانات المنبهات الشخصية بأمان. أُوقفت المنبهات الشخصية مؤقتًا مع الاحتفاظ بالملفات السابقة. تظل تنبيهات أوقاتي الأخرى متاحة."
 
 msgid "Personal alarm snoozed. The alarm will ring again in {duration}."
-msgstr "تم تفعيل الغفوة. سيعود المنبه بعد {duration}"
+msgstr "تم تفعيل وضع الغفوة. سيعود المنبه بعد {duration}"
 
 msgid "Snooze is unavailable. It may be disabled or exhausted."
 msgstr "الغفوة غير متاحة. قد تكون معطلة أو استُنفد عددها"
@@ -4638,20 +4635,11 @@ msgstr "توقف رنين المنبه السابق بسبب تنبيه وقت �
 msgid "The pending snooze could not be cancelled. No successful stop was recorded."
 msgstr "تعذر إلغاء الغفوة المعلقة. لم يُسجل نجاح الإيقاف."
 
-msgid "Press once to announce the next personal alarm, twice for the enabled alarm count, three times to snooze, or four times to stop the current alarm. Each press takes effect immediately."
-msgstr "اضغط مرة للإعلان عن المنبه الشخصي القادم، ومرتين لمعرفة عدد المنبهات المفعلة، وثلاث مرات للغفوة، وأربع مرات لإيقاف المنبه الجاري. تُنفذ كل ضغطة فورًا."
-
 msgid "Enter a positive whole number of snoozes, or choose unlimited."
 msgstr "أدخل عددًا صحيحًا موجبًا للغفوات، أو اختر دون حد"
 
 msgid "The changes were saved, but the alarm schedule could not be updated. Restart NVDA before relying on the changed alarms."
 msgstr "تم حفظ التغييرات، لكن تعذر تحديث جدول المنبهات. أعد تشغيل NVDA قبل الاعتماد على المنبهات المعدلة."
-
-msgid "Press once to start, pause or resume stopwatch, twice for elapsed time, three times for status. Executes after NVDA's multi-press timeout."
-msgstr "اضغط مرة لبدء ساعة الإيقاف أو إيقافها مؤقتًا أو استئنافها، ومرتين للزمن المنقضي، وثلاثًا للحالة. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
-
-msgid "Press once to record a lap, twice for the last lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."
-msgstr "اضغط مرة لتسجيل جولة، ومرتين لآخر جولة، وثلاثًا لتصفير ساعة الإيقاف المتوقفة مؤقتًا مع التأكيد. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
 
 msgid "Open stopwatch."
 msgstr "فتح ساعة الإيقاف."
@@ -4808,9 +4796,6 @@ msgstr "قيد التشغيل"
 
 msgid "Paused"
 msgstr "متوقفة مؤقتًا"
-
-msgid "Press once to record a lap, twice for the current lap, three times to reset the paused stopwatch with confirmation. Executes after NVDA's multi-press timeout."
-msgstr "اضغط مرة لتسجيل الجولة الجارية، ومرتين لمدة الجولة الجارية، وثلاثًا لتصفير ساعة الإيقاف المتوقفة مؤقتًا مع التأكيد. يُنفذ الأمر بعد مهلة تكرار الضغطات الأصلية في NVDA."
 
 msgid "Announce current stopwatch lap."
 msgstr "الإعلان عن مدة الجولة الجارية لساعة الإيقاف."
@@ -5100,9 +5085,6 @@ msgstr "المؤقتات"
 msgid "Timers list"
 msgstr "قائمة المؤقتات"
 
-msgid "Announce the times of the first three cities. Press once for the first, twice for the second, or three times for the third."
-msgstr "الإعلان عن أوقات المدن الثلاث الأولى. ضغطة للأولى، وضغطتان للثانية، وثلاث ضغطات للثالثة."
-
 msgid "World clock data: {cities}; IANA {iana}; CLDR {cldr}"
 msgstr "بيانات الساعة العالمية: {cities}؛ IANA {iana}؛ CLDR {cldr}"
 
@@ -5183,3 +5165,30 @@ msgstr "تحريك لأسفل"
 
 msgid "Delete city"
 msgstr "حذف المدينة"
+
+msgid "Verify today's prayer times online."
+msgstr "يتحقق من مواقيت اليوم عبر الإنترنت."
+
+msgid "Open today's prayer times window."
+msgstr "يفتح نافذة مواقيت اليوم."
+
+msgid "Start, pause or resume the stopwatch according to its current state."
+msgstr "يبدأ ساعة الإيقاف أو يوقفها مؤقتًا أو يستأنفها بحسب حالتها."
+
+msgid "Record a new stopwatch lap."
+msgstr "يسجل جولة جديدة في ساعة الإيقاف."
+
+msgid "Press once to announce the current lap duration, or twice to announce the last recorded lap."
+msgstr "بالضغط عليه مرة واحدة يعلن عن مدة الجولة الجارية، وبالضغط عليه مرتين يعلن عن مدة آخر جولة مسجلة."
+
+msgid "Press once to announce stopwatch elapsed time, or twice to announce its status and lap count."
+msgstr "بالضغط عليه مرة واحدة يعلن عن الزمن المنقضي في ساعة الإيقاف، وبالضغط عليه مرتين يعلن عن حالة الساعة وعدد الجولات المسجلة."
+
+msgid "Press once to announce the next personal alarm, twice for the enabled alarm count, or three times to stop the current alarm."
+msgstr "بالضغط عليه مرة واحدة يعلن عن المنبه القادم، وبالضغط عليه مرتين يعلن عن عدد المنبهات المفعلة، وبالضغط عليه ثلاث مرات يوقف رنين المنبه الجاري."
+
+msgid "Press once to announce the first city's time, twice for the second city's time, and three times for the third city's time."
+msgstr "بالضغط عليه مرة واحدة يعلن عن وقت المدينة الأولى، وبالضغط عليه مرتين يعلن عن وقت المدينة الثانية، وبالضغط عليه ثلاث مرات يعلن عن وقت المدينة الثالثة."
+
+msgid "A new lap has been created. Lap {number} completed in {duration}."
+msgstr "تم إنشاء جولة جديدة. مدة الجولة {number} المنتهية: {duration}."

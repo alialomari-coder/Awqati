@@ -68,6 +68,9 @@ def editor_validation_driver(hour, minute, days, limit, language="ar"):
 
 class AlarmCommandFollowupTests(unittest.TestCase):
     def setUp(self):
+        native = patch.dict(sys.modules, {"scriptHandler": SimpleNamespace(getLastScriptRepeatCount=lambda: 0)})
+        native.start()
+        self.addCleanup(native.stop)
         self.now = Instant(datetime(2026, 11, 1, 8, tzinfo=timezone.utc))
         self.repo = base.MemoryRepository()
         alarms = PersonalAlarmService(self.repo, lambda: timezone.utc, lambda: self.now)
@@ -99,11 +102,11 @@ class AlarmCommandFollowupTests(unittest.TestCase):
                     patch.object(driver, "_snoozePersonalAlarm") as snooze, patch.object(driver, "_stopPersonalAlarm") as stop:
                 self.messages.clear()
                 driver.script_personalAlarmInfo(None)
-                self.assertEqual(count == 2, snooze.called)
-                self.assertEqual(count == 3, stop.called)
+                self.assertFalse(snooze.called)
+                self.assertEqual(count == 2, stop.called)
                 self.assertEqual(1 if count < 2 else 0, len(self.messages))
 
-    def test_owner_approved_immediate_sequence_snoozes_then_cancels_same_cycle(self):
+    def test_owner_approved_triple_stop_never_creates_snooze(self):
         alarm = self.start(snooze_minutes=5)
         driver = command_driver(self.runtime, "ar", self.messages)
         for count in range(4):
@@ -111,8 +114,9 @@ class AlarmCommandFollowupTests(unittest.TestCase):
                 driver.script_personalAlarmInfo(None)
         self.assertEqual("next alarm", self.messages[0])
         self.assertEqual("عدد المنبهات الشخصية المفعلة: 1.", self.messages[1])
-        self.assertEqual("تم تفعيل الغفوة. سيعود المنبه بعد خمس دقائق", self.messages[2])
-        self.assertEqual("تم إيقاف المنبه الجاري", self.messages[3])
+        self.assertEqual("تم إيقاف المنبه الجاري", self.messages[2])
+        self.assertEqual(3, len(self.messages))
+        self.assertIsNone(self.runtime._last_snooze)
         self.assertIsNone(self.runtime.alarms.state[alarm.alarm_id]["snooze"])
         self.assertTrue(self.runtime.alarms.alarms[alarm.alarm_id].enabled)
         self.assertFalse(any(event.metadata["snooze"] for event in self.runtime.scheduler._events.values()))
@@ -144,7 +148,7 @@ class AlarmCommandFollowupTests(unittest.TestCase):
                     pending = datetime.fromisoformat(self.runtime.alarms.state[alarm.alarm_id]["snooze"])
                     self.assertEqual(minutes * 60, (pending - self.now.value).total_seconds())
                     self.assertEqual(before + 1, self.repo.writes)  # No redundant save at cancellation.
-                    expected = "تم تفعيل الغفوة. سيعود المنبه بعد " + word if language == "ar" else f"Personal alarm snoozed. The alarm will ring again in {minutes} minute{'s' if minutes != 1 else ''}."
+                    expected = "تم تفعيل وضع الغفوة. سيعود المنبه بعد " + word if language == "ar" else f"Personal alarm snoozed. The alarm will ring again in {minutes} minute{'s' if minutes != 1 else ''}."
                     self.assertEqual([expected], self.messages)
                     self.assertTrue(any(event.metadata["snooze"] for event in self.runtime.scheduler._events.values()))
 

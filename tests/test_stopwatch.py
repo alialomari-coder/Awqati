@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from awqati.application.stopwatch import Stopwatch, MAX_LAPS
 from awqati.infrastructure.stopwatch import StopwatchRepository, InterruptClock
 from awqati.nvda_adapter.stopwatch_formatter import numeric, spoken, results
-from awqati.nvda_adapter.stopwatch_gestures import StopwatchGestures
+from legacy_stopwatch_gestures import StopwatchGestures
 from tools.build_stopwatch_sounds import PATTERNS, RATE, pcm
 
 
@@ -611,11 +611,11 @@ class ControllerTests(unittest.TestCase):
         methods = [node for node in definition.body if isinstance(node, ast.FunctionDef) and node.name.startswith("script_stopwatch")]
         gestures = [keyword.value.value for method in methods for decorator in method.decorator_list
             for keyword in decorator.keywords if keyword.arg == "gesture"]
-        self.assertEqual({"kb:NVDA+j", "kb:NVDA+shift+j", "kb:NVDA+control+j"}, set(gestures))
+        self.assertEqual({"kb:NVDA+j", "kb:NVDA+shift+j", "kb:NVDA+control+j", "kb:NVDA+control+shift+j", "kb:NVDA+windows+j", "kb:NVDA+windows+shift+j"}, set(gestures))
         self.assertEqual(12, len(methods))
         mappings = {node.name: ast.unparse(node) for node in methods}
-        self.assertIn("(self._stopwatch.toggle, self._stopwatch.total, self._stopwatch.status)", mappings["script_stopwatchInfo"])
-        self.assertIn("(self._stopwatch.lap, self._stopwatch.current_lap, self._stopwatch.reset)", mappings["script_stopwatchLaps"])
+        self.assertIn("(self._stopwatch.toggle,)", mappings["script_stopwatchInfo"])
+        self.assertIn("(self._stopwatch.lap,)", mappings["script_stopwatchLaps"])
 
 
 if __name__ == "__main__":

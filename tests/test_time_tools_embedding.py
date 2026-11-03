@@ -135,6 +135,9 @@ class TimeToolsIntegrationTests(unittest.TestCase):
             if any('/'+part+'/' in relative for part in ('application','domain','infrastructure','sounds')) or relative.endswith(('stopwatch_control.py','countdown_control.py')):
                 previous = subprocess.check_output(['git','show','1a977d9:'+relative],cwd=ROOT)
                 current = (ROOT/relative).read_bytes()
+                if relative.endswith('stopwatch_control.py'):
+                    from multipress_history import legacy_control_bytes
+                    current=legacy_control_bytes(current)
                 if relative.endswith('.py'):
                     self.assertEqual(ast.dump(ast.parse(previous)),ast.dump(ast.parse(current)),relative)
                 else:
@@ -144,6 +147,8 @@ class TimeToolsIntegrationTests(unittest.TestCase):
 
     def test_all_script_commands_and_gestures_unchanged(self):
         current = ast.parse((ADAPTER/'plugin.py').read_text('utf-8'))
+        from multipress_history import restore_dev17_plugin
+        current=restore_dev17_plugin(current)
         previous = ast.parse(subprocess.check_output(['git','show','1a977d9:'+ (ADAPTER/'plugin.py').relative_to(ROOT).as_posix()],cwd=ROOT))
         scripts=lambda tree: [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name!='script_worldClock']
         self.assertEqual(scripts(previous),scripts(current))
@@ -160,6 +165,7 @@ class TimeToolsIntegrationTests(unittest.TestCase):
         driver=ns['Driver'](); driver._terminated=False; driver._countdowns=driver._stopwatch=True
         calls=[]; state=SimpleNamespace(requested=None, request=lambda tool:calls.append(tool))
         driver._context=SimpleNamespace(time_tools=state)
+        driver._actions=SimpleNamespace(invalidate_feedback=lambda:None)
         for method,tool in (('_showAlarms','alarms'),('_showCountdowns','timers'),('_showStopwatch','stopwatch')):
             calls.clear(); getattr(driver,method)()
             self.assertEqual(['settings',tool],calls)

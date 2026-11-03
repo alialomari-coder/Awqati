@@ -50,8 +50,8 @@ class WorldGestureTests(unittest.TestCase):
     def press(self,driver,times):
         for count in range(times):
             self.count=count;before=len(self.calls);driver.script_worldClock(None)
-            self.assertEqual(before+(1 if count<3 else 0),len(self.calls))
-        self.assertEqual(['cancel','announce']*min(times,3),[kind for kind,_ in self.events])
+            self.assertEqual(before+1,len(self.calls))
+        self.assertEqual(['announce']*times,[kind for kind,_ in self.events])
 
     def test_single_double_triple_only_announce_the_requested_city_in_both_languages(self):
         for language in ('ar','en'):
@@ -81,18 +81,20 @@ class WorldGestureTests(unittest.TestCase):
         driver,_=self.make();driver._terminated=True;driver.script_worldClock(None)
         self.assertEqual([],self.calls);self.assertEqual([],self.events)
         driver,control=self.make();self.press(driver,4)
-        self.assertEqual([city.name_en for city in control.service.rows],self.calls)
+        self.assertEqual([city.name_en for city in control.service.rows]+[control.service.rows[-1].name_en],self.calls)
 
     def test_script_contains_no_scheduler_or_timeout_and_other_scripts_are_unchanged(self):
         import subprocess
         current=ast.parse((ADAPTER/'plugin.py').read_text('utf8'))
+        from multipress_history import restore_dev17_plugin
+        restored=restore_dev17_plugin(current)
         previous=ast.parse(subprocess.check_output(['git','show','7de23726:addon/globalPlugins/awqati/nvda_adapter/plugin.py'],cwd=ROOT).decode('utf8'))
         scripts=lambda tree:{n.name:ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name!='script_worldClock'}
-        self.assertEqual(scripts(previous),scripts(current))
+        self.assertEqual(scripts(previous),scripts(restored))
         script=next(n for n in ast.walk(current) if isinstance(n,ast.FunctionDef) and n.name=='script_worldClock')
         names={n.attr for n in ast.walk(script) if isinstance(n,ast.Attribute)}
-        self.assertTrue({'getLastScriptRepeatCount','cancelSpeech','announce'}<=names)
-        self.assertFalse({'CallLater','schedule','submit','multiPressTimeout'}&names)
+        self.assertTrue({'getLastScriptRepeatCount','announce'}<=names)
+        self.assertFalse({'cancelSpeech','CallLater','schedule','submit','multiPressTimeout'}&names)
 
     def test_new_gesture_is_unique_and_all_previous_gestures_are_preserved(self):
         tree=ast.parse((ADAPTER/'plugin.py').read_text('utf8'))
@@ -122,7 +124,7 @@ class WorldGestureTests(unittest.TestCase):
                 self.assertEqual(index+1,len(self.calls))
                 self.assertEqual(control.service.rows[index].name_en,self.calls[-1])
             self.assertFalse(errors)
-            self.assertEqual(['cancel','announce']*presses,[kind for kind,_ in self.events])
+            self.assertEqual(['announce']*presses,[kind for kind,_ in self.events])
             # A new native sequence after its existing timeout starts at zero.
             now[0]+=1;execute(driver.script_worldClock,SimpleNamespace(displayName='World clock'))
             self.assertEqual(control.service.rows[0].name_en,self.calls[-1]);self.assertEqual(presses+1,len(self.calls))

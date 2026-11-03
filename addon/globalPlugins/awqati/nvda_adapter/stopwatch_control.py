@@ -134,7 +134,7 @@ class StopwatchControl:
     def lap(self):
         def action():
             lap = self.watch.record_lap()
-            self.feedback("lap", _("Lap {number} recorded. Duration: {duration}.").format(
+            self.feedback("lap", _("A new lap has been created. Lap {number} completed in {duration}.").format(
                 number=lap_ordinal(lap.number, _), duration=spoken(lap.duration_ns, _)))
         self.perform(action)
 

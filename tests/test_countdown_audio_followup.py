@@ -110,7 +110,7 @@ class ToneQualityTests(unittest.TestCase):
         for relative in ("application/stopwatch.py", "application/personal_alarms.py", "nvda_adapter/stopwatch_control.py", "nvda_adapter/audio_service.py"):
             path = ROOT / "addon/globalPlugins/awqati" / relative
             old = subprocess.check_output(["git", "show", "b52c0ae:" + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-            self.assertEqual(ast.dump(ast.parse(old)), ast.dump(ast.parse(path.read_bytes())))
+            self.assertEqual(ast.dump(ast.parse(old)), ast.dump(ast.parse(__import__('multipress_history').legacy_control_bytes(path.read_bytes()) if relative.endswith('stopwatch_control.py') else path.read_bytes())))
 
 
 class PlanTests(unittest.TestCase):

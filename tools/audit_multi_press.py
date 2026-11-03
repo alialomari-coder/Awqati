@@ -1,4 +1,4 @@
-"""Read-only production audit. Writes docs/multi_press_evidence.json only.
+"""Read-only historical dev16 audit (plugin pinned to f141e9a). Writes docs/multi_press_evidence.json only.
 
 Uses pinned official archives already present in development_baseline. Extracts
 actual function ASTs into isolated namespaces; never imports live NVDA, sends
@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / 'addon/globalPlugins/awqati/nvda_adapter'
 sys.path.insert(0, str(ROOT / 'addon'))
 from globalPlugins.awqati.nvda_adapter import compat
-from globalPlugins.awqati.nvda_adapter.stopwatch_gestures import StopwatchGestures
+sys.path.insert(0, str(ROOT / 'tests'))
+from legacy_stopwatch_gestures import StopwatchGestures
+import subprocess
+HISTORICAL_PLUGIN = subprocess.check_output(['git', 'show', 'f141e9a:addon/globalPlugins/awqati/nvda_adapter/plugin.py'], cwd=ROOT).decode('utf8')
 
 
 def functions(source, names, namespace):
@@ -70,7 +73,7 @@ def run():
             raise AssertionError((name, actual, expected))
         result['checks'].append({'name': name, 'actual': actual, 'passed': True})
 
-    plugin = ast.parse((ADAPTER / 'plugin.py').read_text('utf-8'))
+    plugin = ast.parse(HISTORICAL_PLUGIN)
     cls = next(n for n in plugin.body if isinstance(n, ast.ClassDef))
     scripts = []
     for node in cls.body:
@@ -80,7 +83,7 @@ def run():
         gesture = next((k.value.value for k in meta.keywords if k.arg == 'gesture'), None)
         desc = next(k.value.args[0].value for k in meta.keywords if k.arg == 'description')
         scripts.append({'name': node.name, 'line': node.lineno, 'gesture': gesture, 'description': desc,
-                        'source': ast.get_source_segment((ADAPTER / 'plugin.py').read_text('utf-8'), node)})
+                        'source': ast.get_source_segment(HISTORICAL_PLUGIN, node)})
     result['commands'] = scripts
     refs = json.loads((ROOT / 'docs/stopwatch_open_gesture_audit.json').read_text('utf-8'))['nvda']
     candidates = {normal(v) for v in ['kb:NVDA+f8','kb:NVDA+j','kb:NVDA+shift+j','kb:NVDA+control+j',

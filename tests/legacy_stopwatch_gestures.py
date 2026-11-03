@@ -1,9 +1,10 @@
+# Historical dev16 fixture; never packaged or imported by production.
 """Defer selection using NVDA's repeat counter and configured timeout only.
 
 No independent press counter or custom repeat interval. One pending action is
 replaced by the next stopwatch sequence, and never survives plugin termination.
 """
-from . import compat
+from awqati.nvda_adapter import compat
 
 
 class StopwatchGestures:

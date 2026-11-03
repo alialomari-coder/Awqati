@@ -1,0 +1,66 @@
+{
+  "build": "5.0.0-dev17",
+  "baseCommit": "f141e9a",
+  "package": "dist/awqati-5.0.0-dev17.nvda-addon",
+  "packageSha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00",
+  "packageSourceFilesVerified": 1601,
+  "retiredDispatcherAbsent": true,
+  "soundsUnchanged": true,
+  "gate": {
+    "command": "python tools/run_checks.py",
+    "python": "3.12.14",
+    "cases": 1153,
+    "passed": 1150,
+    "skipped": 3,
+    "status": "passed"
+  },
+  "nativeBytecode": {
+    "python": "3.13.5",
+    "cases": 3,
+    "passed": 3,
+    "log": "docs/multi_press_dev17_native.log"
+  },
+  "additionalConsentTest": {
+    "cases": 1,
+    "passed": 1,
+    "log": "docs/multi_press_dev17_consent.log"
+  },
+  "liveIntegration": {
+    "ar": {
+      "version": "2026.3",
+      "checks": 54,
+      "passed": true,
+      "errorHeaders": []
+    },
+    "en": {
+      "version": "2026.3",
+      "checks": 54,
+      "passed": true,
+      "errorHeaders": []
+    }
+  },
+  "windowsNamingProbes": 864,
+  "defaultGestures": 23,
+  "unboundCommands": 23,
+  "physicalKeyAcceptance": "pending owner",
+  "audibleListeningAcceptance": "pending owner",
+  "taskFinallyClosed": false,
+  "personalStateFinalIsolatedRun": {
+    "personalConfigurationUnchanged": true,
+    "filesChecked": 15,
+    "activeDesktopNeverSwitched": true,
+    "personalNVDAProcessPreserved": true,
+    "nativeDesktopPreflightVerified": true
+  },
+  "initialTestIncident": "An early runner used unsupported subprocess.STARTUPINFO.lpDesktop; ordinary NVDA stopped and autosaved its own state. NVDA was restarted. The runner was corrected to native CreateProcessW with a desktop preflight. Final isolated runs preserved the same personal process and all 15 checked hashes. No dev17 installation in personal profile.",
+  "syncState": "blocked_by_automatic_approval_review_pending_explicit_dev17_upload_approval",
+  "finalRegression": {
+    "command": "python -m unittest discover -s tests -v",
+    "cases": 1154,
+    "passed": 1151,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "log": "docs/multi_press_dev17_regression.log"
+  }
+}

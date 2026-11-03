@@ -1,0 +1,281 @@
+{
+  "build": "5.0.0-dev17",
+  "baseCommit": "f141e9a",
+  "finalOwnerAcceptance": "pending",
+  "syncState": "blocked_by_automatic_approval_review_pending_explicit_dev17_upload_approval",
+  "destinationFolderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+  "packageDestinationFolderId": "1OC1G7cLbZZ9_YLwE3n7kfjnnWbqBdpSy",
+  "retiredSourceFiles": [
+    "addon/globalPlugins/awqati/nvda_adapter/stopwatch_gestures.py"
+  ],
+  "versionedPaths": [
+    "DEVELOPMENT_GUIDE.md",
+    "README.md",
+    "STATUS.md",
+    "addon/doc/ar/readme.html",
+    "addon/doc/ar/readme.md",
+    "addon/doc/en/readme.html",
+    "addon/doc/en/readme.md",
+    "addon/globalPlugins/awqati/nvda_adapter/compat.py",
+    "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
+    "addon/globalPlugins/awqati/nvda_adapter/stopwatch_control.py",
+    "addon/globalPlugins/awqati/nvda_adapter/stopwatch_gestures.py",
+    "addon/globalPlugins/awqati/nvda_adapter/task53_actions.py",
+    "addon/locale/ar/LC_MESSAGES/nvda.po",
+    "buildVars.py",
+    "changelog.md",
+    "docs/multi_press_dev17_acceptance.json",
+    "docs/multi_press_dev17_checks.log",
+    "docs/multi_press_dev17_consent.log",
+    "docs/multi_press_dev17_gestures.json",
+    "docs/multi_press_dev17_live_ar.json",
+    "docs/multi_press_dev17_live_en.json",
+    "docs/multi_press_dev17_native.log",
+    "docs/multi_press_dev17_regression.log",
+    "docs/multi_press_dev17_user_state.json",
+    "docs/multi_press_implementation_followup_ar.md",
+    "docs/shortcut_map_dev17_ar.md",
+    "docs/دليل_أوقاتي_العربي_المعتمد.md",
+    "tests/legacy_stopwatch_gestures.py",
+    "tests/multipress_history.py",
+    "tests/test_corrective_followup.py",
+    "tests/test_countdown_audio_followup.py",
+    "tests/test_multi_press_execution.py",
+    "tests/test_personal_alarm_followup.py",
+    "tests/test_stopwatch.py",
+    "tests/test_stopwatch_closure.py",
+    "tests/test_stopwatch_followup.py",
+    "tests/test_task51_contract.py",
+    "tests/test_task53_contract.py",
+    "tests/test_time_tools_embedding.py",
+    "tests/test_world_clock_gestures.py",
+    "tools/audit_multi_press.py",
+    "tools/check_dev17_gestures.py",
+    "tools/multi_press_nvda_probe.py",
+    "tools/run_multi_press_nvda_probe.py",
+    "docs/multi_press_dev17_delivery_manifest.json"
+  ],
+  "files": [
+    {
+      "path": "DEVELOPMENT_GUIDE.md",
+      "size": 20099,
+      "sha256": "2aa2ad99d9f4261727e78818c401dd1c758614c8d81b4dd37a5be2de19186a0e"
+    },
+    {
+      "path": "README.md",
+      "size": 4509,
+      "sha256": "555aa544d823310355b74d8b305215896b8296e176debb09895d75cd19be06ac"
+    },
+    {
+      "path": "STATUS.md",
+      "size": 307530,
+      "sha256": "163c11a1b4cfe99ac5c852d60f9e3a53fbdba1ad5dd3bc115f262357cb8d37c9"
+    },
+    {
+      "path": "addon/doc/ar/readme.html",
+      "size": 65853,
+      "sha256": "e0d9287f3ca230cf2529f6e81bc224c0c1d555f04c2ac2d359c9100dd870d99e"
+    },
+    {
+      "path": "addon/doc/ar/readme.md",
+      "size": 63773,
+      "sha256": "20432308f38e80e3dcccc91059eeae19bd5bdfbaff6005fdb5d0841135a5dfdb"
+    },
+    {
+      "path": "addon/doc/en/readme.html",
+      "size": 42376,
+      "sha256": "121d59c9f8ea22b3f8793de0fb2f7caeeb9943654ad1af391e20b029b8483ba7"
+    },
+    {
+      "path": "addon/doc/en/readme.md",
+      "size": 40105,
+      "sha256": "f0f3d34cd7fbf91595f7e41a49de5297e05dbad2604a512c9889538c8b0880db"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/compat.py",
+      "size": 3018,
+      "sha256": "b6d953a9f66b6a9a89ab36073596877d50d1e425f35f19b653c0dd50103524f2"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/plugin.py",
+      "size": 25521,
+      "sha256": "0cea1b22661195b363ffa414fd52f5d17ddbbad122ff888526724e99745ae350"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/stopwatch_control.py",
+      "size": 9618,
+      "sha256": "7d6a4151bbea740012330f65e2aeb273efe4c0106b5787e4223dccc117696c89"
+    },
+    {
+      "path": "addon/globalPlugins/awqati/nvda_adapter/task53_actions.py",
+      "size": 15260,
+      "sha256": "1fb830aa10539664120f6d280467b5d103024d46216c0d28cd433688d708983c"
+    },
+    {
+      "path": "addon/locale/ar/LC_MESSAGES/nvda.po",
+      "size": 165688,
+      "sha256": "c64c3dc89325e233b99372beb5f7614bad6c9351e8bee91094e19e40e1c401f7"
+    },
+    {
+      "path": "buildVars.py",
+      "size": 1953,
+      "sha256": "0fa4bb0863fef585475bb2dc1df3830ac7a5f6fdd0526c08bea9099f7687c13d"
+    },
+    {
+      "path": "changelog.md",
+      "size": 13482,
+      "sha256": "7d12d1eae55a78d601c71ec985618c59c5c8600c8e55b696325a6376162811f3"
+    },
+    {
+      "path": "docs/multi_press_dev17_acceptance.json",
+      "size": 2156,
+      "sha256": "be19ab83b0fb74140f97b736cb26ac4f845ed45fe9781682be9e2382d1a08052"
+    },
+    {
+      "path": "docs/multi_press_dev17_checks.log",
+      "size": 321679,
+      "sha256": "47e4b8fbc0e6404d80b599f655e8a950b03aea94faf7f06f16c06961c9d1fa91"
+    },
+    {
+      "path": "docs/multi_press_dev17_consent.log",
+      "size": 296,
+      "sha256": "7481e850e80570cf6a3ebe12a3b09585e54040375b1402c4703a4c600da0591a"
+    },
+    {
+      "path": "docs/multi_press_dev17_gestures.json",
+      "size": 265508,
+      "sha256": "6a26e73d50b167595071057f6ef73de27b84f84861a28893a7f29381e9daafd5"
+    },
+    {
+      "path": "docs/multi_press_dev17_live_ar.json",
+      "size": 5796,
+      "sha256": "5277ce6611055a7b300e4c86fe81d1fede8529005056745d32bcdb833f18b500"
+    },
+    {
+      "path": "docs/multi_press_dev17_live_en.json",
+      "size": 5253,
+      "sha256": "5de5f4866bff7ad99a572ebdf7dd778e58667c0d80e4956fd28bf4ce8a3b569c"
+    },
+    {
+      "path": "docs/multi_press_dev17_native.log",
+      "size": 636,
+      "sha256": "fe63e932d3855a120307798a529d66fda639f3d3d2378a4addc71ed2a128338c"
+    },
+    {
+      "path": "docs/multi_press_dev17_regression.log",
+      "size": 176494,
+      "sha256": "49c2337e259ef07d277a2263cf3694f253f34efd8bf24b525c0c7b1055422cda"
+    },
+    {
+      "path": "docs/multi_press_dev17_user_state.json",
+      "size": 194,
+      "sha256": "90e10c721c6f42e68fdb42838cb71e8479243ccdd71b0c6bc4a23f75f10acb86"
+    },
+    {
+      "path": "docs/multi_press_implementation_followup_ar.md",
+      "size": 21975,
+      "sha256": "1e318e0a6fba5c84538a5fa76db49a6a8fffeb7491487affb235572d2974b004"
+    },
+    {
+      "path": "docs/shortcut_map_dev17_ar.md",
+      "size": 6394,
+      "sha256": "825d3339a3aeb68b0848b7c020bfe9212876af823a49924d6b2133c6f0c711e3"
+    },
+    {
+      "path": "docs/دليل_أوقاتي_العربي_المعتمد.md",
+      "size": 63399,
+      "sha256": "6be985302fddb28d933f4aa72968af4574be5ca63a6f244b3f45059fd2920818"
+    },
+    {
+      "path": "tests/legacy_stopwatch_gestures.py",
+      "size": 1765,
+      "sha256": "17c4c5952a57eaeac5f506d6fcad77fcec38341fe480d8cb7e5c238397f863fa"
+    },
+    {
+      "path": "tests/multipress_history.py",
+      "size": 2704,
+      "sha256": "f958b2e52c7f928ed4e8652c7bb922a7e305907d33994e1c66858a1e38ad45e1"
+    },
+    {
+      "path": "tests/test_corrective_followup.py",
+      "size": 11214,
+      "sha256": "cafa911f483b235df48959df504cdec6bb7c1242d178316853f17633bffe45d3"
+    },
+    {
+      "path": "tests/test_countdown_audio_followup.py",
+      "size": 20349,
+      "sha256": "f832f9edf2bf89c644fea86d0f9e503f0ccb0ae5d7ebbae28f6fcdfbd9f1b26e"
+    },
+    {
+      "path": "tests/test_multi_press_execution.py",
+      "size": 13577,
+      "sha256": "87a0525d188e3d1148107e1f1476f38a662242a0168b84fc4470f07f93d8bf51"
+    },
+    {
+      "path": "tests/test_personal_alarm_followup.py",
+      "size": 19420,
+      "sha256": "5103636433483964606e57346e7573424c366085085a656521eae9b376eab9c2"
+    },
+    {
+      "path": "tests/test_stopwatch.py",
+      "size": 27496,
+      "sha256": "481b0a51f791ad80dd5218d810385b0eeb685a5e36fa349d39d64eb22c37cff2"
+    },
+    {
+      "path": "tests/test_stopwatch_closure.py",
+      "size": 7883,
+      "sha256": "89418c1d03a3b258fa313b014b4cc699000124f7b0706fdf344663fb99e4719b"
+    },
+    {
+      "path": "tests/test_stopwatch_followup.py",
+      "size": 22376,
+      "sha256": "eb0d6fcd01828655c0f5c464d38356b59853aaa65feba5d832e902f02017d25a"
+    },
+    {
+      "path": "tests/test_task51_contract.py",
+      "size": 5119,
+      "sha256": "c78c4568df535a3f76f0fb883ae3fed92baf85e5d9746e3d0f6997baf1b442e0"
+    },
+    {
+      "path": "tests/test_task53_contract.py",
+      "size": 6999,
+      "sha256": "088abfaf3d2d0588395f76d20c75054eebfef9d24a87c0f3c63c651a74bc273c"
+    },
+    {
+      "path": "tests/test_time_tools_embedding.py",
+      "size": 12937,
+      "sha256": "45c101a10ded6e9c1fbf410492aa11da0ddd1bd47d03f2e9fa128de3966224ac"
+    },
+    {
+      "path": "tests/test_world_clock_gestures.py",
+      "size": 8383,
+      "sha256": "f54a802d378c6611aa33c6687fbe8a7389a38c723c88d7f2fda1c6b671e95a99"
+    },
+    {
+      "path": "tools/audit_multi_press.py",
+      "size": 18397,
+      "sha256": "d104dcc6ae1f9b08d3a3d4c1ead5ca08e67844b086c91fa781272a35fd76b3a5"
+    },
+    {
+      "path": "tools/check_dev17_gestures.py",
+      "size": 7180,
+      "sha256": "c2f3a0d44b421b0e059d9e7fd3b9ed6df48566e697d776e8a14e5d392311b8c2"
+    },
+    {
+      "path": "tools/multi_press_nvda_probe.py",
+      "size": 7052,
+      "sha256": "0f78710830866e17b8208ae79f4f30a34ea4dcf665a11da31422254fcdd038f4"
+    },
+    {
+      "path": "tools/run_multi_press_nvda_probe.py",
+      "size": 8710,
+      "sha256": "00a38e0ba1b0243c24e23e6614d1fbd92227638218bab8d6fcbb6b0f5514a8a4"
+    },
+    {
+      "path": "dist/awqati-5.0.0-dev17.nvda-addon",
+      "size": 14489153,
+      "sha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00"
+    }
+  ],
+  "manifestNote": "This manifest is included in the archive; its own hash is excluded to avoid self-reference. No cloud files were deleted."
+}

@@ -39,12 +39,16 @@ def script_repeat_count() -> int:
 		return 0
 
 
-def dispatch_repeated_script(handlers) -> None:
+def dispatch_repeated_script(handlers, *, repeat_last: bool = True) -> None:
 	"""Run the selected handler synchronously; the first press never waits."""
 	handlers = tuple(handlers)
 	if not handlers:
 		raise ValueError("at least one repeated-script handler is required")
-	handlers[min(script_repeat_count(), len(handlers) - 1)]()
+	count = script_repeat_count()
+	if count < len(handlers):
+		handlers[count]()
+	elif repeat_last:
+		handlers[-1]()
 
 
 def open_awqati_settings(panel_class) -> None:

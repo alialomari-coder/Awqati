@@ -1,0 +1,167 @@
+{
+  "version": "2026.3",
+  "language": "ar",
+  "scope": "Live NVDA process on private desktop; programmatic InputManager gestures, real wx/synth/audio. No physical keys or human listening.",
+  "checks": [
+    "private desktop confirmed inside NVDA",
+    "retired scheduler absent in live packaged plugin",
+    "isolated stopwatch initially idle",
+    "live binding NVDA+j",
+    "step 0 state running before multi-press timeout",
+    "step 0 lap count 0",
+    "live binding NVDA+j",
+    "step 1 state running before multi-press timeout",
+    "step 1 lap count 0",
+    "live binding NVDA+windows+j",
+    "step 2 state running before multi-press timeout",
+    "step 2 lap count 0",
+    "live binding NVDA+windows+j",
+    "step 3 state running before multi-press timeout",
+    "step 3 lap count 0",
+    "live binding NVDA+shift+j",
+    "step 4 state running before multi-press timeout",
+    "step 4 lap count 1",
+    "live binding NVDA+shift+j",
+    "step 5 state running before multi-press timeout",
+    "step 5 lap count 1",
+    "live binding NVDA+windows+shift+j",
+    "step 6 state running before multi-press timeout",
+    "step 6 lap count 1",
+    "live binding NVDA+windows+shift+j",
+    "step 7 state running before multi-press timeout",
+    "step 7 lap count 1",
+    "live binding NVDA+control+f12",
+    "step 8 state running before multi-press timeout",
+    "step 8 lap count 1",
+    "live binding NVDA+control+f12",
+    "step 9 state running before multi-press timeout",
+    "step 9 lap count 1",
+    "live binding NVDA+control+f12",
+    "step 10 state running before multi-press timeout",
+    "step 10 lap count 1",
+    "live binding NVDA+control+f12",
+    "step 11 state running before multi-press timeout",
+    "step 11 lap count 1",
+    "live binding NVDA+j",
+    "step 12 state paused before multi-press timeout",
+    "step 12 lap count 1",
+    "live binding NVDA+alt+p",
+    "step 13 state paused before multi-press timeout",
+    "step 13 lap count 1",
+    "live localized prayer-times window has selectable text",
+    "Alt+P opened local times without verification",
+    "real NVDA message submissions recorded",
+    "one real NVDA settings window reused",
+    "Awqati category selected",
+    "embedded page alarms",
+    "embedded page timers",
+    "embedded page stopwatch",
+    "embedded page world_clock"
+  ],
+  "messages": [
+    {
+      "at_ns": 304604410867900,
+      "text": "الزمن المنقضي: 0 ثانية و250 مللي ثانية."
+    },
+    {
+      "at_ns": 304604537606000,
+      "text": "قيد التشغيل. الزمن المنقضي: 0 ثانية و377 مللي ثانية. عدد الجولات المسجلة: 0."
+    },
+    {
+      "at_ns": 304604909504800,
+      "text": "الجولة الجارية: 0 ثانية و246 مللي ثانية."
+    },
+    {
+      "at_ns": 304605031553700,
+      "text": "الجولة 1: 0 ثانية و502 مللي ثانية. الزمن الإجمالي: 0 ثانية و502 مللي ثانية."
+    },
+    {
+      "at_ns": 304605165481000,
+      "text": "لندن (المملكة المتحدة)، الساعة 2 و55 دقيقة مساءً من يوم الثلاثاء، متأخرة عن توقيتك المحلي بثلاث ساعات"
+    },
+    {
+      "at_ns": 304605285999700,
+      "text": "طوكيو (اليابان)، الساعة 11 و55 دقيقة مساءً من يوم الثلاثاء، متقدمة على توقيتك المحلي بست ساعات"
+    },
+    {
+      "at_ns": 304605412665200,
+      "text": "القاهرة (مصر)، الساعة 4 و55 دقيقة مساءً من يوم الثلاثاء، متأخرة عن توقيتك المحلي بساعة واحدة"
+    },
+    {
+      "at_ns": 304605536313900,
+      "text": "القاهرة (مصر)، الساعة 4 و55 دقيقة مساءً من يوم الثلاثاء، متأخرة عن توقيتك المحلي بساعة واحدة"
+    },
+    {
+      "at_ns": 304607150669300,
+      "text": "تم إيقاف الساعة مؤقتا."
+    }
+  ],
+  "handlerCalls": [
+    {
+      "gesture": "NVDA+j",
+      "queued_at_ns": 304604158881800
+    },
+    {
+      "gesture": "NVDA+j",
+      "queued_at_ns": 304604284142400
+    },
+    {
+      "gesture": "NVDA+windows+j",
+      "queued_at_ns": 304604409397000
+    },
+    {
+      "gesture": "NVDA+windows+j",
+      "queued_at_ns": 304604536132500
+    },
+    {
+      "gesture": "NVDA+shift+j",
+      "queued_at_ns": 304604661273800
+    },
+    {
+      "gesture": "NVDA+shift+j",
+      "queued_at_ns": 304604783200200
+    },
+    {
+      "gesture": "NVDA+windows+shift+j",
+      "queued_at_ns": 304604906159700
+    },
+    {
+      "gesture": "NVDA+windows+shift+j",
+      "queued_at_ns": 304605030363500
+    },
+    {
+      "gesture": "NVDA+control+f12",
+      "queued_at_ns": 304605155304300
+    },
+    {
+      "gesture": "NVDA+control+f12",
+      "queued_at_ns": 304605280917100
+    },
+    {
+      "gesture": "NVDA+control+f12",
+      "queued_at_ns": 304605408149000
+    },
+    {
+      "gesture": "NVDA+control+f12",
+      "queued_at_ns": 304605533086400
+    },
+    {
+      "gesture": "NVDA+j",
+      "queued_at_ns": 304605658243200
+    },
+    {
+      "gesture": "NVDA+alt+p",
+      "queued_at_ns": 304605784403300
+    }
+  ],
+  "passed": true,
+  "desktop": "AwqatiDev17_dev17_live_ar_phtx_431",
+  "pluginModules": [
+    "globalPlugins.dev17Acceptance",
+    "globalPlugins.awqati.nvda_adapter.plugin"
+  ],
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\dev17-live-ar-phtx_431",
+  "packageSha256": "4da05d6745f8cd5f52dc7117a2e15b17b3bf124759347a34f7a0ac4aa1127d00",
+  "errorHeadersInLog": []
+}

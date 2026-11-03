@@ -1,8 +1,12 @@
 # Awqati
 
-The development build **5.0.0-dev16** makes NVDA+Ctrl+F12 immediate: each native
-repeat count cancels prior speech and announces its city synchronously, without
-an add-on delay. Other shortcuts and NVDA settings are unchanged.
+The development build **5.0.0-dev17** separates stopwatch actions from immediate
+multi-press queries, moves alarm snooze to NVDA+Shift+F8, and opens local prayer
+times with NVDA+Alt+P while NVDA+Shift+P only verifies online after consent.
+World-clock speech relies on NVDA's normal interruption. Existing sounds and
+stored data are preserved. See `docs/multi_press_implementation_followup_ar.md`
+and `docs/shortcut_map_dev17_ar.md` for the complete map, verification and limits.
+Owner acceptance of the new gestures and audible response remains open.
 
 Build **5.0.0-dev15** activates the signed World clock data
 channel on the independent `world-clock-data` branch of the official Awqati
