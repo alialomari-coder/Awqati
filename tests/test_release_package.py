@@ -10,26 +10,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
-EXPECTED_ENGLISH_DESCRIPTION = (
-	"This add-on provides prayer times, as well as sunrise, midnight, and the last third of the night. "
-	"It also provides a clock with Zawali and Ghurubi time, and five calendars: the Gregorian calendar, "
-	"the lunar Hijri calendar, and three solar Hijri calendars. In addition, it provides daily astronomical "
-	"information and other information derived from the Arabian calendar about the Talaa periods, seasons, "
-	"and the Suhail year.\n\n"
-	"It also provides alerts for daily Wird and adhkar, and guides the user toward the Qibla direction.\n\n"
-	"The add-on also supports quiet hours and lets the user enable or disable prayer-time alerts and alerts "
-	"before and after those times.\n\n"
-	"The add-on currently supports Arabic and English."
-)
-EXPECTED_ARABIC_DESCRIPTION = (
-	"توفر هذه الإضافة مواقيت الصلاة فضلا عن الشروق ومنتصف الليل والثلث الأخير، كما توفر ساعة بتوقيتين "
-	"زوالي وغروبي، وخمسة تقاويم: تقويم ميلادي، وتقويم هجري قمري، وثلاثة تقاويم هجرية شمسية، بالإضافة "
-	"إلى معلومات فلكية يومية، ومعلومات أخرى مستمدة من التقويم العربي حول الطوالع والمواسم وسنة سهيل.\n\n"
-	"كما توفر تنبيهات خاصة بالأوراد والأذكار، وترشد المستخدم إلى اتجاه القبلة.\n\n"
-	"وتدعم الإضافة كذلك نظام ساعات الهدوء، والتحكم في تنبيهات المواقيت والتنبيهات القبلية والبعدية "
-	"تفعيلا وإيقافا.\n\n"
-	"تدعم الإضافة حاليا اللغتين العربية والإنجليزية."
-)
+EXPECTED_ENGLISH_DESCRIPTION = 'Awqati provides prayer times, along with sunrise, midnight and the start of the last third of the night; a clock with Zawali and Ghurubi time; and five calendars: Gregorian, Lunar Hijri and three Solar Hijri calendars. It also provides daily astronomical information and information from the traditional Arabian calendar, including Talaa periods, seasons and the Suhail year.\n\nThe add-on offers reminders for daily Wird and adhkar, information about the Qibla direction, quiet hours, and control over prayer-time alerts and alerts before and after those times.\n\nIt includes four time management tools: alarms, a stopwatch, countdown timers and a world clock, with dedicated keyboard shortcuts for controlling them and checking their status.\n\nThe add-on supports Arabic and English.'
+EXPECTED_ARABIC_DESCRIPTION = 'توفر إضافة أوقاتي مواقيت الصلاة، إلى جانب أوقات الشروق ومنتصف الليل والثلث الأخير من الليل، وساعة تعمل بالتوقيتين الزوالي والغروبي، وخمسة تقاويم: التقويم الميلادي، والتقويم الهجري القمري، وثلاثة تقاويم هجرية شمسية. كما تقدم معلومات فلكية يومية، ومعلومات من التقويم العربي التقليدي تشمل الطوالع والمواسم وسنة سهيل.\n\nوتوفر الإضافة تنبيهات للأوراد والأذكار، ومعلومات عن اتجاه القبلة، فضلًا عن نظام ساعات الهدوء، وإمكانية التحكم في تنبيهات المواقيت والتنبيهات القبلية والبعدية.\n\nوتضم الإضافة أربع أدوات لإدارة الوقت: المنبهات، وساعة الإيقاف، والمؤقتات، والساعة العالمية، مع اختصارات لوحة مفاتيح مخصصة للتحكم فيها والاستعلام عن حالتها.\n\nتدعم الإضافة اللغتين العربية والإنجليزية'
 
 
 def _manifest_value(text: str, key: str) -> str:

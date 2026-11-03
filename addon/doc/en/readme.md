@@ -1,12 +1,12 @@
 # Overview
 
-The Awqati add-on for the NVDA screen reader provides a range of services related to time, date, prayer times, and Qibla direction, together with reminders for daily devotional readings and adhkar throughout the day, with multiple options for controlling alerts and quiet hours.
+Awqati provides prayer times, along with sunrise, midnight and the start of the last third of the night; a clock with Zawali and Ghurubi time; and five calendars: Gregorian, Lunar Hijri and three Solar Hijri calendars. It also provides daily astronomical information and information from the traditional Arabian calendar, including Talaa periods, seasons and the Suhail year.
 
-The add-on includes a complete system for managing the five daily prayer times, as well as Sunrise, Midnight, and the Last Third.
+The add-on offers reminders for daily Wird and adhkar, information about the Qibla direction, quiet hours, and control over prayer-time alerts and alerts before and after those times.
 
-It also includes two clocks, Zawali and Ghurubi, and five calendars: Gregorian, Lunar Hijri, Saudi Solar Hijri, Afghan Solar Hijri, and Persian Solar Hijri.
+It includes four time management tools: alarms, a stopwatch, countdown timers and a world clock, with dedicated keyboard shortcuts for controlling them and checking their status.
 
-The add-on also provides Qibla direction, daily astronomical information, and other information derived from the traditional Arabian calendar, in addition to alerts for morning adhkar, evening adhkar, the Friday Hour, the daily Wird, and recurring adhkar, according to the user's preferences.
+The add-on supports Arabic and English.
 
 ## How to use the add-on
 
@@ -27,6 +27,8 @@ You can set the location in one of the following ways:
 1. Choose from the list: select the country and then the city. You can type and search in both the country and city lists.
 2. Detect the location automatically: when the user selects this function, the add-on asks Windows to detect the location, then presents the result so that the user can accept or reject it.
 3. Enter a custom location: type the location name, its coordinates, and its time zone. This lets the add-on be used in places that are not included in the city database.
+
+When saving a custom location with Automatic by country, Awqati asks you to choose an explicit calculation method from a list; it does not infer a country or choose a method for you. Cancelling preserves existing data. The same prompt appears on startup for older settings in this state. A saved manual method is retained.
 
 ### Showing the Qibla direction
 
@@ -54,7 +56,7 @@ This button copies a technical report about the add-on's status, settings, and e
 
 This button checks whether newer versions of the add-on data are available, including location, time-zone, calculation-method, and Arabian-calendar data.
 
-Data updates are never checked automatically; the check runs only at the user's request.
+This button checks general data only on request. World clock has a separate update channel with an optional weekly automatic check, described in its section.
 
 ## Add-on settings sections
 
@@ -169,7 +171,7 @@ This setting chooses the delay after which the alert is issued and the action us
 
 ### Clock
 
-This section contains settings for the Zawali and Ghurubi clocks and settings for automatic clock alerts.
+This section contains settings for the Zawali and Ghurubi clocks, automatic clock alerts, and the four time tools described below.
 
 #### Choose clock settings
 
@@ -327,24 +329,105 @@ Two alert methods are available for recurring reminders:
 
 The first reminder begins after the configured interval has fully elapsed. The cycle then moves only among enabled adhkar.
 
-## Shortcut map
+## The four time tools
 
-The add-on provides several shortcuts that can be changed through NVDA's Input Gestures dialog. They are:
+### Opening tools from Clock settings
 
-- NVDA+Alt+A: open Awqati settings.
-- NVDA+F11: press once to announce details of the current time, twice to announce the previous time, and three times to announce today's prayer times.
-- NVDA+Shift+F11: toggle recurring adhkar on or off.
-- NVDA+Ctrl+Shift+F11: toggle all automatic alerts on or off.
-- NVDA+F12: press once to announce the time, twice to announce the date, and three times to announce daily information.
-- NVDA+Shift+F12: repeat the last spoken alert.
-- NVDA+Alt+F12: announce alert status.
-- NVDA+Shift+P verifies today’s prayer times online after required consent. Rapid repeats do not start another request. NVDA+Alt+P opens today’s prayer times without starting online verification.
-- NVDA+G: press once to announce the Ghurubi time, twice to announce the Qibla direction, and three times to announce the assigned location.
-- NVDA+H: press once to announce the Lunar Hijri date, twice to announce the Saudi Solar Hijri date, and three times to announce today's Arabian-calendar summary.
-- NVDA+Shift+H: press once to announce the Afghan Solar Hijri date, and twice to announce the Persian Solar Hijri date.
-- NVDA+Ctrl+H: press once to announce scientific astronomical daily information, twice to announce Arabian-calendar daily information, and three times to open the Daily information window.
+Press NVDA+Alt+A to open Awqati settings. Select Clock in the settings sections list, then Tab to Time tools. Use the arrows to choose Alarms, Timers, Stopwatch or World clock, in that list order. Focus stays on the selector; Tab enters the selected tool and Shift+Tab returns. Hidden tools leave the Tab order. Selections and input are retained while switching tools, and the last tool is remembered for the NVDA session.
 
-Other commands have no default shortcuts. Shortcuts can be assigned to them through NVDA's Input Gestures dialog.
+The alarm, timer and stopwatch opening shortcuts select the same embedded tools in Clock settings. Time tool changes are saved immediately, independently of Apply and Cancel in Awqati settings. Closing settings does not stop alarms, measurement or countdowns.
+
+### Alarms
+
+Add an alarm, enter its name, hour (0–23) and minute (0–59), and select at least one repeat day. Midnight, 00:00, is valid. In the weekday list, use arrows to move and Space to select or clear a day. All seven days means daily recurrence. There is no once-only mode.
+
+Each alarm has its own speech/sound action, optional custom WAV, ringing duration, snooze interval and count, and quiet-hours option. Alarms bypass quiet hours by default, but obey the global automatic-alert switch. Stop ends the current ringing cycle; Snooze postpones it for the saved interval. Stopping never creates a snooze. Disabling, editing or deleting an alarm cancels its pending snooze.
+
+Alarms follow Windows local time and time zone, independently of the prayer location. During daylight-saving transitions, missing times move to the first valid minute and repeated times run once. Late events have a ten-minute grace period; a previously started ringing cycle is not replayed after restarting NVDA. Prayer alerts interrupt ringing, and simultaneous alarms wait in the central queue. Alerts cannot run while the computer or NVDA is off.
+
+### Stopwatch
+
+Start, pause or resume according to the current state. Record laps during measurement, review the native list of lap numbers, durations and cumulative totals, or copy results as text. The current-lap query reports time since the last lap, or total elapsed time before the first lap. Queries do not change measurement or results. A running stopwatch cannot be reset: pause it, then confirm resetting. No is selected by default.
+
+Choose Tones only, Speech only, Tones and speech, or No confirmation sounds for operations. Preview confirmation tones without changing measurement. Display updates are silent. Measurement includes computer sleep and ignores civil-clock changes. After restarting NVDA, the stopwatch is restored paused at its last saved value without guessing time while NVDA was absent. An unexpected crash may lose time since the last save.
+
+### Timers
+
+Create a timer, enter an optional name and hours, minutes and seconds, then start it. Run several timers and save reusable definitions. The maximum is 999 hours, 59 minutes and 59 seconds; zero is rejected. Select a timer to start, pause, resume, restart, cancel, edit or delete it. Cancel an active cycle before editing. Restarting from the original duration always requires confirmation, defaulting to No; deletion also requires confirmation.
+
+Choose speech, sound or both, an optional custom WAV, and one alert or repetitions at a chosen interval. Preview the sound when needed. Play clock ticking is off by default; only the selected running timer ticks. Higher-priority alerts and previews silence ticking while other timers keep running. Silencing a ringing timer stops one timer's sound and pending repetitions, regardless of selection, and leaves its state Finished.
+
+Next and Previous wrap in list order without starting or stopping timers. Closing settings retains selection and ticking for the session. The double-press query counts all timers, including saved and finished timers. Counting includes sleep and ignores Windows clock changes during the session. Running timers are restored after restarting NVDA using UTC; changing the clock while NVDA is off can affect restoration. Late alerts have a ten-minute grace period without a catch-up burst. The global switch suppresses expiry output without stopping counting. Timers bypass quiet hours by default, with a separate option per timer.
+
+### World clock
+
+Choose Add city, search in Arabic or English, and add a city to your list. Use arrows to move between cities and the available commands to sort, reorder or delete with confirmation. List order determines the first three cities queried by the shortcut; queries do not change selection. Times are calculated from UTC using each city's time zone and daylight-saving rules, independently of the prayer location.
+
+To customize a city or country name, press the Applications key or Shift+F10 and choose Edit name. Save or cancel changes, or restore original names and save. Arabic and English names are saved independently without changing time zones or calculations.
+
+Update data checks the official signed channel manually in the background. Update data automatically is enabled by default and checks weekly, waiting at least one minute after startup before connecting. Disable it to keep manual checks only. Automatic checks stay silent when there is no update or a failure; an actual update is announced after important Awqati alerts finish. Cities, ordering, names and offline operation are preserved if an update fails. Updates activate without restarting NVDA. This channel is separate from the general add-on data-update button.
+
+### Data, installation and upgrades
+
+Time tools keep files in the awqati folder inside the NVDA configuration directory: personal_alarms.json for alarms, stopwatch_preferences.json and stopwatch_state.json for the stopwatch, and countdown_timers.json for timers. World clock keeps its list and preferences separately. Upgrading does not change the 4.0.0 settings schema. Back up the awqati folder before upgrading.
+
+To install, open the nvda-addon package, follow NVDA's instructions and restart NVDA. Disable or remove Awqati through the installed add-ons list in NVDA's Add-on Store. Updating the package does not require deleting time tool data.
+
+## Approved keyboard shortcuts
+
+NVDA means your screen reader modifier; Windows means the Windows logo key. Double and triple presses are successive presses within NVDA’s multi-press timeout while holding the modifiers. Queries use NVDA’s native repeat counter. Rapid extra presses do not repeat stopwatch start/pause/resume, lap recording or timer start/pause/resume. Customize commands under Awqati in NVDA Input Gestures; saved personal bindings take precedence. The existing NVDA+F12 overlap with NVDA’s built-in command remains; reassign it if you need the original command.
+
+- NVDA+Alt+a: Open Awqati settings.
+- NVDA+f11: Press once to announce current time details, twice to announce the previous time, or three times to announce today's prayer times.
+- NVDA+Ctrl+Shift+f11: Toggle all automatic alerts.
+- NVDA+f12: Press once to announce the time, twice to announce the date, or three times to announce daily information.
+- NVDA+Shift+f12: Repeat the last spoken alert.
+- NVDA+Alt+f12: Announce alert status.
+- NVDA+g: Press once to announce Ghurubi time, twice to announce the Qibla direction, or three times to announce the assigned location.
+- NVDA+h: Press once to announce the Lunar Hijri date, twice to announce the Saudi Solar Hijri date, or three times to announce the Arabian calendar summary.
+- NVDA+Shift+h: Press once to announce the Afghan Solar Hijri date or twice to announce the Persian Solar Hijri date.
+- NVDA+Ctrl+h: Press once to announce astronomical daily information, twice to announce Arabian calendar daily information, or three times to open the daily information window.
+- NVDA+Shift+p: Verify today's prayer times online.
+- NVDA+Alt+p: Open today's prayer times window.
+- NVDA+Shift+f11: Toggle recurring dhikr.
+- NVDA+Alt+y: Open countdown timers.
+- NVDA+y: Press once to announce the selected timer's name and remaining time, twice to announce its state and the number of timers.
+- NVDA+Shift+y: Start, pause or resume selected countdown timer.
+- NVDA+Ctrl+Shift+y: Restart selected countdown timer with confirmation.
+- NVDA+Ctrl+y: Silence one currently ringing countdown timer and announce its name.
+- NVDA+Windows+y: Select the next countdown timer and announce its name and remaining time.
+- NVDA+Windows+Shift+y: Select the previous countdown timer and announce its name and remaining time.
+- NVDA+j: Start, pause or resume the stopwatch according to its current state.
+- NVDA+Shift+j: Record a new stopwatch lap.
+- NVDA+Windows+Shift+j: Press once to announce the current lap duration, or twice to announce the last recorded lap.
+- NVDA+Ctrl+j: Open the stopwatch window.
+- NVDA+Ctrl+Shift+j: Reset stopwatch with confirmation.
+- NVDA+Windows+j: Press once to announce stopwatch elapsed time, or twice to announce its status and lap count.
+- NVDA+Alt+f8: Open personal alarms.
+- NVDA+f8: Press once to announce the next personal alarm, twice for the enabled alarm count, or three times to stop the current alarm.
+- NVDA+Shift+f8: Snooze the current personal alarm.
+- NVDA+Ctrl+f12: Press once to announce the first city's time, twice for the second city's time, and three times for the third city's time.
+
+### Commands without a default shortcut
+
+- Announce the Gregorian date. (`gregorianDate`).
+- Toggle the primary calendar between Lunar Hijri and Gregorian. (`togglePrimaryCalendar`).
+- Announce Zawali time. (`zawaliTime`).
+- Toggle dhikr alerts. (`toggleDhikrAlerts`).
+- Toggle prayer-time alerts. (`togglePrayerAlerts`).
+- Toggle the automatic clock alert. (`toggleClockAlert`).
+- Toggle quiet hours. (`toggleQuietHours`).
+- Announce number of active countdown timers. (`countdownCount`).
+- Announce countdown timer nearest to completion. (`countdownNearest`).
+- Copy stopwatch results. (`stopwatchCopy`).
+- Announce stopwatch status. (`stopwatchStatus`).
+- Announce stopwatch lap count. (`stopwatchCount`).
+- Record stopwatch lap. (`stopwatchLap`).
+- Start, pause or resume stopwatch. (`stopwatchToggle`).
+- Announce last stopwatch lap. (`stopwatchLastLap`).
+- Stop the current personal alarm. (`stopPersonalAlarm`).
+- Copy diagnostic information. (`diagnostics`).
+- Check for data updates. (`dataUpdates`).
 
 ## Sending feedback
 
@@ -402,201 +485,3 @@ This version is a complete rebuild of the add-on formerly known as Prayer Times.
 - Improved date formats.
 - Fixed Lunar Hijri date correction.
 - Added the Syriac month to the full Gregorian format.
-
-
-## Personal alarms in 5.0 development
-
-Open Personal Alarms with NVDA+Alt+F8 or select Clock, Time tools, Alarms in Awqati settings.
-
-- Add an alarm, name it, enter an hour (0–23) and minute (0–59), and select at least one weekday. New time fields are empty; 00:00 is valid.
-- The native Repeat every multiple-selection list starts with Sunday. Use arrows to move and Space to toggle a day; Tab and Shift+Tab leave the list. All seven days means daily recurrence. There is no once-only mode.
-- Each alarm independently stores speech/sound, PCM WAV selection, maximum duration, snooze interval and count, and whether to obey quiet hours. The default bypasses quiet hours; the global automatic-alert switch always applies.
-- Speech precedes repeated sound. Stop and Snooze are separate commands under Awqati in NVDA Input Gestures; Snooze defaults to NVDA+Shift+F8 and standalone Stop remains unbound. NVDA+F8 announces the next alarm; press twice for the enabled count.
-- Stopping ends only the current cycle. Snooze preserves its count and origin; deleting, disabling or editing cancels it. A new weekly occurrence supersedes snoozes from the previous cycle. Duration expiry never creates a snooze.
-- Prayer alerts interrupt personal ringing and record the outcome. Simultaneous personal alarms wait in the same central queue; waits beyond ten minutes expire with a recorded result shown in the manager.
-- Saving an alarm is independent of the settings page's Apply/Cancel draft. Closing the manager leaves scheduling active.
-- Alarms follow the computer's local clock and Windows time zone, independently of the prayer location. Missing DST times advance to the first valid minute; repeated hours run once. Late events and persisted snoozes have a ten-minute grace window. A ringing cycle is not replayed after restarting NVDA.
-- No alert is guaranteed with the computer off or NVDA stopped. No Windows service is installed.
-- Install development packages through NVDA Add-on Store/Manage add-ons and restart. Disable or remove Awqati through the same manager. Alarm data is saved separately in awqati/personal_alarms.json within the NVDA configuration directory; upgrading does not change the 4.0 settings schema.
-
-This is a local development build. Task 1.1 is closed following owner acceptance; unperformed live test cases remain documented in the task report. The owner approved the derived eleven-second alarm sound after listening.
-
-
-### Corrective update: personal alarm commands
-
-Press NVDA+F8 once to announce the next alarm, twice for the enabled count, and three times to stop the ringing alarm without snoozing it. Extra presses do nothing. NVDA+Shift+F8 snoozes independently and announces the actual saved duration. Stop and Snooze remain customizable. NVDA+Alt+F8 opens alarm management.
-
-Snooze success states the actual saved and scheduled duration. Missing alarms, unavailable snooze, read errors and write failures have distinct messages. The native multiple-selection weekday list is retained; selected-state wording is controlled by NVDA. No additional speech is injected. The internal snooze-count limit remains 1000000; values beyond it are rejected without displaying this implementation limit in validation messages.
-
-## Stopwatch in 5.0 development (task 2.1)
-
-Open with NVDA+Ctrl+J or Clock, Time tools, Stopwatch in Awqati settings. Closing the window keeps the measurement running. States are Not started, Running and Paused.
-
-- NVDA+J starts, pauses or resumes immediately. Rapid extra presses in the same native sequence do not repeat the action.
-- NVDA+Shift+J records a new lap immediately. NVDA+Ctrl+Shift+J resets a paused stopwatch after confirmation, default No. Running measurements cannot be reset.
-- Starting with dev9, NVDA+Ctrl+J opens the window after checking official NVDA 2026.1, 2026.2 and 2026.3 default bindings. Awqati no longer assigns NVDA+Alt+J, leaving the original braille command available. Personal gesture overrides are preserved.
-- Press NVDA+Windows+J once for elapsed time, or twice for status and lap count. Press NVDA+Windows+Shift+J once for the current lap duration, or twice for the last recorded lap. Queries run immediately without recording laps or changing state. No extra multi-press wait is used.
-- The native lap list shows number, duration and total. Copy results copies elapsed time and laps as text. Display updates are silent.
-- Confirmation modes are Tones only, Speech only, Tones and speech (default for new preferences), and No confirmation sounds. Existing saved choices are preserved. The operation runs first, then the tone, then the short success message; a newer command cancels pending old speech. Explicit queries always speak. Select any of the five preview tones and play/stop it without changing the measurement. Starting plays 440/550/660 Hz tones for a total of 2.2 seconds. The owner approved the dev7 tones; dev8 uses the identical files.
-- Windows QueryInterruptTimePrecise counts sleep and is independent of wall time. After restarting NVDA, a running measurement is restored paused at its last saved value with an explanatory message; time while NVDA was absent is never guessed. Clean shutdown saves a checkpoint; a crash can lose time since the last state change or lap.
-- Preferences and state/laps live in separate stopwatch_preferences.json and stopwatch_state.json files under the NVDA configuration's awqati folder. Alarm data and existing settings are independent. Update, disable or remove the add-on in NVDA's Add-on Store/manager and restart; data files are retained. Pause the stopwatch to stop measuring.
-
-Task 1.1 is closed following owner acceptance. Task 2.1 is closed following the owner's final practical acceptance of dev8. Unperformed independent live tests remain documented; no retroactive test success is claimed. Countdown timers are outside this task.
-
-
-### Stopwatch corrections in dev8
-
-Success messages are: Stopwatch started; Stopwatch paused; Stopwatch resumed; Stopwatch reset. Recording announces the completed lap number and duration, such as “A new lap has been created. Lap 3 completed in 1 minute, 15 seconds.”, without its cumulative total. Saved totals remain in the lap list and copied results.
-
-Press NVDA+Windows+Shift+J once for the current unfinished lap: elapsed time minus the last saved lap total, or all elapsed time before the first lap. Paused time is excluded. Press twice for the last recorded lap. Queries never change saved results. Before starting or after resetting, the current-lap query reports that the stopwatch has not started. The separate last-lap command remains assignable.
-
-The owner accepted dev7 tone quality and shortcut responsiveness. The owner subsequently accepted all dev8 functions, sounds, messages and lap behavior, closing task 2.1. Dev9 changes only the opening shortcut and its command description; automated tests do not imply independent live keyboard, braille or sleep tests.
-
-
-## Multiple countdown timers — development build 5.0.0-dev10
-
-Open Awqati settings, choose Clock, then Time tools, then Timers. Choose New countdown timer, enter an optional name and hours/minutes/seconds, then Start timer now. Repeat to run several timers together. The maximum duration is 999:59:59; zero is rejected. Select Save as a reusable timer for a saved preset; quick timers also remain in the current list until deleted.
-
-Select a timer before using Start or resume, Pause, Restart, Cancel timer, Edit, Delete, Stop timer alert, or Test sound. Restarting a running or paused timer and deleting a timer require confirmation. Cancel a cycle before editing it. Escape closes the window while counting continues. Selection uses stable identities when the nearest running timer changes.
-
-Defaults are sound and speech, once. Choose a custom PCM WAV up to 30 seconds, or use 1–100 total alerts (default three) at intervals of 5, 10, 15, 30, 60, 120, or 300 seconds (default 30). Repetition controls leave the Tab order when Once is selected. Stop timer alert cancels sound and pending repetitions while retaining Finished state. The new three-note sound is a draft awaiting owner listening approval.
-
-Counting includes sleep and ignores Windows clock and timezone changes during the session. Timers are atomically saved in awqati/countdown_timers.json on transitions rather than every second. Running timers include time while NVDA was closed using a UTC reference; changing the civil clock while NVDA is closed can affect restoration. Late expiry or a late repeat has a ten-minute grace period, without a catch-up burst. Previously reserved attempts and their remaining repetitions do not replay on restart.
-
-The global automatic-alert switch suppresses expiry output without stopping countdowns. Timers bypass quiet hours by default, with an independent opt-in per timer. Shared presentation prioritizes prayer alerts and personal alarms before timers, and timers before clock alerts. A higher-priority interruption defers the timer name as speech in the central queue.
-
-Seven customizable commands have no default gestures: open timers, announce selected timer, start/pause/resume selected timer, restart selected timer, stop selected timer alert, announce active count, and announce nearest completion. Existing alarm and stopwatch gestures are unchanged. This development build still requires live NVDA installation, keyboard, speech and braille checks, and owner approval of behavior and sound.
-
-
-## Countdown audio follow-up — 5.0.0-dev11
-
-Default stopwatch and countdown sine tones are louder and higher, with all approved rhythms, note durations and gaps retained. Personal alarm/prayer sounds and Windows/NVDA volume preferences are unchanged. Countdown start, pause, resume, restart and cancel now play short non-blocking confirmations followed by named speech. Expiry action and custom WAV choices remain independent.
-
-The per-timer Play clock ticking checkbox is off by default, including for older definitions. Only the selected running timer with this option enabled alternates tick/tock once a second. Pausing, expiry, cancellation, deletion or selecting an ineligible timer stops it. Higher-priority alerts and previews silence ticking; it resumes afterward when the selected timer remains eligible. Other timers continue independently without overlapping ticks. There is no per-click thread, disk write, focus change or periodic speech. One persistent worker caches the two small sounds, and delayed slots are skipped without a catch-up burst.
-
-Closing the manager retains selection and ticking during the session. After NVDA restarts, preferences are restored; select a running timer to hear ticking. Cancel an active cycle before editing its options, following the existing editing policy. Final listening and live keyboard/braille acceptance still require owner testing.
-
-
-## Time tools in Clock settings — 5.0.0-dev12
-
-In dev13, Tab announces the native timer list as “Timers list”. Navigate its
-items with Up/Down as before. The owner accepted the dev12 organization.
-World clock is the fourth option, following Alarms, Timers and Stopwatch.
-
-The Time tools selector follows all existing Clock controls. Its options are Alarms, Timers, Stopwatch and World clock. The chosen tool appears immediately beneath the selector; focus stays on the selector. Tab enters its controls and Shift+Tab returns. Hidden tools leave keyboard navigation. Views keep their selections and input while switching tools or settings sections. The last tool is remembered for this NVDA session without a new stored setting.
-
-## World clock — 5.0.0-dev13
-
-In dev14, the city context menu includes Edit name. Select a city and press the Applications key or Shift+F10. Choose Edit name. The dialog contains City name, Country name, Save, Cancel, and Restore original names, in that order. Both fields start with the current display values; either can be changed independently. Names must contain 1–160 characters after trimming outer spaces, without control or format characters. Invalid input stays in the open dialog for correction. Restore original names previews the reference names for the current interface language; Save applies them, while Cancel or Escape discards unsaved edits.
-
-Custom names appear in selected rows, time queries and messages about that city. Arabic and English overrides are independent and survive closing settings, restarting NVDA, updating the add-on or city data, and reordering. The reference catalog, stable geographical identity, timezone, DST rules and time calculations are unchanged. Deleting a selected city removes its user display overrides only. Dev14 also corrects the key-handler exception that prevented normal arrow navigation, including in an empty list; row text is cached outside accessibility callbacks. The owner accepted dev14 navigation and custom names; acceptance of dev15 update behavior remains open.
-
-Open Awqati settings with NVDA+Alt+A, choose Clock, then World clock in Time tools.
-Selected cities is a single-selection list. Up/Down reads each city's current
-time, weekday and difference from the computer's Windows local time, including
-half-hour and 45-minute differences. The prayer location is independent.
-The list updates without periodic speech or focus changes.
-
-Choose Add city. Search for a city in Arabic or English, or browse Available
-cities immediately in alphabetical order. Search accepts partial names and
-common Arabic hamza/spacing differences. Choose Add; the dialog stays open for
-more additions. Duplicate cities are rejected. Escape or Close closes it.
-
-In Selected cities, Ctrl+Up/Ctrl+Down moves the selected city, and Delete asks
-for confirmation. Shift+F10, the Applications key or right-click opens Move up,
-Move down and Delete city. Ordering is saved immediately and survives restarting
-NVDA and upgrading. Cancel in settings does not undo city operations.
-
-Press NVDA+Ctrl+F12 once to announce the first city's time, twice for the second city's time, and three times for the third city's time. Further presses repeat the third city's information. Queries are immediate; NVDA handles speech interruption without an extra cancellation from Awqati or an add-on timer.
-Empty or shorter lists have explicit messages.
-The query never changes selection or saves settings, and requires no network.
-
-Times use bundled IANA 2026f rules, including daylight-saving changes, and your
-existing civil clock display preferences. A few inhabited islands or regions
-represent their distinct rules. Urumqi is explicitly labeled Xinjiang local time;
-Beijing represents China's national time. No IANA technical IDs appear in city lists.
-
-Update data manually checks the signed data channel. Downloads, validation and
-activation run in the background. A failed connection or invalid update preserves
-local data, selected order and both-language custom names. The published channel
-is the independent world-clock-data branch in the official Awqati repository,
-accessed through GitHub's public HTTPS contents API with the installed trust key.
-It updates actual IANA rules and replaces the world timezone provider and its
-cache as one version; no NVDA restart is needed. Diagnostics include catalog,
-IANA and CLDR versions.
-
-Since dev15, Update data automatically is checked by default beside the manual
-button. One persisted weekly deadline is scheduled at least one minute after
-startup; a recent successful check prevents an early request. There is no
-continuously polling timer. Disabling the checkbox stops automatic checks while
-manual Update data remains available regardless of the schedule. Failures stay
-silent, preserve local data and focus, record diagnostics, and retry after one
-hour, six hours, one day, then one week. No-change checks are silent. A real
-installed update is announced after important Awqati alerts using queued speech.
-Last successful check and last actual data update are stored separately. Manual
-checks distinguish current data, successful update, network failure, invalid
-data, and an incompatible minimum Awqati version. Only one worker can run.
-
-The separate Alarms and Timers section and launch buttons have been removed. NVDA+Alt+F8 opens the embedded alarms, NVDA+Ctrl+J opens the embedded stopwatch, and the existing customizable countdown opening command opens embedded timers. All other commands and gestures remain unchanged. Alarm and timer editors retain every existing option in their normal dialogs.
-
-Switching or closing settings does not stop operations or change ticking selection. Tool actions and editor saves remain immediate and independent of Apply/Cancel in NVDA settings. Other Clock settings retain normal Apply/OK/Cancel behavior. The main settings buttons replace the separate manager Close button. Owner acceptance of earlier behavior and dev14 world-clock navigation/naming is recorded. The new dev15 update behavior awaits owner acceptance.
-
-## Current shortcut map — 5.0.0-dev18
-
-All commands remain available in NVDA Input gestures under Awqati. Existing personal bindings follow NVDA’s usual precedence and are not overwritten. NVDA+F12 still overlaps NVDA’s native time/date command by the owner’s decision. Windows means the Windows logo key. The seven timer defaults are enabled in dev18.
-
-| Default gesture | Function |
-| --- | --- |
-| NVDA+alt+a | Open Awqati settings. |
-| NVDA+f11 | Press once to announce current time details, twice to announce the previous time, or three times to announce today's prayer times. |
-| NVDA+Ctrl+shift+f11 | Toggle all automatic alerts. |
-| NVDA+f12 | Press once to announce the time, twice to announce the date, or three times to announce daily information. |
-| NVDA+shift+f12 | Repeat the last spoken alert. |
-| NVDA+alt+f12 | Announce alert status. |
-| NVDA+g | Press once to announce Ghurubi time, twice to announce the Qibla direction, or three times to announce the assigned location. |
-| NVDA+h | Press once to announce the Lunar Hijri date, twice to announce the Saudi Solar Hijri date, or three times to announce the Arabian calendar summary. |
-| NVDA+shift+h | Press once to announce the Afghan Solar Hijri date or twice to announce the Persian Solar Hijri date. |
-| NVDA+Ctrl+h | Press once to announce astronomical daily information, twice to announce Arabian calendar daily information, or three times to open the daily information window. |
-| NVDA+shift+p | Verify today's prayer times online. |
-| NVDA+alt+p | Open today's prayer times window. |
-| NVDA+shift+f11 | Toggle recurring dhikr. |
-| NVDA+j | Start, pause or resume the stopwatch according to its current state. |
-| NVDA+shift+j | Record a new stopwatch lap. |
-| NVDA+Windows+shift+j | Press once to announce the current lap duration, or twice to announce the last recorded lap. |
-| NVDA+Ctrl+j | Open the stopwatch window. |
-| NVDA+Ctrl+shift+j | Reset stopwatch with confirmation. |
-| NVDA+Windows+j | Press once to announce stopwatch elapsed time, or twice to announce its status and lap count. |
-| NVDA+alt+f8 | Open personal alarms. |
-| NVDA+f8 | Press once to announce the next personal alarm, twice for the enabled alarm count, or three times to stop the current alarm. |
-| NVDA+shift+f8 | Snooze the current personal alarm. |
-| NVDA+Ctrl+f12 | Press once to announce the first city's time, twice for the second city's time, and three times for the third city's time. |
-| NVDA+Y | Press once to announce the selected timer's name and remaining time, twice to announce its state and the number of timers. |
-| NVDA+Shift+Y | Start, pause or resume the selected timer. |
-| NVDA+Alt+Y | Open timers. |
-| NVDA+Ctrl+Y | Silence one currently ringing timer and announce its name, regardless of selection. |
-| NVDA+Ctrl+Shift+Y | Restart the selected timer from its original duration after confirmation. |
-| NVDA+Windows+Y | Select the next timer and announce its name and remaining time. |
-| NVDA+Windows+Shift+Y | Select the previous timer and announce its name and remaining time. |
-
-Available without a default binding:
-
-- Announce the Gregorian date. (`gregorianDate`).
-- Toggle the primary calendar between Lunar Hijri and Gregorian. (`togglePrimaryCalendar`).
-- Announce Zawali time. (`zawaliTime`).
-- Toggle dhikr alerts. (`toggleDhikrAlerts`).
-- Toggle prayer-time alerts. (`togglePrayerAlerts`).
-- Toggle the automatic clock alert. (`toggleClockAlert`).
-- Toggle quiet hours. (`toggleQuietHours`).
-- Announce number of active countdown timers. (`countdownCount`).
-- Announce countdown timer nearest to completion. (`countdownNearest`).
-- Copy stopwatch results. (`stopwatchCopy`).
-- Announce stopwatch status. (`stopwatchStatus`).
-- Announce stopwatch lap count. (`stopwatchCount`).
-- Record stopwatch lap. (`stopwatchLap`).
-- Start, pause or resume stopwatch. (`stopwatchToggle`).
-- Announce last stopwatch lap. (`stopwatchLastLap`).
-- Stop the current personal alarm. (`stopPersonalAlarm`).
-- Copy diagnostic information. (`diagnostics`).
-- Check for data updates. (`dataUpdates`).
-
-Closing the window retains selection for the NVDA session. Navigation wraps in current list order without changing timer states. The second press reports all timers, including saved and finished timers. Every restart requires confirmation, defaulting to No. With no timer ringing, the command reports this. Count and nearest commands remain assignable. Existing personal gesture overrides retain NVDA precedence.

@@ -37,7 +37,7 @@ from .settings_sections import (
 from .sound_staging import (
 	SoundPreparationCancelled, SoundStagingSession, collect_sound_reference_values,
 )
-from .ui import LocationControls, _context_or_raise, _parse_clock
+from .ui import LocationControls, _context_or_raise, _parse_clock, choose_custom_calculation_method
 
 
 addonHandler.initTranslation()
@@ -773,12 +773,19 @@ class AwqatiSettingsPanel(SettingsPanel):
 			return False
 		try:
 			candidate = self._candidate_from_controls()
+			if not choose_custom_calculation_method(self, candidate):
+				self._validated_candidate = None
+				return False
 			self._settings.validate(candidate)
 		except SettingsValidationError as error:
 			self._show_validation_error(error)
 			self._validated_candidate = None
 			return False
 		self._validated_candidate = candidate
+		self._draft.settings.prayer.calculation_method = candidate.prayer.calculation_method
+		if hasattr(self, "_prayer_method_choice"):
+			self._prayer_method_choice.SetSelection(tuple(CalculationMethod).index(candidate.prayer.calculation_method))
+			self._update_effective_method(BundledCalculationMethodRepository())
 		return True
 
 	def _show_validation_error(self, error: SettingsValidationError) -> None:
@@ -830,10 +837,13 @@ class AwqatiSettingsPanel(SettingsPanel):
 		candidate = self._validated_candidate
 		if candidate is None:
 			candidate = self._candidate_from_controls()
+			if not choose_custom_calculation_method(self, candidate):
+				raise ValueError("Calculation method selection cancelled")
 			self._settings.validate(candidate)
 		draft_settings = self._draft.settings
 		draft_settings.location = candidate.location
 		draft_settings.general = deepcopy(candidate.general)
+		draft_settings.prayer.calculation_method = candidate.prayer.calculation_method
 		commit = None
 		try:
 			commit = self._sound_staging.begin_commit(collect_sound_reference_values(candidate))

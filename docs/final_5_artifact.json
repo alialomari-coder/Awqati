@@ -1,0 +1,62 @@
+{
+  "build": "5.0.0-dev19",
+  "date": "2026-11-03",
+  "package": "C:\\Users\\alial\\Awqati\\dist\\awqati-5.0.0-dev19.nvda-addon",
+  "sha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb",
+  "bytes": 14474410,
+  "zipIntegrity": true,
+  "sourceFilesMatched": 1601,
+  "defaultGesturesUnchangedFromApprovedDev18": true,
+  "defaultGestureCount": 30,
+  "gateCases": 1174,
+  "gateSkipped": 3,
+  "nativeSkippedCasesRunSeparately": true,
+  "live": [
+    {
+      "language": "ar",
+      "phase": "install4",
+      "checks": 2
+    },
+    {
+      "language": "ar",
+      "phase": "upgrade",
+      "checks": 4
+    },
+    {
+      "language": "ar",
+      "phase": "current",
+      "checks": 45
+    },
+    {
+      "language": "ar",
+      "phase": "custom-auto",
+      "checks": 8
+    },
+    {
+      "language": "en",
+      "phase": "install4",
+      "checks": 2
+    },
+    {
+      "language": "en",
+      "phase": "upgrade",
+      "checks": 4
+    },
+    {
+      "language": "en",
+      "phase": "current",
+      "checks": 45
+    },
+    {
+      "language": "en",
+      "phase": "custom-auto",
+      "checks": 8
+    }
+  ],
+  "manualKeyboardTestCompleted": false,
+  "audibleListeningCompleted": false,
+  "physicalBrailleTestCompleted": false,
+  "officialReleasePublished": false,
+  "googleDriveUpload": false,
+  "releaseReadiness": "pending independent manual verification"
+}

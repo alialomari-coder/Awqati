@@ -1,0 +1,21 @@
+{
+  "phase": "custom-auto",
+  "language": "en",
+  "nvdaVersion": "2026.3",
+  "checks": [
+    "Private desktop confirmed",
+    "Current packaged plugin initialized after upgrade",
+    "Candidate manifest version loaded",
+    "Affected older settings prompt at startup with no guessed selection",
+    "Startup cancellation leaves stored bytes unchanged",
+    "Startup explicit method saved to runtime",
+    "Startup explicit choice saved to disk",
+    "Prayer calculation works after startup repair"
+  ],
+  "passed": true,
+  "scope": "Real isolated NVDA and official installer APIs; programmatic wx interaction, no physical keys or human listening.",
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-en-r_j6bt1q",
+  "packageSha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb",
+  "errorHeadersInLog": []
+}

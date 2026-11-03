@@ -1,0 +1,12 @@
+test_empty_one_and_two_city_lists_have_localized_messages (test_world_clock_gestures.WorldGestureTests.test_empty_one_and_two_city_lists_have_localized_messages) ... ok
+test_native_nvda_engine_reaches_production_world_clock_script (test_world_clock_gestures.WorldGestureTests.test_native_nvda_engine_reaches_production_world_clock_script) ... ok
+test_new_gesture_is_unique_and_all_previous_gestures_are_preserved (test_world_clock_gestures.WorldGestureTests.test_new_gesture_is_unique_and_all_previous_gestures_are_preserved) ... ok
+test_reordered_cities_are_queried_in_user_order (test_world_clock_gestures.WorldGestureTests.test_reordered_cities_are_queried_in_user_order) ... ok
+test_script_contains_no_scheduler_or_timeout_and_other_scripts_are_unchanged (test_world_clock_gestures.WorldGestureTests.test_script_contains_no_scheduler_or_timeout_and_other_scripts_are_unchanged) ... ok
+test_shutdown_and_fourth_press_have_no_extra_speech_or_pending_actions (test_world_clock_gestures.WorldGestureTests.test_shutdown_and_fourth_press_have_no_extra_speech_or_pending_actions) ... ok
+test_single_double_triple_only_announce_the_requested_city_in_both_languages (test_world_clock_gestures.WorldGestureTests.test_single_double_triple_only_announce_the_requested_city_in_both_languages) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.679s
+
+OK

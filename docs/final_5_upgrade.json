@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "stablePackageSha256": "938c99ea08346c94d944325eaa5646144041e6abcfcea4d3cf85a8122abb1baa",
+  "syntheticDataOnly": true,
+  "loadDoesNotWrite": true,
+  "allPersistedSettingsPreserved": true,
+  "stableCanReadSavedSettings": true,
+  "scope": "Actual 4.0 serializer -> current load/save -> actual 4.0 reader. Not an installer or live NVDA upgrade test."
+}

@@ -1,0 +1,137 @@
+{
+  "version": "2026.3",
+  "language": "en",
+  "scope": "Private desktop, synthetic InputManager events, real wx/synth/audio; no physical keys or human listening.",
+  "checks": [
+    "private desktop confirmed inside NVDA",
+    "saved custom timer shortcut remains active",
+    "load keyboard layout 00000409",
+    "live timer binding NVDA+y",
+    "first query immediately submits one message",
+    "first query names selection",
+    "live timer binding NVDA+y",
+    "native second press reports selection state and total two timers",
+    "live timer binding NVDA+windows+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+windows+shift+y",
+    "navigation selects intended timer",
+    "navigation preserves running state",
+    "navigation preserves other state",
+    "live timer binding NVDA+shift+y",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "restart displayed confirmation",
+    "toggle state paused",
+    "live timer binding NVDA+control+shift+y",
+    "second restart displayed confirmation",
+    "toggle state running",
+    "accepted restart uses original duration",
+    "live timer binding NVDA+alt+y",
+    "Alt Y opens embedded timer view",
+    "native list has localized accessible name",
+    "closing settings retains selected timer",
+    "all seven commands appear in Input Gestures mappings",
+    "live timer binding NVDA+control+y",
+    "localized no-ring response"
+  ],
+  "messages": [
+    {
+      "at_ns": 312115563022600,
+      "text": "Reading. Remaining: 10 minutes."
+    },
+    {
+      "at_ns": 312115704864000,
+      "text": "Reading, Running. Timers: 2."
+    },
+    {
+      "at_ns": 312116486194000,
+      "text": "Other. Remaining: 20 minutes."
+    },
+    {
+      "at_ns": 312117272334300,
+      "text": "Reading. Remaining: 9 minutes, 58 seconds."
+    },
+    {
+      "at_ns": 312118343325200,
+      "text": "Timer Reading paused."
+    },
+    {
+      "at_ns": 312119907489700,
+      "text": "Timer Reading restarted."
+    },
+    {
+      "at_ns": 312121843620900,
+      "text": "There is no ringing timer currently."
+    },
+    {
+      "at_ns": 312122652104700,
+      "text": "The countdown change could not be saved or is not valid for its current state."
+    }
+  ],
+  "handlerCalls": [
+    {
+      "key": "NVDA+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+windows+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+windows+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+shift+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+alt+y",
+      "layout": "00000409"
+    },
+    {
+      "key": "NVDA+control+y",
+      "layout": "00000409"
+    }
+  ],
+  "passed": false,
+  "inputLayout": "00000409",
+  "ringDiagnostics": [
+    {
+      "state": {
+        "state": "finished",
+        "remaining": 0,
+        "deadline": null,
+        "finished": 312115792331800,
+        "next": 312115792331800,
+        "cycle": "1dce2a155e094c8e9b13fb8c197aa65f",
+        "attempt": 0,
+        "ack": false
+      },
+      "scopeEnabled": true,
+      "current": "None",
+      "queued": []
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-9j2232f3\\scratchpad\\globalPlugins\\dev18Acceptance.py\", line 109, in step\n    if self.index==9:self.prepare_ring()\n                     ~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-9j2232f3\\scratchpad\\globalPlugins\\dev18Acceptance.py\", line 194, in prepare_ring\n    self.require(runtime.presenter.current is not None,'real timer audio presentation active')\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-9j2232f3\\scratchpad\\globalPlugins\\dev18Acceptance.py\", line 41, in require\n    if not condition:raise RuntimeError(label)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: real timer audio presentation active\n",
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\dev18-live-en-9j2232f3",
+  "packageSha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb",
+  "errorHeadersInLog": [
+    "ERROR - external:globalPlugins.awqati.nvda_adapter.plugin (20:01:13.242) - MainThread (7676):"
+  ]
+}

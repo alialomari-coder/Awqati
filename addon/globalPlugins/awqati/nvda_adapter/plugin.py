@@ -50,7 +50,7 @@ from .settings_panel import AwqatiSettingsPanel
 from .settings_sections import supported_language
 from .text_dialog import SelectableTextDialog
 from .task53_actions import Task53Actions
-from .ui import FirstRunLocationDialog, NvdaUiContext, configure
+from .ui import FirstRunLocationDialog, NvdaUiContext, configure, custom_calculation_method_required, choose_custom_calculation_method
 
 addonHandler.initTranslation()
 _: Callable[[str], str]
@@ -168,6 +168,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._monitor = compat.SystemEventMonitor(gui.mainFrame, self._on_resume, self._on_time_changed)
 		if first_run_location_required(settings.runtime_settings):
 			wx.CallAfter(self._show_first_run)
+		elif custom_calculation_method_required(settings.runtime_settings):
+			wx.CallAfter(self._show_custom_method_setup)
 
 	@staticmethod
 	def _language() -> str:
@@ -200,6 +202,23 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		dialog = FirstRunLocationDialog(gui.mainFrame)
 		try: dialog.ShowModal()
 		finally: dialog.Destroy()
+
+	def _show_custom_method_setup(self) -> None:
+		"""Repair an older custom/AUTO preference only with an explicit choice."""
+		if self._terminated or self._context is None:
+			return
+		draft = self._context.settings.open_draft()
+		try:
+			if not custom_calculation_method_required(draft.settings):
+				return
+			if choose_custom_calculation_method(gui.mainFrame, draft.settings):
+				try:
+					self._context.settings.apply(draft)
+				except (SettingsRepositoryError, SettingsValidationError):
+					wx.MessageBox(_("The calculation method could not be saved. Your previous settings were preserved."),
+						_("Could not save settings"), wx.OK | wx.ICON_ERROR, gui.mainFrame)
+		finally:
+			draft.discard()
 
 	def _on_resume(self, event=None) -> None:
 		if self._runtime: self._runtime.resume()

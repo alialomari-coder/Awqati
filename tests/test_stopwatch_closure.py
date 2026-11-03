@@ -15,6 +15,22 @@ class StopwatchClosureTests(unittest.TestCase):
         previous = subprocess.check_output(['git', 'show', '10d4548:' + PLUGIN.relative_to(ROOT).as_posix()], cwd=ROOT).decode('utf-8')
         old = ast.parse(previous)
         new = ast.parse(PLUGIN.read_text(encoding='utf-8'))
+        # Dev19's approved custom-location repair changes composition only;
+        # keep the full historical stopwatch comparison after removing that
+        # precise startup branch, helper and its two imports.
+        cls = next(node for node in new.body if isinstance(node, ast.ClassDef))
+        cls.body = [node for node in cls.body if not (isinstance(node, ast.FunctionDef)
+                    and node.name == '_show_custom_method_setup')]
+        for node in ast.walk(new):
+            if isinstance(node, ast.ImportFrom) and node.module == 'ui':
+                node.names = [name for name in node.names if name.name not in
+                              ('custom_calculation_method_required', 'choose_custom_calculation_method')]
+            if (isinstance(node, ast.If) and isinstance(node.test, ast.Call)
+                    and isinstance(node.test.func, ast.Name) and node.test.func.id == 'first_run_location_required'):
+                self.assertEqual(len(node.orelse), 1)
+                branch = node.orelse[0]
+                self.assertEqual(branch.test.func.id, 'custom_calculation_method_required')
+                node.orelse = []
         from multipress_history import restore_dev17_plugin
         new = restore_dev17_plugin(new)
         for tree in (old, new):

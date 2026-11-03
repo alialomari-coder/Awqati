@@ -4,6 +4,7 @@ Does not switch desktops, terminate the owner's NVDA or change personal data.
 The scratchpad probe runs inside each test process and exits it normally.
 """
 import ctypes
+import argparse
 from ctypes import wintypes
 import hashlib
 import json
@@ -62,12 +63,19 @@ def personal_hashes():
     return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None for p in paths}
 
 def run():
-    languages=sys.argv[1:] or ['ar','en']
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('languages',nargs='*')
+    parser.add_argument('--package',type=Path,default=ROOT/'dist/awqati-5.0.0-dev18.nvda-addon')
+    parser.add_argument('--report-prefix',default='countdown_dev18')
+    args=parser.parse_args()
+    if not args.report_prefix.replace('_','').replace('-','').isalnum():
+        raise ValueError('Report prefix must contain letters, digits, underscores or hyphens')
+    languages=args.languages or ['ar','en']
     if not languages or any(value not in ('ar','en') for value in languages):
         raise ValueError('Optional arguments must be ar and/or en')
     initial=personal_hashes()
     owner_pids=nvda_pids()
-    package=ROOT/'dist/awqati-5.0.0-dev18.nvda-addon'
+    package=args.package.resolve()
     desktop_api=ctypes.WinDLL('user32',use_last_error=True)
     desktop_api.CreateDesktopW.argtypes=[wintypes.LPCWSTR,ctypes.c_void_p,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p]
     desktop_api.CreateDesktopW.restype=wintypes.HANDLE
@@ -126,7 +134,7 @@ def run():
             result['profile']=str(profile);result['packageSha256']=hashlib.sha256(package.read_bytes()).hexdigest()
             log=(profile/'nvda.log').read_text('utf8',errors='replace')
             result['errorHeadersInLog']=[line for line in log.splitlines() if line.startswith('ERROR -')]
-            target=ROOT/f'docs/countdown_dev18_live_{language}.json'
+            target=ROOT/f'docs/{args.report_prefix}_live_{language}.json'
             target.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
             results.append(result)
             print(language,'passed' if result['passed'] else 'FAILED',len(result['checks']),'checks',flush=True)
@@ -135,7 +143,7 @@ def run():
             desktop_api.CloseDesktop(desktop)
     unchanged=initial==personal_hashes()
     owner_running=owner_pids <= nvda_pids()
-    (ROOT/'docs/countdown_dev18_user_state.json').write_text(json.dumps({'personalConfigurationUnchanged':unchanged,
+    (ROOT/f'docs/{args.report_prefix}_user_state.json').write_text(json.dumps({'personalConfigurationUnchanged':unchanged,
         'filesChecked':len(initial),'activeDesktopNeverSwitched':True,'personalNVDAProcessPreserved':owner_running,
         'nativeDesktopPreflightVerified':True},indent=2)+'\n',encoding='utf8')
     if not unchanged:raise RuntimeError('Personal NVDA data hashes changed during test')

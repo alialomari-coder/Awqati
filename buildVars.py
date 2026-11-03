@@ -3,18 +3,8 @@
 addon_info = {
 	"addon_name": "awqati",
 	"addon_summary": "Awqati",
-	"addon_description": (
-		"This add-on provides prayer times, as well as sunrise, midnight, and the last third of the night. "
-		"It also provides a clock with Zawali and Ghurubi time, and five calendars: the Gregorian calendar, "
-		"the lunar Hijri calendar, and three solar Hijri calendars. In addition, it provides daily astronomical "
-		"information and other information derived from the Arabian calendar about the Talaa periods, seasons, "
-		"and the Suhail year.\n\n"
-		"It also provides alerts for daily Wird and adhkar, and guides the user toward the Qibla direction.\n\n"
-		"The add-on also supports quiet hours and lets the user enable or disable prayer-time alerts and alerts "
-		"before and after those times.\n\n"
-		"The add-on currently supports Arabic and English."
-	),
-	"addon_version": "5.0.0-dev18",
+	"addon_description": 'Awqati provides prayer times, along with sunrise, midnight and the start of the last third of the night; a clock with Zawali and Ghurubi time; and five calendars: Gregorian, Lunar Hijri and three Solar Hijri calendars. It also provides daily astronomical information and information from the traditional Arabian calendar, including Talaa periods, seasons and the Suhail year.\n\nThe add-on offers reminders for daily Wird and adhkar, information about the Qibla direction, quiet hours, and control over prayer-time alerts and alerts before and after those times.\n\nIt includes four time management tools: alarms, a stopwatch, countdown timers and a world clock, with dedicated keyboard shortcuts for controlling them and checking their status.\n\nThe add-on supports Arabic and English.',
+	"addon_version": "5.0.0-dev19",
 	"addon_changelog": "Complete rebuild of the add-on formerly known as Prayer Times, with offline prayer times, two clocks, five calendars, Qibla, astronomy, the Arabian calendar, alerts, adhkar, diagnostics, and optional manual network services.",
 	"addon_author": "ali alomari <alialomary@gmail.com>",
 	"addon_url": "https://github.com/alialomari-coder/Awqati",

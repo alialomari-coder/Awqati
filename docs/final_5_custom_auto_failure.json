@@ -1,0 +1,24 @@
+{
+  "phase": "current",
+  "language": "ar",
+  "nvdaVersion": "2026.3",
+  "checks": [
+    "Private desktop confirmed",
+    "Current packaged plugin initialized after upgrade",
+    "Candidate manifest version loaded",
+    "All stable settings preserved by NVDA upgrade startup",
+    "Unrelated user data preserved",
+    "Calendar produces localized date: GREGORIAN",
+    "Calendar produces localized date: HIJRI_UMM_AL_QURA",
+    "Calendar produces localized date: SAUDI_SOLAR_HIJRI",
+    "Calendar produces localized date: PERSIAN_SOLAR_HIJRI",
+    "Calendar produces localized date: AFGHAN_SOLAR_HIJRI"
+  ],
+  "passed": false,
+  "scope": "Real isolated NVDA and official installer APIs; programmatic wx interaction, no physical keys or human listening.",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\scratchpad\\globalPlugins\\finalReview.py\", line 71, in start\n    self.require(bool(content.clock_text(identity, lang)), 'Clock produces localized time: '+identity.value)\n                      ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\nvda_adapter\\commands.py\", line 45, in clock_text\n    return self.preview.clock_text(self._settings(), identity, language)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\application\\settings_preview.py\", line 39, in clock_text\n    reading = self.clock.read(location)\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\application\\clock_service.py\", line 32, in read\n    return self.read_at(location, self._clock.now())\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\application\\clock_service.py\", line 40, in read_at\n    today_maghrib = self._maghrib(today, location)\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\application\\clock_service.py\", line 49, in _maghrib\n    request = self._request_factory(local_date, location)\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\nvda_adapter\\plugin.py\", line 112, in request\n    return PrayerCalculationRequest(day, location.latitude, location.longitude, location.timezone_id,\n    \ts.prayer.calculation_method, s.prayer.asr_method, s.prayer.high_latitude_rule,\n    \tcountry_code=s.location.country_code, corrections=PrayerCorrections(**{\n    \t\tname.value: s.prayer.corrections_minutes[PrayerEventName(name.value)] for name in PrayerName}))\n  File \"<string>\", line 13, in __init__\n  File \"C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07\\addons\\awqati\\globalPlugins\\awqati\\domain\\prayer.py\", line 145, in __post_init__\n    raise ValueError(\"AUTO calculation requires an explicit country code\")\nValueError: AUTO calculation requires an explicit country code\n",
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-6cwu9o07",
+  "packageSha256": "29f04ac11b94fab3f68a7846624364e01b317cc60995df2d980f6448182e2772",
+  "errorHeadersInLog": []
+}

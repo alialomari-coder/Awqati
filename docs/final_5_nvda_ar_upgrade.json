@@ -1,0 +1,17 @@
+{
+  "phase": "upgrade",
+  "language": "ar",
+  "nvdaVersion": "2026.3",
+  "checks": [
+    "Private desktop confirmed",
+    "Actual 4.0.0 plugin initialized",
+    "Published stable version loaded",
+    "Official AddonBundle install succeeds"
+  ],
+  "passed": true,
+  "scope": "Real isolated NVDA and official installer APIs; programmatic wx interaction, no physical keys or human listening.",
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-ar-8ij0_fow",
+  "packageSha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb",
+  "errorHeadersInLog": []
+}

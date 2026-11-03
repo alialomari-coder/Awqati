@@ -1,0 +1,233 @@
+{
+  "phase": "current",
+  "language": "en",
+  "nvdaVersion": "2026.3",
+  "checks": [
+    "Private desktop confirmed",
+    "Current packaged plugin initialized after upgrade",
+    "Candidate manifest version loaded",
+    "All stable settings preserved by NVDA upgrade startup",
+    "Unrelated user data preserved",
+    "Calendar produces localized date: GREGORIAN",
+    "Calendar produces localized date: HIJRI_UMM_AL_QURA",
+    "Calendar produces localized date: SAUDI_SOLAR_HIJRI",
+    "Calendar produces localized date: PERSIAN_SOLAR_HIJRI",
+    "Calendar produces localized date: AFGHAN_SOLAR_HIJRI",
+    "Clock produces localized time: zawali",
+    "Clock produces localized time: ghurubi",
+    "Content available: daily_info_text",
+    "Content available: scientific_info_text",
+    "Content available: arabian_short",
+    "Content available: arabian_detailed",
+    "Content available: qibla_text",
+    "Eight daily prayer and night times produced",
+    "Native method dialog has no guessed selection",
+    "Native method dialog cancellation returns without saving",
+    "Cancellation preserves all settings",
+    "Native method dialog has no guessed selection",
+    "Native method dialog accepts explicit method",
+    "Explicit Makkah selection retained",
+    "Custom location Ghurubi calculation works after explicit choice",
+    "Real daily-information text dialog opens",
+    "Information text is read-only",
+    "One NVDA settings dialog",
+    "Awqati settings category active",
+    "Tool selected: alarms",
+    "Selected tool visible: alarms",
+    "Other tool views hidden: alarms",
+    "Tool selected: timers",
+    "Selected tool visible: timers",
+    "Other tool views hidden: timers",
+    "Tool selected: stopwatch",
+    "Selected tool visible: stopwatch",
+    "Other tool views hidden: stopwatch",
+    "Tool selected: world_clock",
+    "Selected tool visible: world_clock",
+    "Other tool views hidden: world_clock",
+    "Settings Apply cancelled without an explicit method",
+    "Cancelled Apply preserves stored bytes",
+    "Settings validation accepts explicit method",
+    "Settings Apply commits chosen method"
+  ],
+  "passed": true,
+  "scope": "Real isolated NVDA and official installer APIs; programmatic wx interaction, no physical keys or human listening.",
+  "dailyInformation": "Today is the 42nd day of autumn, with 48 days and 3 hours remaining. Winter begins at the December solstice on December 21 at 11:50 PM local time.\nDaylight lasts 11 hours and 11 minutes, and night lasts 12 hours and 50 minutes. Daylight is about 1 minute shorter than yesterday. Sunrise was at 6:01 AM, and sunset was at 5:12 PM.\nThe Moon is in its waning crescent phase, approximately 24 days old, and 30.2 percent illuminated.\nThe next new moon is on November 9, and the next full moon is on November 24.",
+  "tools": [
+    {
+      "identity": "alarms",
+      "selectorName": "Time tools",
+      "children": [
+        {
+          "class": "ListBox",
+          "name": "Saved personal alarms"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        }
+      ]
+    },
+    {
+      "identity": "timers",
+      "selectorName": "Time tools",
+      "children": [
+        {
+          "class": "ListCtrl",
+          "name": "Timers list"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        }
+      ]
+    },
+    {
+      "identity": "stopwatch",
+      "selectorName": "Time tools",
+      "children": [
+        {
+          "class": "StaticText",
+          "name": "Elapsed time"
+        },
+        {
+          "class": "StaticText",
+          "name": "staticText"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "StaticText",
+          "name": "staticText"
+        },
+        {
+          "class": "ListCtrl",
+          "name": "Recorded laps"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "StaticText",
+          "name": "staticText"
+        },
+        {
+          "class": "Choice",
+          "name": "Confirmation sounds"
+        },
+        {
+          "class": "StaticText",
+          "name": "staticText"
+        },
+        {
+          "class": "Choice",
+          "name": "Preview tone"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        }
+      ]
+    },
+    {
+      "identity": "world_clock",
+      "selectorName": "Time tools",
+      "children": [
+        {
+          "class": "SelectedCityList",
+          "name": "Selected cities"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "Button",
+          "name": "button"
+        },
+        {
+          "class": "CheckBox",
+          "name": "Update data automatically"
+        }
+      ]
+    }
+  ],
+  "processExitCode": 0,
+  "profile": "C:\\Users\\alial\\Awqati\\development_baseline\\final5-live-en-r_j6bt1q",
+  "packageSha256": "261ea9d8d965c0ba780dab5e38f1ade0efab714f65a85b6132aa285c01c462cb",
+  "errorHeadersInLog": []
+}
