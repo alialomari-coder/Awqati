@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-03",
+  "userApproval": "Explicit approval to upload the prepared archive in the follow-up message",
+  "studyCommit": "f251146",
+  "archive": "delivery-local/multi-press-audit-20261103.zip",
+  "sizeBytes": 227576,
+  "sha256": "6d72239e7f9a9e8008e83bdd6cd9d05159add208e2f636e6b5b78f397c0ea87f",
+  "destinationFolderId": "1xYHh4gJ8kAdRXf875CYU2oa--7vAVCGY",
+  "driveFileId": "1jdzfrxUr59HfQgWWCtsUuzEQOPJ1QpB5",
+  "driveUrl": "https://drive.google.com/file/d/1jdzfrxUr59HfQgWWCtsUuzEQOPJ1QpB5/view?usp=drivesdk",
+  "cloudUploadVerified": true,
+  "verification": "Downloaded raw uploaded archive through the Google Drive connector, calculated SHA-256 locally, compared with original, checked ZIP integrity and all seven manifest entries",
+  "archiveSha256Matched": true,
+  "manifestEntriesVerified": 7,
+  "zipIntegrityVerified": true,
+  "archiveUnchangedAfterApproval": true,
+  "snapshotNote": "The archive contains the original pre-approval report, STATUS and manifest. Their pending-upload statements describe the earlier snapshot and are superseded by this receipt and the local STATUS completion entry. The approved archive was not repackaged.",
+  "operationalChanges": false,
+  "publishedRelease": false
+}
