@@ -46,7 +46,7 @@ class PrayerAlertProducer:
 				key = f"prayer:{reference.name.value}:{at.isoformat()}:{kind.value}"
 				metadata = {"event_name": reference.name.value, "event_kind": reference.kind.value,
 					"duration_minutes": minutes, "prayer_at": Instant(at)}
-				if kind is AlertEventType.IQAMA_PRE_ALERT:
+				if kind in (AlertEventType.IQAMA_PRE_ALERT, AlertEventType.IQAMA_TIME):
 					metadata["reference_kind"] = "userEstimatedIqama"
 				else:
 					metadata["reference_kind"] = "prayerTimeline"
@@ -67,6 +67,10 @@ class PrayerAlertProducer:
 				assert config.iqama is not None
 				rule = IqamaRule(config.iqama.delay_minutes, config.iqama.alert_before_minutes)
 				# Existing IqamaRule receives UTC so its duration arithmetic is elapsed time.
+				iqama_at = rule.iqama_at(at)
+				if iqama_at is not None:
+					add(AlertEventType.IQAMA_TIME, iqama_at, config.iqama.at_time_alert,
+						"alert.prayer.iqamaAt", iqama_at)
 				when = rule.alert_at(at)
 				if when is not None:
 					add(AlertEventType.IQAMA_PRE_ALERT, when, config.iqama.alert,

@@ -54,11 +54,11 @@ class AlarmsTests(unittest.TestCase):
         for h, m in (("", ""), ("24", "0"), ("0", "60"), ("-1", "0"), ("1.5", "2")):
             with self.subTest(h=h, m=m):
                 self.assertEqual("time", validate_alarm_fields(h, m, (6,)))
-        self.assertEqual("days", validate_alarm_fields("0", "0", ()))
-        self.assertEqual("timeAndDays", validate_alarm_fields("", "", ()))
+        self.assertIsNone(validate_alarm_fields("0", "0", ()))
+        self.assertEqual("time", validate_alarm_fields("", "", ()))
 
     def test_definition_rejects_invalid_values(self):
-        for options in (dict(hour=True), dict(hour=24), dict(minute=-1), dict(weekdays=()), dict(weekdays=(8,)),
+        for options in (dict(hour=True), dict(hour=24), dict(minute=-1), dict(weekdays=(8,)),
                 dict(duration=35), dict(snooze_minutes=7), dict(snooze_limit=0), dict(enabled=1),
                 dict(sound_ref="sounds/alarms/../bad.wav"), dict(action=AlertAction.SILENT)):
             with self.subTest(options=options), self.assertRaises(ValueError):
@@ -427,7 +427,9 @@ class AudioLoopTests(unittest.TestCase):
                 player = Player()
                 players.append(player)
                 return player
-            service = AudioService(SoundFileService(root / "user", root), player_factory=factory,
+            files = SoundFileService(root / "user", root)
+            files.default_for_context = lambda identity: path  # Synthetic WAV isolates the loop contract.
+            service = AudioService(files, player_factory=factory,
                 dispatch=lambda callback, *args: callback(*args), frames_per_chunk=257)
             event = AlertEvent("alarm", T.PERSONAL_ALARM, Instant(datetime.now(timezone.utc)),
                 action=AlertAction.SOUND, metadata={"duration": 1})
@@ -438,13 +440,12 @@ class AudioLoopTests(unittest.TestCase):
             self.assertEqual(bytes(range(256)) * 31 + bytes(range(64)), players[0].data)
             self.assertEqual(1, players[0].idles)
 
-    def test_bundled_sound_is_approved_derivative_with_original_samples_preserved(self):
-        with wave.open(str(ROOT / "data_sources/personal_alarm/alarm.original.wav"), "rb") as original:
-            original.setpos(44100)
-            expected = original.readframes(original.getnframes() - 44100)
-        with wave.open(str(ROOT / "addon/globalPlugins/awqati/sounds/alarms/alarm.wav"), "rb") as derived:
-            self.assertEqual((2, 2, 44100, 485100), (derived.getnchannels(), derived.getsampwidth(), derived.getframerate(), derived.getnframes()))
-            self.assertEqual(expected, derived.readframes(derived.getnframes()))
+    def test_bundled_alarm_uses_current_official_library(self):
+        files = SoundFileService(Path(), ROOT / 'addon/globalPlugins/awqati')
+        path = files.default_for_context('personal.alarms')
+        self.assertEqual(path.suffix, '.mp3')
+        self.assertIn('official', path.parts)
+        self.assertFalse((files.addon_root/'sounds/alarms/alarm.wav').exists())
 
     def test_custom_sound_fallback_notice_once_and_preview(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -460,7 +461,9 @@ class AudioLoopTests(unittest.TestCase):
                 def stop(self): pass
                 def close(self): pass
             notices = []
-            service = AudioService(SoundFileService(root / "user", root), player_factory=lambda *args: Player(),
+            files = SoundFileService(root / "user", root)
+            files.default_for_context = lambda identity: path  # A known WAV fallback for this transport test.
+            service = AudioService(files, player_factory=lambda *args: Player(),
                 dispatch=lambda callback, *args: callback(*args), diagnostic=lambda error: None,
                 on_fallback=lambda: notices.append(True))
             event = AlertEvent("alarm", T.PERSONAL_ALARM, Instant(datetime.now(timezone.utc)),

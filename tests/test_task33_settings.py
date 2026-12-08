@@ -27,9 +27,9 @@ class Task33SettingsContractTests(unittest.TestCase):
 	def setUp(self) -> None:
 		self.settings = default_settings()
 
-	def test_sections_are_ordered_and_prayer_is_always_first(self) -> None:
+	def test_sections_are_ordered_and_general_is_always_first(self) -> None:
 		self.assertEqual(SECTION_ORDER, (
-			SettingsSection.PRAYER, SettingsSection.CLOCK,
+			SettingsSection.GENERAL, SettingsSection.PRAYER, SettingsSection.CLOCK,
 			SettingsSection.DATE, SettingsSection.WEATHER,
 			SettingsSection.ADHKAR,
 		))

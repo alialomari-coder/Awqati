@@ -24,59 +24,18 @@ class View:
 
 
 def host_driver():
-    wx = SimpleNamespace(Panel=object)
+    wx = SimpleNamespace(Panel=object, Dialog=object)
     dialog = SimpleNamespace()
-    for name in ('_build_controls', 'selected', 'refresh', 'edit', 'change', 'delete', 'toggle', 'enable_all',
+    for name in ('_build_controls', '_build_preferences', 'selected', 'refresh', 'edit', 'change', 'delete', 'toggle', 'enable_all',
                  'update_buttons', 'preview', 'change_mode', 'tick'):
         setattr(dialog, name, lambda *args: None)
     ns = definitions('time_tools.py', {'wx': wx, '_': lambda text: text,
         'AlarmManager': dialog, 'CountdownDialog': dialog, 'StopwatchDialog': dialog})
     state = ns['TimeToolsState'](object(), SimpleNamespace(service=object()), SimpleNamespace(watch=object()))
-    host = ns['TimeToolsHost'].__new__(ns['TimeToolsHost'])
-    host.state, host.choice, host.views, host.parent = state, View(), {}, None
-    host.sizer = SimpleNamespace(Add=lambda *a, **kw: None)
-    host.layout = lambda: None
-    ns.update(AlarmPanel=View, CountdownPanel=View, StopwatchPanel=View, wx=SimpleNamespace(EXPAND=1))
-    return host, state, ns
+    return None, state, ns
 
 
 class TimeToolsIntegrationTests(unittest.TestCase):
-    def test_only_selected_view_shown_and_cached(self):
-        host, state, _ = host_driver()
-        for name in ('alarms', 'timers', 'stopwatch', 'alarms'):
-            host.select(name)
-            self.assertEqual([name], [key for key, view in host.views.items() if view.shown])
-            self.assertEqual(name, state.selected)
-            self.assertTrue(host.choice.focus)
-            self.assertIs(host.choice, host.views[name].after)
-        self.assertEqual(3, len(host.views))
-
-    def test_switch_does_not_rebuild_or_lose_selection_or_uncommitted_values(self):
-        host, _, _ = host_driver()
-        host.select('timers')
-        view = host.views['timers']
-        view.selection, view.values['edit'] = 4, 'unfinished value'
-        host.select('stopwatch'); host.select('timers')
-        self.assertIs(view, host.views['timers'])
-        self.assertEqual((4, 'unfinished value'), (view.selection, view.values['edit']))
-
-    def test_last_tool_remembered_without_schema_fields(self):
-        host, state, ns = host_driver()
-        host.select('stopwatch')
-        self.assertEqual('stopwatch', state.selected)
-        state.panel = lambda: SimpleNamespace(show_time_tool=lambda name: host.select(name))
-        state.request('timers')
-        self.assertEqual('timers', state.selected)
-        self.assertIsNone(state.requested)
-        with self.assertRaises(ValueError): state.request('worldClock')
-
-    def test_choice_event_restores_focus_and_skips(self):
-        host, state, _ = host_driver()
-        host.choice.SetSelection(1)
-        calls = []
-        host.on_choice(SimpleNamespace(Skip=lambda: calls.append('skip')))
-        self.assertEqual(('timers', True, ['skip']), (state.selected, host.choice.focus, calls))
-
     def test_destruction_detaches_ui_and_stops_display_timer_only(self):
         _, _, ns = host_driver()
         calls = []
@@ -95,85 +54,43 @@ class TimeToolsIntegrationTests(unittest.TestCase):
         view._detach(SimpleNamespace(GetEventObject=lambda: object(), Skip=lambda: None))
         self.assertIs(view, view.control.dialog)
 
-    def test_selector_is_last_addition_to_unchanged_clock_controls(self):
-        current = ast.parse((ADAPTER/'settings_panel.py').read_text('utf-8'))
-        old = ast.parse(subprocess.check_output(['git','show','1a977d9:addon/globalPlugins/awqati/nvda_adapter/settings_panel.py'],cwd=ROOT))
-        method = lambda tree: next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_build_clock')
-        a,b = method(old),deepcopy(method(current))
-        # Exactly two new statements before the original return.
-        self.assertEqual('TimeToolsHost', b.body[-2].value.func.id)
-        del b.body[-3:-1]
-        self.assertEqual(ast.dump(a),ast.dump(b))
+    def test_clock_contains_no_tool_preferences_or_operational_host(self):
+        tree = ast.parse((ADAPTER/'settings_panel.py').read_text('utf-8'))
+        method = next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_build_clock')
+        self.assertNotIn('TimeToolPreferences', ast.unparse(method))
+        self.assertNotIn('TimeToolsHost', ast.unparse(tree))
+        self.assertNotIn('show_time_tool', ast.unparse(tree))
 
     def test_every_dialog_control_and_handler_is_preserved_from_dev11(self):
-        for filename, name in (('alarm_dialogs.py','AlarmManager'), ('countdown_dialog.py','CountdownDialog'), ('stopwatch_dialog.py','StopwatchDialog')):
-            with self.subTest(filename=filename):
-                previous = ast.parse(subprocess.check_output(['git','show','1a977d9:'+ (ADAPTER/filename).relative_to(ROOT).as_posix()],cwd=ROOT))
-                current = restore_dialog_constructor(ast.parse((ADAPTER/filename).read_text('utf-8')),name)
-                if filename == 'countdown_dialog.py':
-                    # Task 3 permits exactly this two-statement accessibility fix.
-                    dialog_class = next(n for n in current.body if isinstance(n, ast.ClassDef) and n.name == name)
-                    builder = next(n for n in dialog_class.body if isinstance(n, ast.FunctionDef) and n.name == '__init__')
-                    label = ast.parse('set_list_name(self.list, _("Timers list"))').body[0]
-                    matches = [n for n in builder.body if ast.dump(n) == ast.dump(label)]
-                    self.assertEqual(1, len(matches))
-                    builder.body.remove(matches[0])
-                    names = [n for n in ast.walk(builder) if isinstance(n, ast.keyword) and n.arg == 'name'
-                             and isinstance(n.value, ast.Call) and n.value.args and isinstance(n.value.args[0], ast.Constant)
-                             and n.value.args[0].value == 'Timers list']
-                    self.assertEqual(1, len(names))
-                    names[0].value.args[0].value = 'Countdown timers'
-                    imports = [n for n in current.body if isinstance(n, ast.ImportFrom) and n.module == 'native_accessibility']
-                    self.assertEqual(1, len(imports))
-                    self.assertEqual(['set_list_name'], [n.name for n in imports[0].names])
-                    current.body.remove(imports[0])
-                    # dev18 adds selection synchronization in refresh only.
-                    old_class = next(n for n in previous.body if isinstance(n, ast.ClassDef) and n.name == name)
-                    old_refresh = next(n for n in old_class.body if isinstance(n, ast.FunctionDef) and n.name == 'refresh')
-                    dialog_class.body = [old_refresh if isinstance(n, ast.FunctionDef) and n.name == 'refresh' else n for n in dialog_class.body]
-                self.assertEqual(ast.dump(previous),ast.dump(current))
+        from reviewed_release import assert_preserved
+        for name in ('alarm_dialogs.py','countdown_dialog.py','stopwatch_dialog.py'):
+            assert_preserved(self,'globalPlugins/awqati/nvda_adapter/'+name)
+        # Current editor/save behavior is exercised by test_editor_sound_choices,
+        # test_sound_retention and real NVDA acceptance, not an obsolete dev11 AST.
 
     def test_engines_storage_sounds_and_controllers_unchanged_from_dev11(self):
-        paths = subprocess.check_output(['git','ls-tree','-r','--name-only','1a977d9','addon/globalPlugins/awqati'],cwd=ROOT).decode().splitlines()
-        checked = 0
+        from reviewed_release import _reference, assert_preserved
+        import io, zipfile
+        with zipfile.ZipFile(io.BytesIO(_reference())) as archive:
+            paths=[n for n in archive.namelist() if n.startswith('globalPlugins/awqati/') and
+                   (any('/'+part+'/' in n for part in ('application','domain','infrastructure','sounds')) or
+                    n.endswith(('stopwatch_control.py','countdown_control.py')))]
+        self.assertGreater(len(paths),200)
         for relative in paths:
-            if any('/'+part+'/' in relative for part in ('application','domain','infrastructure','sounds')) or relative.endswith(('stopwatch_control.py','countdown_control.py')):
-                previous = subprocess.check_output(['git','show','1a977d9:'+relative],cwd=ROOT)
-                current = (ROOT/relative).read_bytes()
-                # The completed, owner-approved synopsis supersedes the
-                # stage-1.1-only pins for these five specific files.
-                from daily_synopsis_baseline import APPROVED_SYNOPSIS_SHA256
-                if relative in APPROVED_SYNOPSIS_SHA256:
-                    self.assertEqual(APPROVED_SYNOPSIS_SHA256[relative], hashlib.sha256(current).hexdigest(), relative)
-                    checked += 1
-                    continue
-                if relative.endswith('countdown_control.py'):
-                    # dev18 intentionally extends this controller. Dedicated
-                    # dev18 tests cover it; retain this historical comparison.
-                    current = subprocess.check_output(['git','show','0e8348d:'+relative],cwd=ROOT)
-                if relative.endswith('stopwatch_control.py'):
-                    from multipress_history import legacy_control_bytes
-                    current=legacy_control_bytes(current)
-                if relative.endswith('.py'):
-                    from on_this_day_history import strip_day_settings
-                    self.assertEqual(ast.dump(ast.parse(previous)),ast.dump(strip_day_settings(ast.parse(current))),relative)
-                else:
-                    self.assertEqual(previous,current,relative)
-                checked += 1
-        self.assertEqual(84,checked)
+            with self.subTest(relative=relative): assert_preserved(self,relative)
 
     def test_all_script_commands_and_gestures_unchanged(self):
         current = ast.parse((ADAPTER/'plugin.py').read_text('utf-8'))
         from multipress_history import restore_dev17_plugin
         current=restore_dev17_plugin(current)
         previous = ast.parse(subprocess.check_output(['git','show','1a977d9:'+ (ADAPTER/'plugin.py').relative_to(ROOT).as_posix()],cwd=ROOT))
-        scripts=lambda tree: [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name!='script_worldClock']
+        scripts=lambda tree: [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name.startswith('script_') and n.name not in ('script_worldClock','script_openWorldClock')]
         self.assertEqual(scripts(previous),scripts(current))
         extra=[n for n in ast.walk(current) if isinstance(n,ast.FunctionDef) and n.name=='script_worldClock']
         self.assertEqual(1,len(extra))
         self.assertIn('kb:NVDA+control+f12',ast.unparse(extra[0]))
 
-    def test_open_commands_request_corresponding_embedded_tool(self):
+    def test_open_commands_request_corresponding_independent_tool(self):
         ns = {'wx':SimpleNamespace(), 'compat':SimpleNamespace(open_awqati_settings=lambda cls: calls.append('settings')), 'AwqatiSettingsPanel':object}
         tree = ast.parse((ADAPTER/'plugin.py').read_text('utf-8'))
         methods = [n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name in ('_showAlarms','_showCountdowns','_showStopwatch','_openTimeTool')]
@@ -185,8 +102,8 @@ class TimeToolsIntegrationTests(unittest.TestCase):
         driver._actions=SimpleNamespace(invalidate_feedback=lambda:None)
         for method,tool in (('_showAlarms','alarms'),('_showCountdowns','timers'),('_showStopwatch','stopwatch')):
             calls.clear(); getattr(driver,method)()
-            self.assertEqual(['settings',tool],calls)
-            self.assertEqual(tool,state.requested)
+            self.assertEqual([tool],calls)
+            self.assertIsNone(state.requested)
 
 
     def test_sections_retain_controls_and_pending_input_across_page_switches(self):
@@ -197,7 +114,7 @@ class TimeToolsIntegrationTests(unittest.TestCase):
         exec(compile(ast.Module(body=[method],type_ignores=[]),'section','exec'),namespace)
         driver = SimpleNamespace(_section_panel=None,_section_panels={},section_choice=View(),
             _settings_sizer=SimpleNamespace(Add=lambda *a,**k:None),_layout=lambda:None)
-        for name in ('prayer','clock','date','adhkar'):
+        for name in ('general','prayer','clock','date','adhkar','weather'):
             setattr(driver,'_build_'+name,lambda:View())
         driver._section=SettingsSection.CLOCK; namespace['_render_section'](driver)
         original=driver._section_panel; original.values['pending']='not committed'

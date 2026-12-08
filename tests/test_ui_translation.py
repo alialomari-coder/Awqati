@@ -25,7 +25,8 @@ class UiTranslationTests(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
 		cls.catalog = extract_catalog()
-		package = ROOT / "dist" / ("awqati-" + buildVars.addon_info["addon_version"] + ".nvda-addon")
+		from artifact_under_test import package_path
+		package = package_path(ROOT, buildVars.addon_info["addon_version"])
 		with zipfile.ZipFile(package) as archive:
 			cls.names = archive.namelist()
 			cls.ar = gettext.GNUTranslations(io.BytesIO(archive.read("locale/ar/LC_MESSAGES/nvda.mo")))
@@ -64,8 +65,9 @@ class UiTranslationTests(unittest.TestCase):
 	def test_shipped_arabic_has_source_compiled_and_manifest_resources(self):
 		for name in ("locale/ar/LC_MESSAGES/nvda.po", "locale/ar/LC_MESSAGES/nvda.mo", "locale/ar/manifest.ini"):
 			self.assertIn(name, self.names)
-		self.assertIn('summary = "أوقاتي"', self.manifest_ar)
-		self.assertIn('summary = "Awqati"', self.manifest)
+		from test_manifest_metadata_822 import EXPECTED_SUMMARY_AR, EXPECTED_SUMMARY_EN
+		self.assertIn('summary = "' + EXPECTED_SUMMARY_AR + '"', self.manifest_ar)
+		self.assertIn('summary = "' + EXPECTED_SUMMARY_EN + '"', self.manifest)
 		self.assertFalse(any(name.startswith("babel/") for name in self.names))
 
 
@@ -113,7 +115,7 @@ class UiTranslationTests(unittest.TestCase):
 			if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id.endswith("_LABELS"):
 				maps[node.targets[0].id] = eval(compile(ast.Expression(node.value), "labels", "eval"), namespace)
 		self.assertEqual(len(maps), 8)
-		self.assertEqual([self.ar.gettext(value) for value in maps["SECTION_LABELS"].values()], ["مواقيت الصلاة", "الساعة", "التقويم", "تنبيهات الأذكار"])
+		self.assertEqual([self.ar.gettext(value) for value in maps["SECTION_LABELS"].values()], ["عام", "مواقيت الصلاة", "الساعة", "التقويم", "تنبيهات الأذكار", "الطقس"])
 		for labels in maps.values():
 			keys_before = tuple(labels)
 			for translate in (self.ar.gettext, self.en.gettext):

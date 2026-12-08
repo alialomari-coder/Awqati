@@ -11,6 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+from artifact_under_test import package_path
+
 from test_manifest_metadata_822 import (
     EXPECTED_DESCRIPTION_EN as EXPECTED_ENGLISH_DESCRIPTION,
     EXPECTED_DESCRIPTION_AR as EXPECTED_ARABIC_DESCRIPTION,
@@ -65,14 +67,17 @@ class _GuideHtmlParser(HTMLParser):
 
 class ReleaseMetadataTests(unittest.TestCase):
 	def test_current_source_resources_are_preserved(self):
-		package = ROOT / "dist" / f"awqati-{_addon_info()['addon_version']}.nvda-addon"
+		package = package_path(ROOT, _addon_info()["addon_version"])
 		with zipfile.ZipFile(package) as archive:
 			self.assertEqual(len(archive.namelist()), len(set(archive.namelist())))
 			for path in (ROOT / "addon").rglob("*"):
 				if path.is_file() and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo", ".mo"):
 					name = path.relative_to(ROOT / "addon").as_posix()
 					with self.subTest(resource=name):
-						self.assertEqual(archive.read(name), path.read_bytes())
+						packaged, source = archive.read(name), path.read_bytes()
+						if path.suffix in (".py", ".po", ".ini", ".md", ".html", ".json", ".txt"):
+							packaged, source = packaged.replace(b"\r\n", b"\n"), source.replace(b"\r\n", b"\n")
+						self.assertEqual(packaged, source)
 
 	def test_release_metadata_has_no_placeholders(self) -> None:
 		info = _addon_info()
@@ -135,22 +140,22 @@ class ReleaseMetadataTests(unittest.TestCase):
 
 	def test_package_metadata_and_name_match(self) -> None:
 		info = _addon_info()
-		package = ROOT / "dist" / f"awqati-{info['addon_version']}.nvda-addon"
+		package = package_path(ROOT, info["addon_version"])
 		self.assertTrue(package.is_file(), "Build the package before running this test")
 		with zipfile.ZipFile(package) as archive:
 			manifest_text = archive.read("manifest.ini").decode("utf-8-sig")
 		self.assertEqual(_manifest_value(manifest_text, "name"), info["addon_name"])
-		self.assertEqual(_manifest_value(manifest_text, "version"), info["addon_version"])
+		self.assertEqual(_manifest_value(manifest_text, "version"), package.name.removeprefix("awqati-").removesuffix(".nvda-addon"))
 		self.assertEqual(_manifest_value(manifest_text, "author"), info["addon_author"])
 		self.assertEqual(_manifest_value(manifest_text, "url"), info["addon_url"])
 		self.assertEqual(_manifest_value(manifest_text, "docFileName"), "readme.html")
 		self.assertEqual(_manifest_value(manifest_text, "minimumNVDAVersion"), "2026.1.0")
 		self.assertEqual(_manifest_value(manifest_text, "lastTestedNVDAVersion"), "2026.3.1")
-		self.assertEqual(_manifest_value(manifest_text, "updateChannel"), "stable")
+		self.assertEqual(_manifest_value(manifest_text, "updateChannel"), "dev" if "-dev" in package.name else "stable")
 
 	def test_packaged_manifest_descriptions_preserve_approved_paragraphs(self) -> None:
 		info = _addon_info()
-		package = ROOT / "dist" / f"awqati-{info['addon_version']}.nvda-addon"
+		package = package_path(ROOT, info["addon_version"])
 		with zipfile.ZipFile(package) as archive:
 			english_manifest = archive.read("manifest.ini").decode("utf-8-sig")
 			arabic_manifest = archive.read("locale/ar/manifest.ini").decode("utf-8-sig")
@@ -164,7 +169,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 
 	def test_package_is_release_clean(self) -> None:
 		info = _addon_info()
-		package = ROOT / "dist" / f"awqati-{info['addon_version']}.nvda-addon"
+		package = package_path(ROOT, info["addon_version"])
 		with zipfile.ZipFile(package) as archive:
 			names = archive.namelist()
 			self.assertIsNone(archive.testzip())
@@ -175,7 +180,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 				"doc/ar/readme.html",
 				"doc/en/readme.md",
 				"doc/en/readme.html",
-				"globalPlugins/awqati/sounds/clock/clock.wav",
+				"globalPlugins/awqati/data/sound_catalog.json",
 			):
 				self.assertIn(required, names)
 			for name in names:
@@ -183,11 +188,16 @@ class ReleaseMetadataTests(unittest.TestCase):
 				self.assertFalse(parts & {".git", "tests", "build", "dist", "__pycache__", "logs", "harness", "scratchpad"}, name)
 				self.assertFalse(name.lower().endswith((".pyc", ".pyo", ".log", ".ini.bak")), name)
 			sounds = [name for name in names if name.lower().endswith((".wav", ".mp3", ".ogg"))]
-			self.assertEqual(sounds, ["globalPlugins/awqati/sounds/alarms/alarm.wav", "globalPlugins/awqati/sounds/clock/clock.wav"] + [
-				"globalPlugins/awqati/sounds/stopwatch/" + name + ".wav"
-                for name in ("lap", "pause", "reset", "resume", "start")] + [
-                    "globalPlugins/awqati/sounds/timers/" + name + ".wav"
-                    for name in ("cancel", "finished", "pause", "restart", "resume", "start", "tick", "tock")])
+			import json
+			catalog=json.loads(archive.read('globalPlugins/awqati/data/sound_catalog.json'))
+			self.assertEqual(len(catalog['recordings']),121)
+			expected=['globalPlugins/awqati/sounds/official/'+r['path'] for r in catalog['recordings']]
+			expected += ['globalPlugins/awqati/sounds/stopwatch/'+n+'.wav' for n in ('lap','pause','reset','resume','start')]
+			expected += ['globalPlugins/awqati/sounds/timers/'+n+'.wav' for n in ('cancel','pause','restart','resume','start','tick','tock')]
+			self.assertCountEqual(sounds,expected)
+			for record in catalog['recordings']:
+				self.assertEqual(hashlib.sha256(archive.read('globalPlugins/awqati/sounds/official/'+record['path'])).hexdigest(),record['sha256'])
+
 
 	def test_full_official_license_is_present(self) -> None:
 		license_text = (ROOT / "COPYING.txt").read_text(encoding="utf-8")

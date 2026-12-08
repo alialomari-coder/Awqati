@@ -59,7 +59,19 @@ class DomainNeutralityTests(unittest.TestCase):
 			arabic = [node.value for node in ast.walk(tree)
 				if isinstance(node, ast.Constant) and isinstance(node.value, str)
 				and any("\u0600" <= char <= "\u06ff" for char in node.value)]
-			self.assertEqual(arabic, [], path.name)
+			if path.name in ('official_sounds.py','sound_layout.py'):
+				# Approved recording names and display metadata, not logical identities.
+				from reviewed_release import assert_preserved
+				assert_preserved(self,'globalPlugins/awqati/domain/'+path.name)
+			elif path.name == "weather.py":
+				# Only the approved weather display labels supersede this old guard.
+				from weather_history import approved_bytes
+				baseline = ast.parse(approved_bytes("globalPlugins/awqati/domain/weather.py"))
+				expected = [n.value for n in ast.walk(baseline) if isinstance(n, ast.Constant)
+					and isinstance(n.value, str) and any("\u0600" <= c <= "\u06ff" for c in n.value)]
+				self.assertEqual(arabic, expected, path.name)
+			else:
+				self.assertEqual(arabic, [], path.name)
 
 	def test_default_wird_is_an_english_source_msgid_not_arabic_identity(self):
 		self.assertEqual(DEFAULT_DAILY_WIRD_TEXT, "Do not forget your daily Wird.")

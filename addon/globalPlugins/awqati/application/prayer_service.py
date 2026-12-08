@@ -28,7 +28,8 @@ class PrayerService:
 		if effective is CalculationMethod.AUTO:
 			assert request.country_code is not None
 			effective = self._methods.country_resolver.resolve(request.country_code)
-		if effective is CalculationMethod.MAKKAH and request.is_ramadan is None and self._lunar_calendar is not None:
+		if (effective is CalculationMethod.MAKKAH and request.isha_angle_override is None
+				and request.is_ramadan is None and self._lunar_calendar is not None):
 			lunar_date = self._lunar_calendar.from_gregorian(request.local_date)
 			request = replace(request, is_ramadan=lunar_date.month == 9)
 		return self._calculator.calculate(

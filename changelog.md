@@ -1,4 +1,103 @@
-# 8.2.3 — 22 نوفمبر 2026 — إصدار رسمي مستقر
+## الإصدار 8.5.0 — ديسمبر 2026
+
+### تطوير النظام الصوتي
+
+- إضافة مكتبة صوتية مدمجة بتسجيلات متنوعة للأذان والإقامة بأصوات مؤذنين متعددين، وأصوات للتنبيهات والأذكار والمؤثرات الصوتية.
+- إتاحة اختيار الأصوات وتجربتها، والاختيار الافتراضي التلقائي، واستيراد ملفات WAV وMP3 الشخصية إلى جانب الأصوات المضمنة.
+- توحيد إدارة الأصوات وعرض أسمائها بالعربية والإنجليزية، مع حفظ جميع الملفات المضافة بنجاح واستقلال الاختيارات والتراجع عند فشل الحفظ.
+- تكامل قوائم الأصوات مع الصلاة والإقامة والساعة والأذكار والمنبهات والمؤقتات، مع بقاء حد صوت المؤقت 30 ثانية.
+- إضافة أمر «إيقاف الصوت الجاري» دون اختصار افتراضي، ويمكن تعيينه من «إيماءات الإدخال». يوقف أصوات أوقاتي الجارية، ومنها الأذان والمعاينات وتكتكة المؤقت؛ ولا يوقف نطق NVDA أو يغيّر الإعدادات والتنبيهات القادمة.
+- إضافة تنبيه مستقل اختياري عند الإقامة للصلوات الخمس؛ الإعداد الافتراضي «كتم» ويظل تنبيه ما قبل الإقامة مستقلًا.
+
+### حساب مواقيت الصلاة
+
+- إضافة تخصيص اختياري مستقل لزاويتي الفجر والعشاء، مع تحذير قبل تفعيله والحفاظ على قيم طريقة الحساب عند تعطيله.
+- إصلاح تقريب الدقائق المحلية عند انتقالات التوقيت الصيفي باستخدام التقريب في التوقيت العالمي قبل التحويل إلى التوقيت المحلي.
+
+### إصلاحات إمكانية الوصول
+
+- تصحيح الاسم الذي يصل إلى قارئ الشاشة لقائمة المنبهات الشخصية المحفوظة.
+
+### التحقق والتوثيق
+
+- توسيع اختبارات الانحدار والتكامل والخدمات والأصوات، والتحقق من حسابات الفجر والعشاء بمراجع فلكية مستقلة ضمن المراجعات السابقة؛ هذه نتائج تحقق وليست تغييرًا جديدًا في المعادلات.
+- التحقق من الواجهات وعناصر التحكم بالعربية والإنجليزية في NVDA، مع إبقاء حدود القبول التفاعلي والسمعي موثقة في تقارير المراجعة.
+- تحديث دليل المستخدم العربي والإنجليزي لشرح المكتبة الصوتية وتخصيص الأصوات وأمر الإيقاف، وتحديث بيانات الإصدار وسجل التغييرات.
+
+## Version 8.5.0 — December 2026
+
+### Sound system
+
+- Added a built-in library with varied Adhan and Iqama recordings by several muezzins, notification sounds, Dhikr sounds and sound effects.
+- Added sound selection and previews, Automatic default, and personal WAV and MP3 imports alongside bundled sounds.
+- Unified sound management and Arabic and English names, retaining all successfully added files, independent selections and rollback on save failure.
+- Integrated sound lists with prayer, Iqama, clock, Dhikr, alarms and timers, retaining the 30-second timer sound limit.
+- Added Stop current audio with no default shortcut; assign one in Input Gestures. It stops current Awqati audio, including Adhan, previews and timer ticking, without stopping NVDA speech or changing settings or future alerts.
+- Added independent optional at-Iqama alerts for all five prayers. Silent remains the default, and pre-Iqama alerts remain independent.
+
+### Prayer-time calculations
+
+- Added independent optional Fajr and Isha angle customization, with a warning before enabling it and the original calculation method values retained when disabled.
+- Fixed local minute rounding at daylight-saving transitions by rounding in UTC before converting to local time.
+
+### Accessibility fixes
+
+- Corrected the screen-reader name of the saved personal alarms list.
+
+### Verification and documentation
+
+- Expanded regression, integration, service and sound tests, and checked Fajr and Isha calculations against independent astronomical references in earlier reviews. These are verification results rather than new changes to the equations.
+- Checked interfaces and controls in Arabic and English with NVDA; interactive and listening acceptance limits remain recorded in the review reports.
+- Updated both user guides for the sound library, sound customization and stop command, together with release metadata and change history.
+
+# 8.2.14 — مرشح محلي للمراجعة النهائية
+
+- توحيد المكتبة الصوتية وقوائم الأصوات، بما فيها إعلانات دخول الصلاة والإقامة.
+- الحفاظ على استقلال زاويتي الفجر والعشاء والتحقق من عبور الشمس بمرجع فلكي مستقل.
+- تصحيح تقريب الدقائق عند الانتقال بين التوقيت الصيفي والتوقيت العادي.
+- تحديث تعليمات الأصوات بالعربية والإنجليزية.
+
+هذه حزمة مرشحة للمراجعة محليًا؛ يحدد تقرير التدقيق النهائي مدى جاهزيتها للنشر.
+
+# 8.2.10-dev20261201.1
+
+- قوائم أصوات أصلية للمنبهات الشخصية ومؤقتات العد التنازلي، مع حفظ جميع الملفات المضافة واستقلال الاختيارات والتراجع عند فشل الحفظ. حد الثلاثين ثانية للمؤقت محفوظ.
+
+# 8.2.9-dev20261201.2 — تصحيح الاحتفاظ بالأصوات المضافة
+
+تصحيح ضمن المهمة الثانية: تطبيق وموافق يثبتان جميع الملفات المضافة بنجاح، ويحفظان مرجع الصوت المحدد وحده للتنبيه. تبقى الملفات غير المحددة متاحة بعد إعادة فتح الإعدادات. إلغاء يهمل ما لم يطبق فقط، مع تراجع المجموعة كاملة عند فشل التثبيت أو حفظ الإعدادات. الحزمة السابقة محفوظة، ولا بدء للمهمة الثالثة.
+
+Correction: settings Apply/OK commit all successfully staged library additions independently of the chosen alert reference. Cancel discards only unapplied additions. Batch installation and settings persistence retain rollback behavior.
+
+# 8.2.9-dev20261201.1 — قوائم الأصوات، المهمة الثانية
+
+نسخة تجريبية مشتقة من 8.2.8. قائمة wx أصلية موحدة في مواضع الصوت الثلاثة والأربعين، إضافة إلى الوجهة الخاصة أو المشتركة، تجربة وإيقاف صريحان، وأسماء نطاقات مترجمة وحالة الملف غير المتاح. يستمر الحفظ والتراجع عبر طبقة المهمة الأولى. المنبهات الشخصية والمؤقتات مؤجلة للمهمة الثالثة. لا نشر ولا تثبيت شخصي.
+
+Trial derived from 8.2.8: native scoped sound dropdowns in all 43 settings outputs, explicit add/preview/stop controls, shared destinations, localized scope/resource labels, unavailable selection retention and transactional staging. Personal alarms and countdown dropdowns remain outside this task.
+
+# 8.2.7-dev20261201.1 (trial / تجريبي)
+
+- Added streaming MP3 decoding through Windows Media Foundation, retaining NVDA WavePlayer and WAV support in all existing custom sound selectors.
+- Added “Stop current audio” under Awqati input gestures, without a default gesture; stops only current Awqati audio and previews.
+- دعم MP3 عبر مكوّن Windows المدمج، مع استمرار WAV واختيار النوعين وتجربتهما في الخدمات الحالية.
+- إضافة أمر «إيقاف الصوت الجاري» ضمن إيماءات أوقاتي دون اختصار افتراضي، مع الحفاظ على تنبيه الإقامة المعتمد في 8.2.6.
+
+# 8.2.6-dev20261201.1 (trial / تجريبي)
+
+- Added independent opt-in alerts at the estimated Iqama for all five prayers, using the existing actions, WAV controls and scheduler policies. Existing users start with Silent.
+- إضافة التنبيه الاختياري عند الإقامة للصلوات الخمس بإجراءات التنبيه وعناصر WAV والمجدول الحالية؛ القيمة الافتراضية كتم.
+
+# 8.2.5
+
+- إعادة تنظيم إعدادات الإضافة في ستة أقسام: عام، مواقيت الصلاة، الساعة، التقويم، الطقس، وتنبيهات الأذكار.
+- إضافة تخصيص اختياري لزاويتي الفجر والعشاء، مع رسالة تحذيرية قبل تفعيله لحماية المستخدم.
+- المحافظة على الحسابات الأصلية لطريقة الحساب المحددة عند عدم تفعيل تخصيص الزوايا.
+
+- Reorganized the add-on settings into six sections: General, Prayer times, Clock, Calendar, Weather, and Dhikr alerts.
+- Added optional Fajr and Isha angle customization, with a warning before enabling it to protect the user.
+- Preserved the original calculations for the selected calculation method when angle customization is not enabled.
+
+# 8.2.3 — 22 نوفمبر 2026 — حزمة مرشحة للمراجعة
 
 - استكمال قائمة أوقاتي بسبعة عناصر وفق التنظيم المعتمد، مع إعادة استخدام النوافذ والخدمات الحالية.
 - الحفاظ على فصل المنبهات والمؤقتات وساعة الإيقاف والساعة العالمية في نوافذ مستقلة، وتحسينات المنبهات ذات المرة الواحدة وأيام التكرار المحفوظة.
@@ -6,8 +105,7 @@
 - إبقاء تقارير الطقس الثلاثة المنسقة في أسطر قابلة للتصفح والنسخ؛ التحديث في الإعدادات وأمر قابل لتخصيص اختصار.
 - ملكية مركزية للقائمة وإلغاء الأوامر المؤجلة عند الإنهاء ومنع التكرار، مع عزل أخطاء الخدمات.
 - تحديث المساعدة والترجمة العربية والإنجليزية؛ دون تغيير الحسابات أو الإعدادات والبيانات المحفوظة.
-- اعتمد مالك المشروع الحزمة للنشر الرسمي دون تغيير بصمتها.
-
+- لا نشر ولا تثبيت تلقائي؛ القبول العملي مطلوب قبل النشر.
 
 # 8.2.2 — 21 نوفمبر 2026
 

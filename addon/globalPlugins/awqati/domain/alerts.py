@@ -33,7 +33,8 @@ class AlertEventType(Enum):
 	LAST_THIRD = "lastThird"
 	PRAYER_PRE_ALERT = "prayerPreAlert"
 	IQAMA_PRE_ALERT = "iqamaPreAlert"
-	IQAMA = "iqamaPreAlert"  # Compatibility alias; no separate at-Iqama event.
+	IQAMA = "iqamaPreAlert"  # Preserve the legacy pre-Iqama alias.
+	IQAMA_TIME = "iqamaTime"
 	PRAYER_POST_ALERT = "prayerPostAlert"
 	CLOCK = "clock"
 	MORNING_ADHKAR = "morningAdhkar"
@@ -52,7 +53,7 @@ def priority_for(event_type: AlertEventType) -> AlertPriority:
 		return AlertPriority.PRAYER_TIME
 	if event_type in {AlertEventType.SUNRISE, AlertEventType.MIDNIGHT, AlertEventType.LAST_THIRD}:
 		return AlertPriority.SUNRISE_NIGHT
-	if event_type in {AlertEventType.PRAYER_PRE_ALERT, AlertEventType.IQAMA, AlertEventType.IQAMA_PRE_ALERT, AlertEventType.PRAYER_POST_ALERT}:
+	if event_type in {AlertEventType.PRAYER_PRE_ALERT, AlertEventType.IQAMA, AlertEventType.IQAMA_TIME, AlertEventType.IQAMA_PRE_ALERT, AlertEventType.PRAYER_POST_ALERT}:
 		return AlertPriority.PRAYER_PRE_IQAMA_POST
 	if event_type is AlertEventType.CLOCK:
 		return AlertPriority.CLOCK

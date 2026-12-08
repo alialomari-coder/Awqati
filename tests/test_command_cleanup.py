@@ -64,12 +64,12 @@ class CommandCleanupTests(unittest.TestCase):
                 collector = native_collector(version)
                 collector.addObj(obj)
                 names = {name for cls, name in collector.scriptInfo}
-                self.assertEqual(48, len(names))
+                self.assertEqual(51, len(names))
                 self.assertIn("openDateConverter", names)
                 self.assertFalse(names & DUPLICATE_COMMANDS.keys())
                 self.assertTrue({'stopwatchCount', 'countdownCount', 'gregorianDate', 'toggleDhikrAlerts',
                                  'stopPersonalAlarm', 'stopwatchCopy', 'countdownNearest'} <= names)
-                self.assertEqual(33, sum(bool(info.gestures) for info in collector.scriptInfo.values()))
+                self.assertEqual(34, sum(bool(info.gestures) for info in collector.scriptInfo.values()))
 
     def test_saved_aliases_stay_visible_editable_and_resolve_in_native_nvda(self):
         for version in ('2026.1', '2026.2', '2026.3'):
@@ -85,7 +85,7 @@ class CommandCleanupTests(unittest.TestCase):
                     info = collector.scriptInfo[type(obj), name]
                     self.assertTrue(info.displayName)
                     self.assertEqual(['kb:nvda+alt+shift+1'], info.gestures)
-                    self.assertEqual(49, len(collector.scriptInfo))
+                    self.assertEqual(52, len(collector.scriptInfo))
                     # Native resolution depends on the old name, not visibility.
                     source = (ROOT / f'development_baseline/multipress-audit/{version}/scriptHandler.py').read_text('utf8')
                     node = next(n for n in ast.parse(source).body

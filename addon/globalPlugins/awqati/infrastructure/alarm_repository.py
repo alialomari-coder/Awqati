@@ -19,7 +19,7 @@ class AlarmRepository:
             return {}, {}
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
-            if type(raw.get("version")) is not int or raw.get("version") != 1 or not isinstance(raw.get("alarms"), list) or not isinstance(raw.get("state"), dict):
+            if type(raw.get("version")) is not int or raw.get("version") not in (1, 2) or not isinstance(raw.get("alarms"), list) or not isinstance(raw.get("state"), dict):
                 raise ValueError("unsupported alarm file")
         except (OSError, ValueError, TypeError, AttributeError) as error:
             self.read_only = True
@@ -29,6 +29,8 @@ class AlarmRepository:
         for item in raw["alarms"]:
             try:
                 values = dict(item)
+                from ..domain.sound_layout import loaded_reference
+                values["sound_ref"] = loaded_reference(values.get("sound_ref"), "personal.alarms")
                 values["action"] = AlertAction(values["action"])
                 values["weekdays"] = tuple(values["weekdays"])
                 values["saved_weekdays"] = tuple(values.get("saved_weekdays", values["weekdays"]))
@@ -49,7 +51,7 @@ class AlarmRepository:
             row = asdict(alarm)
             row["action"] = alarm.action.value
             rows.append(row)
-        payload = json.dumps({"version": 1, "alarms": rows, "state": state}, ensure_ascii=False, indent=2) + "\n"
+        payload = json.dumps({"version": 2, "alarms": rows, "state": state}, ensure_ascii=False, indent=2) + "\n"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, name = tempfile.mkstemp(prefix=".alarms-", suffix=".tmp", dir=self.path.parent)
         try:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import fields, is_dataclass
-import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -12,7 +11,8 @@ from typing import Iterable, Mapping
 from uuid import uuid4
 
 from ..domain import SoundReference
-from ..infrastructure.audio_files import SOUND_CATEGORIES, SoundFileService, validate_wav
+from ..infrastructure.audio_files import SoundFileService, validate_audio, safe_reference_path
+from ..domain.sound_layout import context, validate_reference, valid_filename, user_directories, language_code
 
 
 _COPY_CHUNK_SIZE = 1024 * 1024
@@ -55,7 +55,7 @@ class SoundStagingSession:
 	"""Own temporary files until the surrounding settings draft is committed."""
 
 	def __init__(self, root: Path, file_service: SoundFileService | None = None) -> None:
-		self.root = Path(root)
+		self.root = Path(root).resolve()
 		self.files = file_service or SoundFileService(self.root, Path())
 		self._lock = threading.RLock()
 		self._io_lock = threading.Lock()
@@ -83,48 +83,56 @@ class SoundStagingSession:
 		with self._lock:
 			self._pending = max(0, self._pending - 1)
 
-	def prepare(self, source: Path, category: str) -> SoundReference:
-		"""Validate and stream a WAV into staging, or reference a safe in-place file."""
-		if category not in SOUND_CATEGORIES:
-			raise ValueError("unsupported sound category")
-		validate_wav(source)
+	def prepare(self, source: Path, identity: str, *, destination: str | None = None, language: str | None = None) -> SoundReference:
+		"""Validate an explicitly classified import; never migrate old folders."""
+		scope = context(identity)
+		directory = destination or scope.directory
+		if directory not in (*scope.directories, *user_directories(scope)):
+			raise ValueError("destination outside sound context")
+		if directory in scope.directories:
+			directory += '/' + language_code(language or self.files.language())
+		source = Path(source)
+		if not valid_filename(source.name):
+			raise ValueError("invalid Windows filename")
+		validate_audio(source, max_seconds=scope.max_seconds if scope else None)
 		if self._closed.is_set():
 			raise SoundPreparationCancelled()
 		with self._io_lock:
 			if self._closed.is_set():
 				raise SoundPreparationCancelled()
-			if self.files.is_inside_category(source, category):
-				return self.files.reference_for_existing(source)
-			with self._lock:
-				staging_dir = self._staging_dir / category
-			staging_dir.mkdir(parents=True, exist_ok=True)
-			temporary = staging_dir / f"{uuid4().hex}.wav"
-			digest = hashlib.sha256()
+			# Reuse an existing scoped/shared file without copying it.
 			try:
-				with Path(source).open("rb") as source_file, temporary.open("xb") as staged_file:
-					while True:
+				reference = self.files.reference_for_existing(source)
+				validate_reference(reference.value, scope.identity if scope else None)
+				if str(PurePosixPath(reference.value).parent) == "sounds/" + directory:
+					return reference
+			except ValueError:
+				pass
+			reference = SoundReference(PurePosixPath("sounds", directory, source.name).as_posix())
+			target = safe_reference_path(self.root, reference.value)
+			if target.exists():
+				if not target.is_file() or not same_content(source, target):
+					raise SoundNameConflict(source.name, target)
+				return reference
+			staging_dir = self._staging_dir / directory
+			staging_dir.mkdir(parents=True, exist_ok=True)
+			temporary = staging_dir / uuid4().hex
+			try:
+				with source.open("rb") as src, temporary.open("xb") as dst:
+					while chunk := src.read(_COPY_CHUNK_SIZE):
 						if self._closed.is_set():
 							raise SoundPreparationCancelled()
-						chunk = source_file.read(_COPY_CHUNK_SIZE)
-						if not chunk:
-							break
-						digest.update(chunk)
-						staged_file.write(chunk)
-				managed_name = f"awqati-managed-{digest.hexdigest()[:16]}-{Path(source).stem}.wav"
-				reference = SoundReference(PurePosixPath("sounds", category, managed_name).as_posix())
-				final_staged = staging_dir / managed_name
-				if final_staged.exists():
-					temporary.unlink()
-				else:
-					os.replace(temporary, final_staged)
-				validate_wav(final_staged)
+						dst.write(chunk)
+				# Keep the real name and extension even in staging.
+				staged = staging_dir / source.name
+				if staged.exists() and not same_content(temporary, staged):
+					raise SoundNameConflict(source.name, staged)
+				os.replace(temporary, staged)
+				validate_audio(staged, max_seconds=scope.max_seconds if scope else None)
+				if self._closed.is_set():
+					raise SoundPreparationCancelled()
 				with self._lock:
-					if self._closed.is_set():
-						raise SoundPreparationCancelled()
-					previous = self._staged.get(reference.value)
-					self._staged[reference.value] = final_staged
-				if previous is not None and previous != final_staged:
-					previous.unlink(missing_ok=True)
+					self._staged[reference.value] = staged
 				return reference
 			finally:
 				temporary.unlink(missing_ok=True)
@@ -137,10 +145,28 @@ class SoundStagingSession:
 		if staged is not None and staged.is_file():
 			return staged
 		from ..infrastructure.audio_files import safe_reference_path
-		return safe_reference_path(self.root, reference.value)
+		return self.files.path_for_reference(reference.value, validate=False)
 
-	def begin_commit(self, used_references: Iterable[str]) -> SoundCommit:
-		"""Move used staged files into place, retaining enough state to roll back."""
+	def pending_entries(self, identity):
+		"""Snapshot draft entries for one context; never create directories."""
+		with self._lock:
+			items = tuple(self._staged.items())
+		result = []
+		for reference, path in items:
+			try:
+				validate_reference(reference, identity)
+			except ValueError:
+				continue
+			result.append((reference, path))
+		return tuple(result)
+
+	def begin_commit(self, used_references: Iterable[str], *, include_all_prepared: bool = False) -> SoundCommit:
+		"""Install a reversible batch immediately before settings persistence.
+
+		Settings dropdowns own a library of additions, independent of the
+		selected alert reference. Other existing picker callers retain their
+		referenced-only policy unless they explicitly opt into this batch mode.
+		"""
 		if self.has_pending_work:
 			raise RuntimeError("sound preparation is still running")
 		commit = SoundCommit()
@@ -148,19 +174,34 @@ class SoundStagingSession:
 		with self._io_lock:
 			try:
 				for reference, staged in tuple(self._staged.items()):
-					if reference not in used or not staged.is_file():
+					if not include_all_prepared and reference not in used:
 						continue
-					target = self.root.joinpath(*PurePosixPath(reference).parts)
-					if target.is_file():
+					if not staged.is_file():
+						if include_all_prepared:
+							raise FileNotFoundError("prepared sound is missing: " + reference)
+						continue
+					target = safe_reference_path(self.root, reference)
+					if target.exists():
+						if not target.is_file() or not same_content(staged, target):
+							raise SoundNameConflict(target.name, target)
 						continue
 					missing: list[Path] = []
 					parent = target.parent
 					while parent != self.root and not parent.exists():
 						missing.append(parent)
 						parent = parent.parent
-					target.parent.mkdir(parents=True, exist_ok=True)
 					commit.created_directories.extend(reversed(missing))
-					os.replace(staged, target)
+					target.parent.mkdir(parents=True, exist_ok=True)
+					# Windows rename is atomic and refuses an existing destination,
+					# including on portable/FAT volumes without hard-link support.
+					try:
+						os.rename(staged, target) if os.name == "nt" else os.link(staged, target)
+					except FileExistsError:
+						if not same_content(staged, target):
+							raise SoundNameConflict(target.name, target)
+						continue
+					if os.name != "nt":
+						staged.unlink()
 					commit.moves.append((staged, target))
 				return commit
 			except Exception:
@@ -183,10 +224,10 @@ class SoundStagingSession:
 				pass
 
 	def complete(self, commit: SoundCommit, used_references: Iterable[str] | None = None) -> None:
-		"""Accept a commit and clean unused managed copies off the UI thread."""
+		"""Accept a batch and remove staging only; never delete final files."""
 		del commit
 		old_staging = self._rotate_staging()
-		self._cleanup_later(old_staging, None if used_references is None else set(used_references))
+		self._cleanup_later(old_staging)
 
 	def discard(self) -> None:
 		"""Cancel the session without making the UI wait for file deletion."""
@@ -212,8 +253,6 @@ class SoundStagingSession:
 	def _cleanup_worker(self, path: Path, used_references: set[str] | None) -> None:
 		with self._io_lock:
 			self._remove_tree(path)
-			if used_references is not None:
-				self.files.cleanup_unreferenced_managed(used_references)
 
 	def _remove_tree(self, path: Path) -> None:
 		shutil.rmtree(path, ignore_errors=True)
@@ -221,3 +260,23 @@ class SoundStagingSession:
 			path.parent.rmdir()
 		except OSError:
 			pass
+
+
+class SoundNameConflict(ValueError):
+    """Structured conflict for the current picker and the future dropdown."""
+    code = "soundNameConflict"
+    def __init__(self, filename, target):
+        self.filename, self.target = filename, Path(target)
+        super().__init__("A different sound already has this filename: " + filename)
+
+
+def same_content(left, right):
+    if left.stat().st_size != right.stat().st_size:
+        return False
+    with left.open("rb") as a, right.open("rb") as b:
+        while True:
+            first, second = a.read(_COPY_CHUNK_SIZE), b.read(_COPY_CHUNK_SIZE)
+            if first != second:
+                return False
+            if not first:
+                return True

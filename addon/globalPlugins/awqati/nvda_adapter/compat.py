@@ -62,10 +62,10 @@ def open_awqati_settings(panel_class, section=None) -> None:
 			if isinstance(window, NVDASettingsDialog) and isinstance(window.currentCategory, panel_class):
 				panel = window.currentCategory
 				from .settings_sections import SECTION_ORDER
-				panel._section = section or SettingsSection.PRAYER
+				panel._section = section or SettingsSection.GENERAL
 				panel.section_choice.SetSelection(SECTION_ORDER.index(panel._section))
 				panel._render_section()
-				if section is not None: panel.section_choice.SetFocus()
+				panel.section_choice.SetFocus()
 	# popupSettingsDialog queues creation through NVDA's GUI event loop.
 	# NVDA's popup API raises an existing settings dialog without selecting
 	# the requested category. Activate its cached panel without discarding drafts.

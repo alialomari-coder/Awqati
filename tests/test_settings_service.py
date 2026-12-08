@@ -58,7 +58,7 @@ class SettingsDraftTests(unittest.TestCase):
 		draft = service.open_draft()
 		identity = RecurringDhikrId.ASTAGHFIRU_ALLAH
 		draft.settings.adhkar.recurring.items[identity].alert.action = AlertAction.SOUND
-		draft.settings.adhkar.recurring.items[identity].alert.sound = SoundReference("sounds/adhkar/private.wav")
+		draft.settings.adhkar.recurring.items[identity].alert.sound = SoundReference("sounds/shared/adhkar/private.wav")
 		self.assertIsNone(service.runtime_settings.adhkar.recurring.items[identity].alert.sound)
 		self.assertIsNone(repository.value.adhkar.recurring.items[identity].alert.sound)
 		self.assertIsNot(draft.settings.adhkar.recurring, service.runtime_settings.adhkar.recurring)
@@ -90,7 +90,7 @@ class SettingsDraftTests(unittest.TestCase):
 		self.assertTrue(draft.base.adhkar.recurring.enabled)
 		self.assertEqual(len(repository.saved), 1)
 		self.assertEqual(len(events), 1)
-		self.assertEqual(events[0].schema_version, 2)
+		self.assertEqual(events[0].schema_version, 3)
 
 	def test_validation_failure_writes_and_publishes_nothing(self) -> None:
 		repository = MemoryRepository()

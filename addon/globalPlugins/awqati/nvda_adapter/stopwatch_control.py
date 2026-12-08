@@ -86,7 +86,7 @@ class StopwatchControl:
         if self.runtime.presenter.current:
             return False
         AudioService.cancel_previews()
-        return self.audio.play_preview(None, self.addon_root / "sounds" / "stopwatch" / (action + ".wav"),
+        return self.audio.play_preview(None, self.runtime.audio.files.bundled_path("stopwatch." + action, validate=False),
             lambda: None, on_finished)
 
     def preview(self, action):

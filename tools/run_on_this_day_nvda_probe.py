@@ -28,7 +28,7 @@ class StartupInfo(ctypes.Structure):
 class ProcessInfo(ctypes.Structure):
     _fields_=[('hProcess',wintypes.HANDLE),('hThread',wintypes.HANDLE),('processId',wintypes.DWORD),('threadId',wintypes.DWORD)]
 
-def private_process(argv,desktop):
+def private_process(argv,desktop,timeout_ms=50000):
     """Use native STARTUPINFOW.lpDesktop; subprocess.STARTUPINFO omits it."""
     kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     kernel.CreateProcessW.argtypes=[wintypes.LPCWSTR,wintypes.LPWSTR,ctypes.c_void_p,ctypes.c_void_p,wintypes.BOOL,
@@ -43,7 +43,7 @@ def private_process(argv,desktop):
     if not kernel.CreateProcessW(argv[0],command,None,None,False,0,None,str(ROOT),ctypes.byref(si),ctypes.byref(pi)):
         raise ctypes.WinError(ctypes.get_last_error())
     try:
-        if kernel.WaitForSingleObject(pi.hProcess,50000)!=0:
+        if kernel.WaitForSingleObject(pi.hProcess,timeout_ms)!=0:
             kernel.TerminateProcess(pi.hProcess,1);kernel.WaitForSingleObject(pi.hProcess,10000)
             raise RuntimeError('Dedicated test process timed out')
         code=wintypes.DWORD();kernel.GetExitCodeProcess(pi.hProcess,ctypes.byref(code));return code.value

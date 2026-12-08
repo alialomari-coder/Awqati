@@ -11,8 +11,14 @@ import wave
 from ..domain import AlertEvent, AlertEventType, SoundReference
 
 
-SOUND_CATEGORIES = frozenset({"alerts", "clock", "adhkar", "alarms", "timers"})
-LEGACY_SOUND_CATEGORIES = frozenset({"adhan"})
+from ..domain.sound_layout import (
+    CONTEXTS, DIRECTORIES, RESOURCES, EXTENSIONS, SoundSource,
+    context, event_context, validate_reference, language_code, user_directories, DEFAULTS,
+)
+
+# Read-only compatibility names for external callers, never old storage roots.
+SOUND_CATEGORIES = DIRECTORIES
+LEGACY_SOUND_CATEGORIES = frozenset()
 COPY_CHUNK_SIZE = 1024 * 1024
 
 
@@ -78,103 +84,229 @@ def validate_wav(path: Path) -> WaveInfo:
 	return info
 
 
-def safe_reference_path(root: Path, reference: str, *, allow_legacy: bool = True) -> Path:
-	"""Resolve a persisted POSIX reference while preventing root escape."""
-	if not isinstance(reference, str) or "\\" in reference:
-		raise ValueError("invalid sound reference")
-	parts = PurePosixPath(reference).parts
-	allowed = SOUND_CATEGORIES | (LEGACY_SOUND_CATEGORIES if allow_legacy else frozenset())
-	if len(parts) < 3 or parts[0] != "sounds" or parts[1] not in allowed:
-		raise ValueError("unsupported sound reference")
-	if any(part in ("", ".", "..") or ":" in part for part in parts):
-		raise ValueError("unsafe sound reference")
-	root = Path(root).resolve()
-	path = root.joinpath(*parts).resolve()
-	try:
-		path.relative_to(root)
-	except ValueError as error:
-		raise ValueError("sound reference escapes Awqati data") from error
-	return path
+def open_audio(path):
+	"""Open a local PCM WAV or incrementally decoded MP3 on a worker thread."""
+	path = Path(path)
+	if path.suffix.casefold() == ".wav":
+		validate_wav(path)
+		return wave.open(str(path), "rb")
+	if path.suffix.casefold() == ".mp3":
+		from .mp3_reader import Mp3Reader
+		return Mp3Reader(path)
+	raise ValueError("only WAV and MP3 files are supported")
+
+
+def validate_audio(path, *, max_seconds=None):
+	if Path(path).suffix.casefold() == ".wav":
+		info = validate_wav(path)
+		if max_seconds is not None and info.frame_count > info.frame_rate * max_seconds:
+			raise ValueError("sound exceeds duration limit")
+		return info
+	with open_audio(path) as source:
+		data = source.readframes(1)
+		if not data:
+			raise ValueError("empty MP3 audio")
+		frames = source.getnframes()
+		if max_seconds is not None:
+			# MP3 duration metadata can be an estimate, especially for VBR.
+			# Count actual decoded frames, stopping as soon as the limit is exceeded.
+			frames = 1
+			while data := source.readframes(8192):
+				frames += len(data) // (source.getnchannels() * source.getsampwidth())
+				if frames > source.getframerate() * max_seconds:
+					raise ValueError("sound exceeds duration limit")
+		return WaveInfo(source.getnchannels(), source.getsampwidth(), source.getframerate(), frames)
+
+
+def safe_reference_path(root: Path, reference: str, *, allow_legacy: bool = False) -> Path:
+    """Resolve only current user references; reject root/junction escapes."""
+    if validate_reference(reference) is not SoundSource.USER:
+        raise ValueError("not a user sound reference")
+    root = Path(root).resolve()
+    sound_root = root / "sounds"
+    if sound_root.resolve() != sound_root:
+        raise ValueError("sound root is redirected")
+    path = root.joinpath(*reference.split("/"))
+    # Reject redirected directories inside the tree, not just escapes.
+    if path.resolve() != path:
+        raise ValueError("sound reference is redirected")
+    path.relative_to(sound_root)
+    return path
+
+
+def user_data_root(config_path):
+    """config_path is NVDA's active globalVars.appArgs.configPath."""
+    return Path(config_path) / "awqati"
+
+
+@dataclass(frozen=True)
+class SoundEntry:
+    reference: str
+    source: SoundSource
+    filename: str
+    resource_id: str | None = None
+    available: bool = True
+
+    def label(self, language="en"):
+        return RESOURCES[self.resource_id].label(language) if self.resource_id else self.filename
 
 
 class SoundFileService:
-	"""Own sound directories, validation, defaults, and safe managed cleanup."""
+    """One read-only catalog/resolver; only staging commits create directories."""
+    def __init__(self, user_data_root: Path, addon_root: Path, language=None) -> None:
+        self.user_data_root = Path(user_data_root).resolve()
+        self.addon_root = Path(addon_root)
+        self._language = language
 
-	def __init__(self, user_data_root: Path, addon_root: Path) -> None:
-		self.user_data_root = Path(user_data_root)
-		self.addon_root = Path(addon_root)
+    def language(self):
+        if self._language is not None:
+            return language_code(self._language() if callable(self._language) else self._language)
+        try:
+            import languageHandler
+            return language_code(languageHandler.getLanguage())
+        except ImportError:
+            return 'en'
 
-	@property
-	def sound_root(self) -> Path:
-		return self.user_data_root / "sounds"
+    @property
+    def sound_root(self):
+        return self.user_data_root / "sounds"
 
-	def ensure_sound_directories(self) -> Path:
-		self.sound_root.mkdir(parents=True, exist_ok=True)
-		for category in sorted(SOUND_CATEGORIES):
-			(self.sound_root / category).mkdir(exist_ok=True)
-		return self.sound_root
+    def ensure_sound_directories(self):
+        """Deprecated picker compatibility: return a location without creating it."""
+        return self.sound_root
 
-	def custom_path(self, reference: str) -> Path | None:
-		try:
-			path = safe_reference_path(self.user_data_root, reference)
-			validate_wav(path)
-		except (OSError, ValueError):
-			return None
-		return path
+    def directory(self, identity, language=None, *, create=False):
+        reference = f'sounds/{context(identity).directory}/{language_code(language or self.language())}/probe.wav'
+        directory = safe_reference_path(self.user_data_root, reference).parent
+        if create:
+            directory.mkdir(parents=True, exist_ok=True)
+        return directory
 
-	def default_path(self, event_type: AlertEventType) -> Path | None:
-		if event_type is AlertEventType.COUNTDOWN:
-			path = self.addon_root / "sounds" / "timers" / "finished.wav"
-		elif event_type is AlertEventType.PERSONAL_ALARM:
-			path = self.addon_root / "sounds" / "alarms" / "alarm.wav"
-		elif event_type is AlertEventType.CLOCK:
-			path = self.addon_root / "sounds" / "clock" / "clock.wav"
-		else:
-			return None
-		try:
-			validate_wav(path)
-		except (OSError, ValueError):
-			return None
-		return path
+    def bundled_path(self, resource_id, *, validate=True):
+        resource = RESOURCES.get(resource_id)
+        if resource is None or resource.provisional_path is None:
+            return None
+        root = self.addon_root.resolve()
+        path = root / resource.provisional_path
+        try:
+            path.resolve().relative_to(root)
+            if not path.is_file():
+                return None
+            if validate:
+                validate_audio(path)
+        except (OSError, ValueError):
+            return None
+        return path
 
-	def resolve(self, event: AlertEvent) -> ResolvedSound | None:
-		if event.sound_ref:
-			custom = self.custom_path(event.sound_ref)
-			if custom is not None:
-				return ResolvedSound(custom, "custom")
-		default = self.default_path(event.event_type)
-		return ResolvedSound(default, "default") if default is not None else None
+    def path_for_reference(self, reference, identity=None, *, validate=True):
+        kind = validate_reference(reference, identity)
+        if kind is SoundSource.NONE:
+            return None
+        if kind is SoundSource.BUNDLED:
+            return self.bundled_path(reference[len("builtin:"):], validate=validate)
+        path = safe_reference_path(self.user_data_root, reference)
+        if validate:
+            scope = context(identity) if identity is not None else None
+            validate_audio(path, max_seconds=scope.max_seconds if scope else None)
+        return path
 
-	def cleanup_unreferenced_managed(self, used_references: set[str]) -> None:
-		"""Delete only files bearing Awqati's explicit managed-copy prefix."""
-		used: set[Path] = set()
-		for reference in used_references:
-			try:
-				used.add(safe_reference_path(self.user_data_root, reference))
-			except ValueError:
-				continue
-		for category in SOUND_CATEGORIES - {"alarms", "timers"}:
-			# Alarms are owned by an independent store, not the settings draft.
-			directory = self.sound_root / category
-			if not directory.is_dir():
-				continue
-			for path in directory.glob("awqati-managed-*.wav"):
-				if path.resolve() not in used:
-					try:
-						path.unlink()
-					except OSError:
-						pass
+    def custom_path(self, reference, identity=None):
+        try:
+            return self.path_for_reference(reference, identity)
+        except (OSError, ValueError):
+            return None
 
-	def is_inside_category(self, path: Path, category: str) -> bool:
-		try:
-			Path(path).resolve().relative_to((self.sound_root / category).resolve())
-			return True
-		except ValueError:
-			return False
+    def default_for_context(self, identity, language=None, *, validate=True):
+        scope = context(identity)
+        preferred = DEFAULTS.get(scope.identity, {}).get(language_code(language or self.language()))
+        candidates = tuple(dict.fromkeys((preferred, *scope.resources)))
+        for resource in candidates:
+            if resource is None:
+                continue
+            if language_code(language or self.language()) in RESOURCES[resource].languages:
+                path = self.bundled_path(resource, validate=validate)
+                if path:
+                    return path
+        return None
 
-	def reference_for_existing(self, path: Path) -> SoundReference:
-		relative = Path(path).resolve().relative_to(self.user_data_root.resolve())
-		return SoundReference(PurePosixPath(*relative.parts).as_posix())
+    def default_path(self, event_type):
+        identity = {AlertEventType.COUNTDOWN: 'time.countdown',
+                    AlertEventType.PERSONAL_ALARM: 'personal.alarms',
+                    AlertEventType.CLOCK: 'time.clock'}.get(event_type)
+        return self.default_for_context(identity) if identity else None
+
+    def resolve(self, event):
+        if event.sound_ref:
+            try:
+                identity = event_context(event)
+                selected = self.path_for_reference(event.sound_ref, identity)
+                if selected is not None:
+                    kind = validate_reference(event.sound_ref)
+                    return ResolvedSound(selected, "bundled" if kind is SoundSource.BUNDLED else "custom")
+            except (OSError, ValueError):
+                pass
+        try:
+            default = self.default_for_context(event_context(event))
+        except ValueError:
+            default = None
+        return ResolvedSound(default, "default") if default else None
+
+    def enumerate(self, identity, *, include_unavailable=False, language=None):
+        """Call on a worker: validates files, never creates folders.
+
+        Missing directories are empty. Permission errors propagate to the UI;
+        damaged files are omitted or returned explicitly unavailable.
+        """
+        scope = context(identity)
+        language = language_code(language or self.language())
+        entries = []
+        for resource_id in scope.resources:
+            if language not in RESOURCES[resource_id].languages:
+                continue
+            # Official payloads are verified at build time; decode only on play.
+            available = self.bundled_path(resource_id, validate=False) is not None
+            if available or include_unavailable:
+                entries.append(SoundEntry("builtin:" + resource_id, SoundSource.BUNDLED,
+                                          "", resource_id, available))
+        for directory in user_directories(scope, language):
+            # Check containment before accessing a directory, including junctions.
+            probe = safe_reference_path(self.user_data_root, f"sounds/{directory}/probe.wav")
+            folder = probe.parent
+            try:
+                children = sorted(folder.iterdir(), key=lambda p: (p.name.casefold(), p.name))
+            except FileNotFoundError:
+                continue
+            for path in children:
+                if (not path.is_file() or path.suffix.lower() not in EXTENSIONS
+                    or path.name.startswith(('.', '~'))
+                    or path.stem.casefold().endswith(('.tmp', '.bak', '.backup', '~'))):
+                    continue
+                try:
+                    reference = self.reference_for_existing(path).value
+                except ValueError:
+                    continue
+                available = self.custom_path(reference, identity) is not None
+                if available or include_unavailable:
+                    entries.append(SoundEntry(reference, SoundSource.USER, path.name, available=available))
+        return tuple(entries)
+
+    def cleanup_unreferenced_managed(self, used_references):
+        """Compatibility no-op: a selection change never deletes final files."""
+        return None
+
+    def is_inside_category(self, path, category):
+        try:
+            ref = self.reference_for_existing(path).value
+            validate_reference(ref)
+            return str(PurePosixPath(ref).parent) == "sounds/" + category
+        except ValueError:
+            return False
+
+    def reference_for_existing(self, path):
+        relative = Path(path).absolute().relative_to(self.user_data_root.absolute())
+        reference = PurePosixPath(*relative.parts).as_posix()
+        safe_reference_path(self.user_data_root, reference)
+        return SoundReference(reference)
 
 
 def atomic_copy(source: Path, target: Path) -> None:

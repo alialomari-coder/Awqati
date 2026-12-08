@@ -36,7 +36,7 @@ class SoundStagingSessionTests(unittest.TestCase):
 	def prepare(self, session: SoundStagingSession) -> SoundReference:
 		self.assertTrue(session.begin_preparation())
 		try:
-			return session.prepare(self.source, "alerts")
+			return session.prepare(self.source, "prayer.fajr.before_adhan", language="en")
 		finally:
 			session.finish_preparation()
 
@@ -50,7 +50,7 @@ class SoundStagingSessionTests(unittest.TestCase):
 	def test_prepare_streams_only_to_staging(self) -> None:
 		session = SoundStagingSession(self.root)
 		reference = self.prepare(session)
-		self.assertTrue(reference.value.startswith("sounds/alerts/"))
+		self.assertTrue(reference.value.startswith("sounds/v2/prayers/fajr/before_adhan/en/"))
 		self.assertFalse((self.root / reference.value).exists())
 		self.assertEqual(session.resolve(reference).read_bytes(), self.source.read_bytes())
 		session.discard()
@@ -97,10 +97,10 @@ class SoundStagingSessionTests(unittest.TestCase):
 	def test_collect_references_follows_complete_settings_graph(self) -> None:
 		settings = default_settings()
 		settings.clock.alert.action = AlertAction.SOUND
-		settings.clock.alert.sound = SoundReference("sounds/alerts/clock.wav")
-		settings.adhkar.morning.alert.sound = SoundReference("sounds/adhkar/morning.wav")
+		settings.clock.alert.sound = SoundReference("sounds/v2/prayers/fajr/before_adhan/en/clock.wav")
+		settings.adhkar.morning.alert.sound = SoundReference("sounds/shared/adhkar/morning.wav")
 		self.assertEqual(collect_sound_reference_values(settings), {
-			"sounds/alerts/clock.wav", "sounds/adhkar/morning.wav",
+			"sounds/v2/prayers/fajr/before_adhan/en/clock.wav", "sounds/shared/adhkar/morning.wav",
 		})
 
 

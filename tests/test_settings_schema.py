@@ -188,10 +188,10 @@ class SettingsValidationTests(unittest.TestCase):
 
 	def test_sound_references_reject_absolute_traversal_and_wrong_roots(self) -> None:
 		for value in ("C:/Users/name/file.wav", "/sounds/alerts/file.wav", "sounds/../file.wav",
-				"sounds/alerts/C:/file.wav", "sounds\\alerts\\file.wav", "other/file.wav"):
+				"sounds/shared/alerts/C:/file.wav", "sounds\\alerts\\file.wav", "other/file.wav"):
 			self.assert_invalid(lambda settings, value=value: setattr(
 				settings.adhkar.daily_wird.alert, "sound", SoundReference(value)))
-		for value in ("sounds/adhan/fajr.wav", "sounds/alerts/clock.wav", "sounds/adhkar/item.wav"):
+		for value in ("sounds/v2/reminders/daily_wird/ar/fajr.wav", "sounds/v2/reminders/daily_wird/en/clock.wav", "sounds/v2/reminders/daily_wird/en/item.wav"):
 			settings = default_settings()
 			settings.adhkar.daily_wird.alert.sound = SoundReference(value)
 			validate_settings(settings)
@@ -200,7 +200,7 @@ class SettingsValidationTests(unittest.TestCase):
 		settings = default_settings()
 		item = settings.adhkar.recurring.items[RecurringDhikrId.ASTAGHFIRU_ALLAH]
 		item.alert.action = AlertAction.SOUND
-		item.alert.sound = SoundReference("sounds/adhkar/istighfar.wav")
+		item.alert.sound = SoundReference("sounds/v2/reminders/recurring/astaghfiruAllah/en/istighfar.wav")
 		before = deepcopy(settings.adhkar)
 		settings.general.all_automatic_alerts_enabled = False
 		settings.adhkar.alerts_enabled = False

@@ -23,11 +23,13 @@ class CountdownService:
         raw = repository.load()
         if raw is None:
             return
-        if not isinstance(raw, dict) or raw.get("version") != 1 or not isinstance(raw.get("timers"), list) or len(raw["timers"]) > 10000:
+        if not isinstance(raw, dict) or type(raw.get("version")) is not int or raw.get("version") not in (1, 2) or not isinstance(raw.get("timers"), list) or len(raw["timers"]) > 10000:
             raise ValueError("invalid countdown file")
         tick, now = clock(), wall()
         for entry in raw["timers"]:
             definition = dict(entry["definition"])
+            from ..domain.sound_layout import loaded_reference
+            definition["sound_ref"] = loaded_reference(definition.get("sound_ref"), "time.countdown")
             definition["action"] = AlertAction(definition["action"])
             timer = Countdown(**definition)
             if timer.timer_id in self.definitions:
@@ -67,7 +69,7 @@ class CountdownService:
                     row[key] = now + (row[key] - tick) / NS
             records.append({"definition": definition, "runtime": row})
         try:
-            self.repository.save({"version": 1, "timers": records})
+            self.repository.save({"version": 2, "timers": records})
         except OSError:
             self.storage_error = True
             raise

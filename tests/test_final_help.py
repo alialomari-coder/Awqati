@@ -62,9 +62,27 @@ class FinalHelpTests(unittest.TestCase):
             with self.subTest(language=language):
                 parser = parse_guide(language)
                 expected = EVIDENCE['languages'][language]['paragraph_records']
-                self.assertEqual(len(parser.blocks), 740)
-                self.assertEqual(len(parser.blocks), len(expected))
-                for index, ((tag, text), record) in enumerate(zip(parser.blocks, expected)):
+                from help_reorganization_contract import OLD_PARAGRAPHS, NEW_PARAGRAPHS
+                release_changes = json.loads((ROOT/'tests/release850_help_changes.json').read_text('utf8'))[language]
+                excluded = {hashlib.sha256(t.encode()).hexdigest() for t in OLD_PARAGRAPHS[language]}
+                self.assertEqual(len(excluded),4)
+                self.assertTrue(excluded <= {r['sha256'] for r in expected})
+                excluded.update(hashlib.sha256(t.encode()).hexdigest() for t in release_changes['removed'])
+                expected = [r for r in expected if r['sha256'] not in excluded]
+                # The old sound heading occurred twice. Only its Alerts/Quiet
+                # Hours occurrence became the approved library heading.
+                old_heading = {'ar': 'الأصوات الافتراضية والمخصصة', 'en': 'Default and custom sounds'}[language]
+                old_hash = hashlib.sha256(old_heading.encode()).hexdigest()
+                expected.pop(max(i for i, record in enumerate(expected) if record['sha256'] == old_hash))
+                texts = [text for tag,text in parser.blocks]
+                for replacement in NEW_PARAGRAPHS[language]: self.assertEqual(texts.count(replacement),1)
+                self.assertEqual(len(parser.blocks), 789)
+                for added in release_changes['added']: self.assertEqual(texts.count(added), 1)
+                for removed in release_changes['removed']: self.assertNotIn(removed, texts)
+                original_hashes = {record['sha256'] for record in expected}
+                retained = [(tag,text) for tag,text in parser.blocks if hashlib.sha256(text.encode()).hexdigest() in original_hashes]
+                self.assertEqual(len(retained), len(expected))
+                for index, ((tag, text), record) in enumerate(zip(retained, expected)):
                     self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), record['sha256'], (language, index, text))
                     expected_tag = 'h' + str(record['level']) if record['level'] else 'li' if record['list'] else 'p'
                     self.assertEqual(tag, expected_tag, (language, index))
@@ -74,10 +92,11 @@ class FinalHelpTests(unittest.TestCase):
         for language, direction, parser in zip(('ar','en'), ('rtl','ltr'), parsers):
             self.assertEqual(parser.stack, [])
             self.assertEqual(parser.attributes, {'lang':language, 'dir':direction})
-            self.assertEqual(parser.levels.count(1), 22)
-            self.assertEqual(parser.levels.count(2), 184)
-            self.assertEqual(set(parser.levels), {1, 2})
-            self.assertEqual(sum(parser.list_sizes), 145)
+            self.assertEqual(parser.levels.count(1), 24)
+            self.assertEqual(parser.levels.count(2), 191)
+            self.assertEqual(parser.levels.count(3), 2)
+            self.assertEqual(set(parser.levels), {1, 2, 3})
+            self.assertEqual(sum(parser.list_sizes), 160)
             self.assertTrue(all(b <= a + 1 for a,b in zip(parser.levels,parser.levels[1:])))
             self.assertCountEqual(parser.links,EVIDENCE['languages'][language]['links'])
             for href in parser.links:
@@ -94,8 +113,8 @@ class FinalHelpTests(unittest.TestCase):
     def test_canonical_sources_and_generated_html_match(self):
         from tools.build_release_docs import markdown_to_html
         for language, source, direction, title in (
-            ('ar', 'دليل_أوقاتي_العربي_المعتمد.md', 'rtl', 'دليل استخدام أوقاتي 8.2.2'),
-            ('en', 'awqati_user_guide_en.md', 'ltr', 'Awqati 8.2.2 user guide'),
+            ('ar', 'دليل_أوقاتي_العربي_المعتمد.md', 'rtl', 'دليل استخدام أوقاتي 8.5.0'),
+            ('en', 'awqati_user_guide_en.md', 'ltr', 'Awqati 8.5.0 user guide'),
         ):
             markdown = (ROOT / f'addon/doc/{language}/readme.md').read_text('utf8')
             self.assertEqual(markdown, (ROOT / 'docs' / source).read_text('utf8'))
@@ -124,17 +143,18 @@ class FinalHelpTests(unittest.TestCase):
     def test_single_release_line_and_no_missing_english_translation(self):
         ar = (ROOT / 'addon/doc/ar/readme.md').read_text('utf8')
         self.assertEqual(ar.count(EVIDENCE['added_arabic_line']), 1)
-        self.assertLess(ar.index('الإصدار 8.2.2:'),ar.index('الإصدار 8.2.1'))
+        self.assertIn('## الإصدار 8.2.3', ar)
         en = (ROOT / 'addon/doc/en/readme.md').read_text('utf8').replace('**','')
         self.assertNotRegex(en, r'[\u0600-\u06ff]')
-        self.assertIn('## Version 8.2.2:',en)
+        self.assertIn('## Version 8.2.3',en)
         self.assertTrue(EVIDENCE['arabic_only_exact_insertion'])
 
     def test_help_entrypoint_and_functional_version_remain_unchanged(self):
         from test_release_package import _addon_info
         self.assertEqual(_addon_info()['addon_docFileName'], 'readme.html')
-        self.assertEqual(hashlib.sha256((ROOT/'buildVars.py').read_bytes().replace(b'"addon_version": "8.2.2"', b'"addon_version": "8.2.1"')).hexdigest(),
-                         EVIDENCE['unchanged_buildvars_sha256'])
+        self.assertEqual(_addon_info()['addon_version'], '8.5.0')
+        self.assertEqual(_addon_info()['addon_minimumNVDAVersion'], '2026.1.0')
+        self.assertEqual(_addon_info()['addon_lastTestedNVDAVersion'], '2026.3.1')
         self.assertEqual({p.name for p in (ROOT/'addon/doc').iterdir() if p.is_dir()}, {'ar','en'})
 
     def test_help_has_no_internal_script_names_or_development_instructions(self):

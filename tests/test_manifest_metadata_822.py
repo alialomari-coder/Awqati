@@ -103,15 +103,15 @@ class ManifestMetadataTests(unittest.TestCase):
 
     def test_changelog_is_short_bilingual_and_includes_the_wikipedia_correction(self):
         for language, notes, markers in (
-            ("en", self.english["changelog"], ("November 21", "15 minutes", "restart", "request limits")),
-            ("ar", self.arabic["changelog"], ("21 نوفمبر", "15 دقيقة", "إعادة التشغيل", "قيود طلبات")),
+            ("en", self.english["changelog"], ("sound library", "Fajr and Isha", "daylight-saving", "Arabic and English")),
+            ("ar", self.arabic["changelog"], ("المكتبة الصوتية", "الفجر والعشاء", "التوقيت الصيفي", "العربية والإنجليزية")),
         ):
             with self.subTest(language=language):
-                self.assertIn("8.2.2", notes)
-                self.assertEqual(notes.splitlines()[0], "Version 8.2.2" if language == "en" else "الإصدار 8.2.2")
+                self.assertIn("8.5.0", notes)
+                self.assertEqual(notes.splitlines()[0], "Version 8.5.0" if language == "en" else "الإصدار 8.5.0")
                 self.assertNotRegex(notes, r"قيد الإعداد|in preparation")
                 self.assertLess(len(notes), 900)
-                self.assertEqual(sum(line.startswith("- ") for line in notes.splitlines()), 3)
+                self.assertEqual(sum(line.startswith("- ") for line in notes.splitlines()), 4)
                 for marker in markers:
                     self.assertIn(marker, notes)
                 self.assertNotRegex(notes, r"AWQATI_|SHA-256|test_|\d+ tests")
@@ -119,7 +119,7 @@ class ManifestMetadataTests(unittest.TestCase):
     def test_identity_version_and_compatibility_are_preserved(self):
         self.assertEqual(self.english["name"], "awqati")
         self.assertEqual(self.english["version"], buildVars.addon_info["addon_version"])
-        self.assertEqual(self.english["version"], "8.2.2")
+        self.assertEqual(self.english["version"], "8.5.0")
         self.assertEqual(self.english["minimumNVDAVersion"], "2026.1.0")
         self.assertEqual(self.english["lastTestedNVDAVersion"], "2026.3.1")
         self.assertEqual(self.english["updateChannel"], "stable")
@@ -150,7 +150,8 @@ class ManifestMetadataTests(unittest.TestCase):
 
     def test_history_keeps_prior_release_and_technical_archive(self):
         history = (ROOT / "changelog.md").read_text(encoding="utf-8")
-        self.assertTrue(history.startswith("# 8.2.2 — 21 نوفمبر 2026\n"))
+        self.assertTrue(history.startswith("## الإصدار 8.5.0 — ديسمبر 2026\n"))
+        self.assertIn("# 8.2.3 — 22 نوفمبر 2026 — حزمة مرشحة للمراجعة\n", history)
         self.assertNotIn("قيد الإعداد", history.split("# 8.2.1", 1)[0])
         for marker in ("# 8.2.1", "# 8.0.2", "8.0.1", "7.1.0", "development_changelog_pre5.md"):
             self.assertIn(marker, history)

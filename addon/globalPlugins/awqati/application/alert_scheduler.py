@@ -380,7 +380,8 @@ class AlertCoordinator:
 		if old.general.all_automatic_alerts_enabled != new.general.all_automatic_alerts_enabled or old.location != new.location:
 			return [None]
 		scopes = []
-		calculation = ("calculation_method", "asr_method", "high_latitude_rule", "corrections_minutes")
+		calculation = ("calculation_method", "asr_method", "high_latitude_rule", "corrections_minutes",
+			"fajr_angle_override", "isha_angle_override")
 		if any(getattr(old.prayer, key) != getattr(new.prayer, key) for key in calculation):
 			scopes.extend(["prayer", "clock", "adhkar.morning", "adhkar.evening", "adhkar.friday"])
 		if old.prayer.alerts_enabled != new.prayer.alerts_enabled or old.prayer.events != new.prayer.events:

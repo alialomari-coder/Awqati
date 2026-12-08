@@ -9,6 +9,7 @@ from ..domain import AlertAction, CalendarId, ClockType, DateFormat, PrayerEvent
 
 
 class SettingsSection(Enum):
+	GENERAL = "general"
 	PRAYER = "prayer"
 	CLOCK = "clock"
 	DATE = "date"
@@ -17,6 +18,7 @@ class SettingsSection(Enum):
 
 
 SECTION_ORDER = (
+	SettingsSection.GENERAL,
 	SettingsSection.PRAYER,
 	SettingsSection.CLOCK,
 	SettingsSection.DATE,
@@ -84,18 +86,18 @@ class SettingsFocusTarget:
 
 def focus_target_for_path(path: str) -> SettingsFocusTarget:
 	"""Map one neutral validation path to the UI state needed to expose it."""
-	if path.startswith("location."):
-		return SettingsFocusTarget("location")
+	if path == "location" or path.startswith("location."):
+		return SettingsFocusTarget("location", SettingsSection.GENERAL)
 	if path == "general.allAutomaticAlertsEnabled":
-		return SettingsFocusTarget("allAlerts")
+		return SettingsFocusTarget("allAlerts", SettingsSection.GENERAL)
 	if path == "general.quietHours.enabled":
-		return SettingsFocusTarget("quietEnabled")
+		return SettingsFocusTarget("quietEnabled", SettingsSection.GENERAL)
 	if path.startswith("general.quietHours.start"):
-		return SettingsFocusTarget("quietStart")
+		return SettingsFocusTarget("quietStart", SettingsSection.GENERAL)
 	if path.startswith("general.quietHours.end"):
-		return SettingsFocusTarget("quietEnd")
+		return SettingsFocusTarget("quietEnd", SettingsSection.GENERAL)
 	if path == "general.quietHours.applyToPrayerAlerts":
-		return SettingsFocusTarget("quietPrayer")
+		return SettingsFocusTarget("quietPrayer", SettingsSection.GENERAL)
 	parts = path.split(".")
 	if parts[0] == "prayer":
 		if len(parts) >= 3 and parts[1] == "correctionsMinutes":
@@ -114,6 +116,8 @@ def focus_target_for_path(path: str) -> SettingsFocusTarget:
 				"iqama.alertBeforeMinutes": "prayer.iqamaBefore",
 				"iqama.alert.action": "prayer.iqama.action",
 				"iqama.alert.sound": "prayer.iqama.sound",
+				"iqama.atTimeAlert.action": "prayer.iqamaAt.action",
+				"iqama.atTimeAlert.sound": "prayer.iqamaAt.sound",
 				"postAlertMinutes": "prayer.postMinutes",
 				"postAlert.action": "prayer.post.action",
 				"postAlert.sound": "prayer.post.sound",
@@ -125,6 +129,8 @@ def focus_target_for_path(path: str) -> SettingsFocusTarget:
 			"highLatitudeRule": "prayer.highLatitudeRule",
 			"currentPrayerAfterIqamaMinutes": "prayer.currentDuration",
 			"openDailyPrayerTimesWindow": "prayer.openDailyPrayerTimesWindow",
+			"fajrAngleOverride": "prayer.fajrAngleOverride",
+			"ishaAngleOverride": "prayer.ishaAngleOverride",
 			"alertsEnabled": "prayer.enabled",
 		}.get(parts[1] if len(parts) > 1 else "", "section"),
 			SettingsSection.PRAYER)

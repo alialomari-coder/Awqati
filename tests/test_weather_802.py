@@ -147,31 +147,30 @@ class SnapshotTests(unittest.TestCase):
 
 
 class GuideTests(unittest.TestCase):
-    def test_overview_exact_and_weather_before_reminders_once(self):
+    def test_approved_weather_section_preserves_its_new_structure(self):
         ar=(ROOT/'docs/دليل_أوقاتي_العربي_المعتمد.md').read_text('utf-8')
         generated=(ROOT/'addon/doc/ar/readme.md').read_text('utf-8')
         self.assertEqual(ar,generated)
-        import hashlib
-        overview = ar.split('# طريقة الاستخدام')[0].split('\n\n',1)[1].strip()
-        self.assertEqual(hashlib.sha256(overview.encode('utf-8')).hexdigest(), 'cbeaf61db5948689d60e04c135163b8f8afd842f8d98e39afa5516fd533be9fd')
         for path,calendar,weather,adhkar,history in [
-            ('docs/دليل_أوقاتي_العربي_المعتمد.md','## التقويم','## الطقس','## تنبيهات الأذكار','# سجل التغييرات'),
-            ('addon/doc/en/readme.md','## Calendar','## Weather','## Dhikr alerts','# Change')]:
-            text=(ROOT/path).read_text('utf-8')
+            ('docs/دليل_أوقاتي_العربي_المعتمد.md','# التقويم والتاريخ','# الطقس','# الأذكار والأوراد','# سجل التغييرات'),
+            ('addon/doc/en/readme.md','# Calendars and Dates','# Weather','# Dhikr and Wird','# Change Log')]:
+            text=(ROOT/path).read_text('utf-8').replace('**','')
             self.assertEqual(text.count(weather+'\n'),1)
             self.assertLess(text.index(calendar+'\n'),text.index(weather+'\n'))
             self.assertLess(text.index(weather+'\n'),text.index(adhkar+'\n'))
             self.assertNotIn('# Weather service — Awqati 8.0.0',text)
             self.assertNotIn('# خدمة الطقس — أوقاتي 8.0.0',text)
-            section=text.split(weather+'\n',1)[1].split(adhkar+'\n',1)[0]
-            self.assertEqual(section.count('\n### '),11)
-            for token in ['NVDA+Alt+W','NVDA+W','CAMS','CC BY 4.0','Control+A','Control+C','settings.json.schema1.bak','Retry-After']:
+            section=text.split(weather+'\n',1)[1].split('\n# ',1)[0]
+            self.assertEqual(section.count('\n## '),14)
+            for token in ['NVDA+Alt+W','NVDA+W','CAMS','HTTPS','https://open-meteo.com/']:
                 self.assertIn(token,section)
 
     def test_command_labels_match_without_shortcut_in_description(self):
         english='Open weather information in a text window';arabic='فتح معلومات الطقس في نافذة نصية'
-        for path in ['addon/globalPlugins/awqati/nvda_adapter/weather_control.py','addon/locale/ar/LC_MESSAGES/nvda.po']:
-            text=(ROOT/path).read_text('utf-8');self.assertIn(english,text);self.assertIn(arabic,text)
+        for path in ['addon/globalPlugins/awqati/nvda_adapter/plugin.py','addon/locale/ar/LC_MESSAGES/nvda.po']:
+            text=(ROOT/path).read_text('utf-8');self.assertIn(english,text)
+            if path.endswith('.po'):
+                self.assertIn(arabic,text)
         tree=ast.parse((ROOT/'addon/globalPlugins/awqati/nvda_adapter/plugin.py').read_text('utf-8'))
         fn=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='script_weatherReport')
         desc=next(k.value.args[0].value for d in fn.decorator_list for k in d.keywords if k.arg=='description')

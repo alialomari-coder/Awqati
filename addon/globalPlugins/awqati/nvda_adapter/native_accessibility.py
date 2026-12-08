@@ -1,4 +1,5 @@
 """Native MSAA names for wx controls whose Windows label overrides wx.Name."""
+from _ctypes import COMError
 from ctypes import WinDLL, c_void_p, c_uint, c_size_t, c_ssize_t, byref
 import IAccessibleHandler
 import oleacc
@@ -45,6 +46,10 @@ def set_list_name(control, name):
     services.SetHwndPropStr(hwnd, 0xFFFFFFFC, 0, oleacc.PROPID_ACC_NAME, name)
     def clear(event):
         if event.GetEventObject() is control:
-            services.ClearHwndProps(hwnd, 0xFFFFFFFC, 0, byref(oleacc.PROPID_ACC_NAME), 1)
+            try:
+                services.ClearHwndProps(hwnd, 0xFFFFFFFC, 0, byref(oleacc.PROPID_ACC_NAME), 1)
+            except COMError:
+                # Windows may already have destroyed this native list handle.
+                pass
         event.Skip()
     control.Bind(wx.EVT_WINDOW_DESTROY, clear)

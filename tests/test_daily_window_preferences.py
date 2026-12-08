@@ -45,9 +45,9 @@ class MemoryRepository:
 
 
 class DailyWindowSchemaTests(unittest.TestCase):
-	def test_defaults_are_false_and_schema_version_remains_one(self) -> None:
+	def test_defaults_are_false_and_schema_version_is_three(self) -> None:
 		settings = default_settings()
-		self.assertEqual(SETTINGS_SCHEMA_VERSION, 1)
+		self.assertEqual(SETTINGS_SCHEMA_VERSION, 3)
 		self.assertFalse(settings.prayer.open_daily_prayer_times_window)
 		self.assertFalse(settings.calendar.open_daily_info_window)
 

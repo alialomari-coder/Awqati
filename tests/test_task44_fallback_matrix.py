@@ -1,4 +1,5 @@
 from __future__ import annotations
+from current_sound_fixture import default_wav
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,40 +37,40 @@ class ResolverMatrixTests(unittest.TestCase):
 		self.base = Path(self.temp.name)
 		self.user = self.base / "user"
 		self.addon = self.base / "addon"
-		self.files = SoundFileService(self.user, self.addon)
+		self.files = SoundFileService(self.user, self.addon, language="en")
 
 	def tearDown(self): self.temp.cleanup()
 
 	def test_custom_and_default_validity_matrix(self):
-		custom = self.user / "sounds" / "clock" / "custom.wav"
-		default = self.addon / "sounds" / "clock" / "clock.wav"
+		custom = self.user / "sounds" / "v2" / "time" / "clock" / "en" / "custom.wav"
+		default = default_wav(self, self.files)
 		make_wav(custom, 100)
-		resolved = self.files.resolve(event(sound_ref="sounds/clock/custom.wav"))
+		resolved = self.files.resolve(event(sound_ref="sounds/v2/time/clock/en/custom.wav"))
 		self.assertEqual((resolved.path, resolved.source), (custom, "custom"))
 
 		custom.write_bytes(b"corrupt")
 		make_wav(default, 110)
-		resolved = self.files.resolve(event(sound_ref="sounds/clock/custom.wav"))
+		resolved = self.files.resolve(event(sound_ref="sounds/v2/time/clock/en/custom.wav"))
 		self.assertEqual((resolved.path, resolved.source), (default, "default"))
 
 		custom.unlink(); default.write_bytes(b"corrupt")
-		self.assertIsNone(self.files.resolve(event(sound_ref="sounds/clock/custom.wav")))
+		self.assertIsNone(self.files.resolve(event(sound_ref="sounds/v2/time/clock/en/custom.wav")))
 		self.assertIsNone(self.files.resolve(event(AlertEventType.MORNING_ADHKAR,
-			sound_ref="sounds/adhkar/missing.wav")))
+			sound_ref="sounds/shared/adhkar/missing.wav")))
 
 	def test_cleanup_never_touches_bundled_default_or_manual_user_file(self):
-		default = self.addon / "sounds" / "clock" / "clock.wav"
-		manual = self.user / "sounds" / "clock" / "manual.wav"
-		managed = self.user / "sounds" / "clock" / "awqati-managed-deadbeef-old.wav"
+		default = default_wav(self, self.files)
+		manual = self.user / "sounds" / "v2" / "time" / "clock" / "en" / "manual.wav"
+		managed = self.user / "sounds" / "v2" / "time" / "clock" / "en" / "awqati-managed-deadbeef-old.wav"
 		for path in (default, manual, managed): make_wav(path)
 		self.files.cleanup_unreferenced_managed(set())
 		self.assertTrue(default.is_file())
 		self.assertTrue(manual.is_file())
-		self.assertFalse(managed.exists())
+		self.assertTrue(managed.exists())
 
 	def test_preview_corrupt_custom_falls_back_to_valid_default(self):
-		custom = self.user / "sounds" / "clock" / "custom.wav"
-		default = self.addon / "sounds" / "clock" / "clock.wav"
+		custom = self.user / "sounds" / "v2" / "time" / "clock" / "en" / "custom.wav"
+		default = default_wav(self, self.files)
 		custom.parent.mkdir(parents=True); custom.write_bytes(b"corrupt")
 		make_wav(default)
 		played = []

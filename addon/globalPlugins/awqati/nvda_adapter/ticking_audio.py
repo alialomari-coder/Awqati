@@ -6,15 +6,20 @@ thread requests/cancels sound; the worker never touches timer state or wx.
 """
 from pathlib import Path
 import threading
-import wave
+from ..infrastructure.audio_files import open_audio, validate_audio
+from ..domain.sound_layout import RESOURCES
+from weakref import WeakSet
 
 
 class TickingAudio:
-    def __init__(self, folder, player_factory, diagnostic=lambda error: None):
+    _instances = WeakSet()
+    def __init__(self, folder, player_factory, diagnostic=lambda error: None, *, resource_resolver=None):
         self.folder, self.factory, self.diagnostic = Path(folder), player_factory, diagnostic
+        self.resource_resolver = resource_resolver
         self.condition = threading.Condition()
         self.thread, self.player, self.request = None, None, None
         self.closed, self.generation = False, 0
+        self._instances.add(self)
         self.playing = False
 
     def play(self, index):
@@ -50,9 +55,14 @@ class TickingAudio:
         try:
             clips = []
             params = None
-            for name in ("tick", "tock"):
-                with wave.open(str(self.folder / (name + ".wav")), "rb") as source:
-                    current = source.getparams()[:3]
+            for identity in ("countdown.tick", "countdown.tock"):
+                resource = RESOURCES[identity]
+                path = self.resource_resolver(identity) if self.resource_resolver else self.folder / Path(resource.provisional_path).name if resource.provisional_path else None
+                if path is None:
+                    raise FileNotFoundError("ticking resource unavailable")
+                validate_audio(path, max_seconds=2)
+                with open_audio(path) as source:
+                    current = (source.getnchannels(), source.getsampwidth(), source.getframerate())
                     if params is not None and current != params:
                         raise ValueError("tick WAV formats differ")
                     params = current

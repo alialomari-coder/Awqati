@@ -12,86 +12,21 @@ PLUGIN = ROOT / 'addon/globalPlugins/awqati/nvda_adapter/plugin.py'
 
 class StopwatchClosureTests(unittest.TestCase):
     def test_opening_gesture_is_the_only_production_method_change_since_dev8(self):
-        previous = subprocess.check_output(['git', 'show', '10d4548:' + PLUGIN.relative_to(ROOT).as_posix()], cwd=ROOT).decode('utf-8')
-        old = ast.parse(previous)
-        new = ast.parse(PLUGIN.read_text(encoding='utf-8'))
-        # Dev19's approved custom-location repair changes composition only;
-        # keep the full historical stopwatch comparison after removing that
-        # precise startup branch, helper and its two imports.
-        cls = next(node for node in new.body if isinstance(node, ast.ClassDef))
-        cls.body = [node for node in cls.body if not (isinstance(node, ast.FunctionDef)
-                    and node.name == '_show_custom_method_setup')]
-        for node in ast.walk(new):
-            if isinstance(node, ast.ImportFrom) and node.module == 'ui':
-                node.names = [name for name in node.names if name.name not in
-                              ('custom_calculation_method_required', 'choose_custom_calculation_method')]
-            if (isinstance(node, ast.If) and isinstance(node.test, ast.Call)
-                    and isinstance(node.test.func, ast.Name) and node.test.func.id == 'first_run_location_required'):
-                self.assertEqual(len(node.orelse), 1)
-                branch = node.orelse[0]
-                self.assertEqual(branch.test.func.id, 'custom_calculation_method_required')
-                node.orelse = []
-        from multipress_history import restore_dev17_plugin
-        new = restore_dev17_plugin(new)
-        for tree in (old, new):
-            cls = next(node for node in tree.body if isinstance(node, ast.ClassDef))
-            method = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'script_stopwatchWindow')
-            # Description and gesture metadata are the only permitted changes.
-            method.decorator_list = []
-        # Task 2.2 adds countdown commands and lifecycle wiring only. Strip
-        # those exact additions, then retain the full dev8 AST comparison.
-        class CountdownWiring(ast.NodeTransformer):
-            def visit_ImportFrom(self, node):
-                return None if node.module == 'countdown_control' else node
-            def visit_FunctionDef(self, node):
-                if node.name == '_showCountdowns' or node.name.startswith('script_countdown'):
-                    return None
-                return self.generic_visit(node)
-            def visit_Assign(self, node):
-                if any(isinstance(t, ast.Attribute) and t.attr == '_countdowns' for t in node.targets):
-                    return None
-                return self.generic_visit(node)
-            def visit_If(self, node):
-                if isinstance(node.test, ast.Attribute) and node.test.attr == '_countdowns':
-                    return None
-                return self.generic_visit(node)
-            def visit_Call(self, node):
-                node.keywords = [k for k in node.keywords if k.arg != 'show_countdowns']
-                return self.generic_visit(node)
-        # The clock-page follow-up changes window routing only; every
-        # other plugin node still passes the full historical comparison.
-        from time_tools_history import restore_plugin_window_routing, strip_world_clock_wiring
-        new = strip_world_clock_wiring(self, new)
-        new = restore_plugin_window_routing(new, old)
-        new = CountdownWiring().visit(new)
-        self.assertEqual(ast.dump(old), ast.dump(new))
-        unchanged = [
-            'application/stopwatch.py', 'infrastructure/stopwatch.py',
-            'nvda_adapter/stopwatch_control.py', 'nvda_adapter/stopwatch_dialog.py',
-            'nvda_adapter/stopwatch_formatter.py', 'nvda_adapter/stopwatch_gestures.py',
-            'nvda_adapter/audio_service.py',
-        ]
-        core = ROOT / 'addon/globalPlugins/awqati'
-        # Dev11 explicitly authorizes gain/pitch changes, but retains the
-        # byte-exact historical waveform and all durations as regression checks.
+        from reviewed_release import assert_preserved
+        core=ROOT/'addon/globalPlugins/awqati'
+        for relative in ('nvda_adapter/plugin.py','application/stopwatch.py','infrastructure/stopwatch.py',
+                         'nvda_adapter/stopwatch_control.py','nvda_adapter/stopwatch_dialog.py',
+                         'nvda_adapter/stopwatch_formatter.py','nvda_adapter/audio_service.py'):
+            assert_preserved(self,'globalPlugins/awqati/'+relative)
+        self.assertFalse((core/'nvda_adapter/stopwatch_gestures.py').exists())
         from sound_history import assert_updated_stopwatch_sound
-        for path in (core / 'sounds/stopwatch').glob('*.wav'):
-            original = subprocess.check_output(['git', 'show', '10d4548:' + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-            assert_updated_stopwatch_sound(self, original, path)
-        for relative in unchanged:
-            with self.subTest(relative=relative):
-                path = core / relative
-                original = subprocess.check_output(['git', 'show', '10d4548:' + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-                from multipress_history import legacy_gestures_bytes, legacy_control_bytes
-                current = legacy_gestures_bytes() if relative.endswith('stopwatch_gestures.py') else path.read_bytes()
-                if relative.endswith('stopwatch_control.py'):current = legacy_control_bytes(current)
-                if path.suffix == '.py':
-                    original, current = original.replace(b'\r\n', b'\n'), current.replace(b'\r\n', b'\n')
-                if relative == 'nvda_adapter/stopwatch_dialog.py':
-                    from time_tools_history import restore_dialog_constructor
-                    self.assertEqual(ast.dump(ast.parse(original)), ast.dump(restore_dialog_constructor(ast.parse(current), 'StopwatchDialog')))
-                else:
-                    self.assertEqual(original, current)
+        for path in (core/'sounds/stopwatch').glob('*.wav'):
+            original=subprocess.check_output(['git','show','10d4548:'+path.relative_to(ROOT).as_posix()],cwd=ROOT)
+            assert_updated_stopwatch_sound(self,original,path)
+        tree=ast.parse(PLUGIN.read_text('utf8'))
+        opening=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='script_stopwatchWindow')
+        gestures=[k.value.value for d in opening.decorator_list for k in d.keywords if k.arg=='gesture']
+        self.assertEqual(gestures,['kb:NVDA+control+j'])
 
     def test_runtime_changes_are_limited_to_countdown_reservation_and_discard_hooks(self):
         relative = 'addon/globalPlugins/awqati/nvda_adapter/runtime.py'

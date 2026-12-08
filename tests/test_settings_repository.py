@@ -53,7 +53,7 @@ class JsonSettingsRepositoryTests(unittest.TestCase):
 	def test_missing_file_returns_complete_defaults_without_legacy_lookup(self) -> None:
 		self.assertIsInstance(self.repository, SettingsRepository)
 		settings = self.repository.load()
-		self.assertEqual(settings.schema_version, 2)
+		self.assertEqual(settings.schema_version, 3)
 		self.assertFalse(self.path.exists())
 
 	def test_complete_round_trip_preserves_enums_nested_values_and_each_sound(self) -> None:
@@ -62,29 +62,29 @@ class JsonSettingsRepositoryTests(unittest.TestCase):
 		for index, identity in enumerate(RecurringDhikrId):
 			item = settings.adhkar.recurring.items[identity]
 			item.alert.action = AlertAction.SOUND
-			item.alert.sound = SoundReference(f"sounds/adhkar/item-{index}.wav")
+			item.alert.sound = SoundReference(f"sounds/v2/reminders/recurring/{identity.value}/en/item-{index}.wav")
 		self.repository.save(settings)
 		loaded = self.repository.load()
 		self.assertEqual(loaded, settings)
 		self.assertTrue(all(
-			loaded.adhkar.recurring.items[identity].alert.sound.value == f"sounds/adhkar/item-{index}.wav"
+			loaded.adhkar.recurring.items[identity].alert.sound.value == f"sounds/v2/reminders/recurring/{identity.value}/en/item-{index}.wav"
 			for index, identity in enumerate(RecurringDhikrId)))
 
 	def test_saved_json_uses_neutral_codes_and_no_absolute_user_paths(self) -> None:
 		settings = default_settings()
 		settings.clock.alert.action = AlertAction.SOUND_AND_SPEECH
 		settings.adhkar.daily_wird.alert.action = AlertAction.SOUND
-		settings.adhkar.daily_wird.alert.sound = SoundReference("sounds/adhkar/wird.wav")
+		settings.adhkar.daily_wird.alert.sound = SoundReference("sounds/v2/reminders/daily_wird/en/wird.wav")
 		self.repository.save(settings)
 		text = self.path.read_text(encoding="utf-8")
-		self.assertIn('"schemaVersion": 2', text)
+		self.assertIn('"schemaVersion": 3', text)
 		self.assertIn('"HIJRI_UMM_AL_QURA"', text)
 		self.assertIn('"soundAndSpeech"', text)
 		self.assertNotIn(str(Path.home()), text)
 
 	def test_newer_schema_is_rejected_explicitly(self) -> None:
 		self.path.parent.mkdir(parents=True)
-		self.path.write_text('{"schemaVersion": 3}', encoding="utf-8")
+		self.path.write_text('{"schemaVersion": 4}', encoding="utf-8")
 		with self.assertRaises(UnsupportedSettingsSchemaError):
 			self.repository.load()
 
@@ -138,7 +138,7 @@ class JsonSettingsRepositoryTests(unittest.TestCase):
 
 class SettingsMigrationRegistryTests(unittest.TestCase):
 	def test_runtime_schema_two_and_first_published_schema_one(self) -> None:
-		self.assertEqual(SETTINGS_SCHEMA_VERSION, 2)
+		self.assertEqual(SETTINGS_SCHEMA_VERSION, 3)
 		self.assertEqual(FIRST_PUBLISHED_SETTINGS_SCHEMA_VERSION, 1)
 
 	def test_future_registry_can_upgrade_schema_one_to_two(self) -> None:

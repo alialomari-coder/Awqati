@@ -22,6 +22,10 @@ APPROVED={
 }
 
 def restore_dev17_plugin(tree):
+    from time_tools_history import strip_clock_menu_wiring
+    tree=strip_clock_menu_wiring(tree)
+    from weather_history import strip_weather_wiring
+    tree=strip_weather_wiring(tree)
     from converter_history import strip_converter_wiring
     tree=strip_converter_wiring(tree)
     baseline=ast.parse(subprocess.check_output(['git','show','f141e9a:addon/globalPlugins/awqati/nvda_adapter/plugin.py'],cwd=ROOT).decode('utf8'))
@@ -46,6 +50,24 @@ def restore_dev17_plugin(tree):
     if len(matching)!=1:
         raise AssertionError('Unexpected dev20 visibility startup block')
     startup.body.remove(matching[0])
+    terminate = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == 'terminate')
+    host_close = ast.parse('if self._context and self._context.time_tools: self._context.time_tools.close()').body[0]
+    matches = [n for n in terminate.body if ast.dump(n) == ast.dump(host_close)]
+    if len(matches) != 1:
+        raise AssertionError('Unexpected time-tools lifecycle block')
+    terminate.body.remove(matches[0])
+    # MP3 task registers one speech-preservation decision hook, removed on terminate.
+    for fn, statement in ((startup, 'inputCore.decide_executeGesture.register(self._preserve_speech_for_audio_stop)'),
+                           (terminate, 'inputCore.decide_executeGesture.unregister(self._preserve_speech_for_audio_stop)')):
+        expected_hook=ast.parse(statement).body[0]
+        matches=[n for n in fn.body if ast.dump(n)==ast.dump(expected_hook)]
+        if len(matches)!=1: raise AssertionError('Unexpected audio-stop lifecycle hook')
+        index=fn.body.index(matches[0])
+        preceding=fn.body[index-1]
+        if not isinstance(preceding,ast.Import) or [n.name for n in preceding.names]!=['inputCore']:
+            raise AssertionError('Unexpected audio-stop import')
+        fn.body.remove(matches[0]);fn.body.remove(preceding)
+    cls.body=[n for n in cls.body if not (isinstance(n,ast.FunctionDef) and n.name in {'script_stopCurrentAudio','_preserve_speech_for_audio_stop'})]
     old={n.name:n for n in old_cls.body if isinstance(n,ast.FunctionDef)}
     for name in ('__init__','terminate'):
         current=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name==name)

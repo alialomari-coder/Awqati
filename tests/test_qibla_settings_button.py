@@ -32,13 +32,14 @@ class QiblaSettingsButtonTests(unittest.TestCase):
 		self.assertIn('gesture="kb:NVDA+g"', self.plugin)
 
 	def test_button_is_created_after_location_controls_and_before_all_alerts(self) -> None:
-		make = self.panel[self.panel.index("def makeSettings"):self.panel.index("def _register")]
+		make = self.panel[self.panel.index("def _build_general"):self.panel.index("def _register")]
 		location = make.index("self.location_controls = LocationControls")
-		button = make.index('self.show_qibla = wx.Button(self, label=_("Show Qibla direction"))')
-		all_alerts = make.index('self.all_alerts = wx.CheckBox(self, label=_("Enable all automatic alerts"))')
+		button = make.index('self.show_qibla = wx.Button(panel, label=_("Show Qibla direction"))')
+		all_alerts = make.index('self.all_alerts = wx.CheckBox(panel, label=_("Enable all automatic alerts"))')
 		self.assertLess(location, button)
 		self.assertLess(button, all_alerts)
-		self.assertLess(make.index("self.SetLayoutDirection"), button)
+		self.assertLess(make.index("panel = wx.Panel(self)"), location)
+		self.assertLess(self.panel.index("self.SetLayoutDirection"), self.panel.index("def _build_general"))
 		self.assertIn('self._register("showQibla", self.show_qibla)', make)
 
 	def test_button_label_is_gettext_translated_exactly_to_arabic(self) -> None:
@@ -54,7 +55,10 @@ class QiblaSettingsButtonTests(unittest.TestCase):
 		]
 		self.assertIn("Show Qibla direction", labels)
 		catalog = (ROOT / "addon/locale/ar/LC_MESSAGES/nvda.po").read_text(encoding="utf-8")
-		self.assertIn('msgid "Show Qibla direction"\nmsgstr "عرض اتجاه القبلة"', catalog)
+		from babel.messages.pofile import read_po
+		import io
+		parsed = read_po(io.StringIO(catalog))
+		self.assertEqual(parsed['Show Qibla direction'].string, 'عرض اتجاه القبلة')
 
 
 if __name__ == "__main__":

@@ -87,6 +87,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			logHandler.log.exception("Could not inspect legacy Awqati gesture bindings; command descriptions retained.")
 		self._context = self._runtime = self._content = self._monitor = self._actions = None
 		self._terminated = False
+		import inputCore
+		inputCore.decide_executeGesture.register(self._preserve_speech_for_audio_stop)
 		self._stopwatch = None
 		self._countdowns = None
 		self._world_clock = None
@@ -115,7 +117,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				_("Awqati data error"), wx.OK | wx.ICON_ERROR, gui.mainFrame)
 
 	def _compose(self) -> None:
-		root = Path(globalVars.appArgs.configPath) / "awqati"
+		from ..infrastructure.audio_files import user_data_root
+		root = user_data_root(globalVars.appArgs.configPath)
 		addon_root = Path(__file__).resolve().parents[1]
 		data_root = addon_root / "data"
 		locations = BundledLocationRepository(active_data_path(data_root, root, "locations"))
@@ -134,6 +137,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			s = settings.runtime_settings
 			return PrayerCalculationRequest(day, location.latitude, location.longitude, location.timezone_id,
 				s.prayer.calculation_method, s.prayer.asr_method, s.prayer.high_latitude_rule,
+				fajr_angle_override=s.prayer.fajr_angle_override, isha_angle_override=s.prayer.isha_angle_override,
 				country_code=s.location.country_code, corrections=PrayerCorrections(**{
 					name.value: s.prayer.corrections_minutes[PrayerEventName(name.value)] for name in PrayerName}))
 		clock = ClockService(now, zones, prayers, request)
@@ -307,6 +311,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._converter and not self._terminated:
 			self._converter.presses.press(gesture.normalizedIdentifiers,
 				scriptHandler.getLastScriptRepeatCount())
+
+	@scriptHandler.script(description=_("Stop current audio"), category=CATEGORY)
+	def script_stopCurrentAudio(self, gesture):
+		from .audio_service import AudioService
+		AudioService.stop_current_audio()
+
+	def _preserve_speech_for_audio_stop(self, gesture):
+		# NVDA normally cancels speech before executing any input gesture.
+		# Change only this command's gesture instance, for keyboard and braille.
+		if not self._terminated and not gesture.isModifier and gesture.script == self.script_stopCurrentAudio:
+			gesture.speechEffectWhenExecuted = None
+		return True
 
 	@scriptHandler.script(description=_("Open Awqati settings."), category=CATEGORY, gesture="kb:NVDA+alt+a")
 	def script_openSettings(self, gesture):
@@ -598,6 +614,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._terminated:
 			return
 		self._terminated = True
+		import inputCore
+		inputCore.decide_executeGesture.unregister(self._preserve_speech_for_audio_stop)
 		if self._weather: self._weather.close()
 		if self._clock_tools_menu: self._clock_tools_menu.close()
 		if self._context and self._context.time_tools:

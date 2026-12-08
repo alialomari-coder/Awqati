@@ -111,7 +111,7 @@ class LocationSearchRaceTests(unittest.TestCase):
 		# Run the actual controller methods without replacing their race logic.
 		tree = ast.parse((ROOT / "addon/globalPlugins/awqati/nvda_adapter/ui.py").read_text(encoding="utf-8"))
 		node = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "LocationControls")
-		namespace = {"threading":threading, "wx":SimpleNamespace(Window=object, Sizer=object,
+		namespace = {"threading":threading, "wx":SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda:None), Sizer=object,
 			CommandEvent=object, NOT_FOUND=-1, CallAfter=lambda fn,*args:fn(*args)),
 			"LocationSetupService":object, "StoredLocation":StoredLocation,
 			"LocationSelectionResult":object, "LocationKind":LocationKind,
@@ -176,6 +176,7 @@ class LocationSearchRaceTests(unittest.TestCase):
 
 	def test_confirmation_no_and_yes_preserve_or_replace_only_pending(self):
 		c=self.controller_instance();c.detect_button=Mock();c._set_pending_display=Mock()
+		c.detect_button.IsShownOnScreen.return_value=True
 		c.countries=(SimpleNamespace(code="SA",name="Saudi Arabia"),)
 		previous=object();result=SimpleNamespace(location=StoredLocation(LocationKind.SELECTED,
 			Location("108410","Riyadh",24.7,46.7,"Asia/Riyadh"),"SA"))

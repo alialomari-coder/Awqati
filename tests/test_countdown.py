@@ -74,7 +74,7 @@ class CountdownTests(unittest.TestCase):
         for value in (0, -1, MAX_DURATION + 1, True, 1.2):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 Countdown.create("Bad", value)
-        for options in (dict(count=101), dict(interval=7), dict(sound_ref="sounds/timers/../../bad.wav"), dict(name="")):
+        for options in (dict(count=101), dict(interval=7), dict(sound_ref="sounds/time/countdown/../../bad.wav"), dict(name="")):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 replace(self.timer, **options)
         self.service.put(replace(self.timer, duration=MAX_DURATION))
@@ -257,16 +257,17 @@ class CountdownTests(unittest.TestCase):
         self.assertEqual([], self.service.poll(self.instant()))
 
     def test_default_and_missing_custom_fallback(self):
-        event = replace(self.timer, sound_ref="sounds/timers/missing.wav")
+        event = replace(self.timer, sound_ref="sounds/v2/time/countdown/en/missing.wav")
         self.service.put(event)
         finished = self.finish()
         with tempfile.TemporaryDirectory() as folder:
             files = SoundFileService(Path(folder), ROOT / "addon/globalPlugins/awqati")
             resolved = files.resolve(finished)
             self.assertEqual("default", resolved.source)
-            self.assertIn("timers", str(resolved.path))
-            info = validate_wav(resolved.path)
-            self.assertLess(info.frame_count / info.frame_rate, 2)
+            self.assertIn("Countdown", resolved.path.parts)
+            from awqati.infrastructure.audio_files import validate_audio
+            info = validate_audio(resolved.path, max_seconds=30)
+            self.assertLessEqual(info.frame_count / info.frame_rate, 30)
 
     def test_formatter_names_completion_in_both_languages(self):
         event = self.finish()

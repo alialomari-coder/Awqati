@@ -58,9 +58,11 @@ def editor_validation_driver(hour, minute, days, limit, language="ar"):
     editor.hour = SimpleNamespace(GetValue=lambda: hour)
     editor.minute = SimpleNamespace(GetValue=lambda: minute)
     editor.days = SimpleNamespace(GetSelections=lambda: days)
+    editor.repeat = SimpleNamespace(GetValue=lambda: bool(days))
     editor.limit = SimpleNamespace(GetValue=lambda: limit)
     editor.unlimited = SimpleNamespace(GetValue=lambda: False)
     editor._busy = False
+    editor.sound_panel = SimpleNamespace(busy=False)
     editor.errors = []
     editor.error = lambda message, field: editor.errors.append((message, field))
     return editor
@@ -215,7 +217,7 @@ class MessageAndDataFollowupTests(unittest.TestCase):
         self.assertEqual(["The changes were saved, but the alarm schedule could not be updated. Restart NVDA before relying on the changed alarms."], messages)
 
     def test_editor_retains_time_fields_and_targets_first_invalid_field(self):
-        cases = (("", "", (), "hour"), ("0", "", (), "minute"), ("0", "0", (), "days"))
+        cases = (("", "", (), "hour"), ("0", "", (), "minute"))
         for hour, minute, days, target in cases:
             with self.subTest(hour=hour, minute=minute):
                 editor = editor_validation_driver(hour, minute, days, "3")
@@ -253,9 +255,9 @@ class MessageAndDataFollowupTests(unittest.TestCase):
                 self.assertEqual(arabic, Translator("ar")(source))
                 self.assertEqual(source, Translator("en")(source))
 
-    def test_day_requirement_and_numeric_snooze_limits_unchanged(self):
-        self.assertEqual("timeAndDays", validate_alarm_fields("", "", ()))
-        self.assertEqual("days", validate_alarm_fields("0", "0", ()))
+    def test_optional_days_and_numeric_snooze_limits(self):
+        self.assertEqual("time", validate_alarm_fields("", "", ()))
+        self.assertIsNone(validate_alarm_fields("0", "0", ()))
         self.assertIsNone(validate_alarm_fields("0", "0", (6,)))
         for invalid in (0, -1, True, 1.5, 1000001):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):

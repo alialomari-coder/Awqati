@@ -357,6 +357,7 @@ class LocationControls:
 	def _finish_detection(self, result: LocationSelectionResult, match=None) -> None:
 		if not self.parent:
 			return
+		previous_focus = wx.Window.FindFocus()
 		self._detecting = False
 		self.detect_button.SetLabel(_("Detect location automatically"))
 		if result.location is not None:
@@ -371,7 +372,11 @@ class LocationControls:
 		else:
 			wx.MessageBox(_detection_message(result.failure), _("Location detection"),
 				wx.OK | wx.ICON_WARNING, self.parent)
-		self.detect_button.SetFocus()
+		# Detection may finish after the user has switched away from General.
+		# Restore a visible control rather than focusing a hidden section.
+		target = self.detect_button if self.detect_button.IsShownOnScreen() else previous_focus
+		if target and target.IsShownOnScreen():
+			target.SetFocus()
 
 
 class FirstRunLocationDialog(wx.Dialog):

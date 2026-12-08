@@ -1,4 +1,5 @@
 from __future__ import annotations
+from current_sound_fixture import default_wav
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,9 +48,9 @@ class AudioServiceTests(unittest.TestCase):
 	def setUp(self):
 		self.temp = tempfile.TemporaryDirectory()
 		base = Path(self.temp.name)
-		self.default = base / "addon" / "sounds" / "clock" / "clock.wav"
+		self.files = SoundFileService(base / "user", base / "addon", language="en")
+		self.default = default_wav(self, self.files)
 		make_wav(self.default)
-		self.files = SoundFileService(base / "user", base / "addon")
 
 	def tearDown(self): self.temp.cleanup()
 

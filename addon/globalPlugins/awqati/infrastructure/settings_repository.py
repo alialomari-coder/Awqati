@@ -141,6 +141,14 @@ def _weather_migration(data):
 	return result
 
 
+def _sound_layout_migration(data):
+	result = deepcopy(data)
+	result["schemaVersion"] = 3
+	# No files or other settings are touched. The decoder retires only invalid
+	# sound fields, including old roots, before context-specific validation.
+	return result
+
+
 class JsonSettingsRepository:
 	"""Read and atomically replace one injectable JSON settings file."""
 
@@ -149,6 +157,7 @@ class JsonSettingsRepository:
 		self._migrations = migrations if migrations is not None else SettingsMigrationRegistry()
 		if migrations is None:
 			self._migrations.register(1, _weather_migration)
+			self._migrations.register(2, _sound_layout_migration)
 
 	def load(self) -> AwqatiSettings:
 		if not self._path.exists():
@@ -249,8 +258,11 @@ def _enum(kind: type[Enum], value: Any, path: str):
 def _sound(value: Any, path: str) -> SoundReference | None:
 	if value is None:
 		return None
-	data = _object(value, {"value"}, path)
-	return SoundReference(data["value"])
+	from ..domain.sound_layout import loaded_reference, settings_context
+	if not isinstance(value, dict) or set(value) != {"value"}:
+		return None
+	reference = loaded_reference(value["value"], settings_context(path))
+	return SoundReference(reference) if reference is not None else None
 
 
 def _output(value: Any, path: str) -> AlertOutputSettings:
@@ -295,10 +307,16 @@ def _decode_settings(value: dict[str, Any]) -> AwqatiSettings:
 		),
 	)
 
-	prayer_data = _object(root["prayer"], {
+	# Additive schema-2 fields, following existing optional preferences. No write
+	# on load: cancellation and failed saves preserve the original bytes.
+	prayer_value = root["prayer"]
+	if isinstance(prayer_value, dict):
+		prayer_value = {"fajrAngleOverride": None, "ishaAngleOverride": None, **prayer_value}
+	prayer_data = _object(prayer_value, {
 		"alertsEnabled", "calculationMethod", "asrMethod", "highLatitudeRule",
 		"correctionsMinutes", "events", "currentPrayerAfterIqamaMinutes",
 		"openDailyPrayerTimesWindow",
+		"fajrAngleOverride", "ishaAngleOverride",
 	}, "prayer")
 	corrections_data = _object(prayer_data["correctionsMinutes"],
 		{identity.value for identity in PrayerEventName}, "prayer.correctionsMinutes")
@@ -310,11 +328,16 @@ def _decode_settings(value: dict[str, Any]) -> AwqatiSettings:
 			{"preAlertMinutes", "preAlert", "atTimeAlert", "iqama", "postAlertMinutes", "postAlert"}, path)
 		iqama = None
 		if event["iqama"] is not None:
-			iqama_data = _object(event["iqama"], {"delayMinutes", "alertBeforeMinutes", "alert"}, f"{path}.iqama")
+			# Older settings omit the new output: opt in only, preserving every old value.
+			iqama_value = event["iqama"]
+			if isinstance(iqama_value, dict):
+				iqama_value = {"atTimeAlert": {"action": "silent", "sound": None}, **iqama_value}
+			iqama_data = _object(iqama_value, {"delayMinutes", "alertBeforeMinutes", "alert", "atTimeAlert"}, f"{path}.iqama")
 			iqama = IqamaAlertSettings(
 				iqama_data["delayMinutes"],
 				iqama_data["alertBeforeMinutes"],
 				_output(iqama_data["alert"], f"{path}.iqama.alert"),
+				_output(iqama_data["atTimeAlert"], f"{path}.iqama.atTimeAlert"),
 			)
 		events[identity] = PrayerEventAlertSettings(
 			event["preAlertMinutes"],
@@ -333,6 +356,7 @@ def _decode_settings(value: dict[str, Any]) -> AwqatiSettings:
 		events,
 		prayer_data["currentPrayerAfterIqamaMinutes"],
 		prayer_data["openDailyPrayerTimesWindow"],
+		prayer_data["fajrAngleOverride"], prayer_data["ishaAngleOverride"],
 	)
 
 	clock_data = _object(root["clock"], {"automaticAlertEnabled", "presentations", "intervals", "alert"}, "clock")

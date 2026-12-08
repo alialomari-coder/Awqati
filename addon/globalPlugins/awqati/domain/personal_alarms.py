@@ -48,8 +48,8 @@ class PersonalAlarm:
             raise ValueError("invalid snooze limit")
         if any(type(v) is not bool for v in (self.enabled, self.snooze_enabled, self.obey_quiet_hours)):
             raise ValueError("invalid alarm switch")
-        if self.sound_ref is not None and (not isinstance(self.sound_ref, str) or not self.sound_ref.startswith("sounds/alarms/") or any(part in ("", ".", "..") or ":" in part or "\\" in part for part in self.sound_ref.split("/"))):
-            raise ValueError("invalid alarm sound reference")
+        from .sound_layout import validate_reference
+        validate_reference(self.sound_ref, "personal.alarms")
 
 
 def validate_alarm_fields(hour, minute, weekdays, repeat_enabled=False):

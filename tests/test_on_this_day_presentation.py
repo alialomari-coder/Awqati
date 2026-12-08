@@ -156,7 +156,7 @@ class SelectionTests(unittest.TestCase):
         self.wait_timers = []
         self.spoken, self.opened, self.messages = [], [], []
         self.service = Mock()
-        self.service.request.side_effect = self.callbacks.append
+        self.service.request.side_effect = lambda callback, **kwargs: self.callbacks.append(callback)
         self.presenter = OnThisDayPresentation(self.service, language=lambda: self.language,
             today=lambda: self.date, web_mode=lambda: self.web, translate=str,
             schedule=self.schedule, settle_ms=lambda: 600, speak=self.spoken.append,

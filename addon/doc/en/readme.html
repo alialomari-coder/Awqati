@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Awqati 8.2.3 user guide</title>
+<title>Awqati 8.5.0 user guide</title>
 </head>
 <body>
 <h1>Overview</h1>
@@ -37,18 +37,21 @@
 <h2>Opening the add-on's settings</h2>
 <p>Press NVDA+Alt+A to open Awqati's settings. You can open the Weather settings page directly with NVDA+Alt+W.</p>
 <p>The settings dialog lets you configure services, alerts, and general options, and either save or cancel your changes.</p>
+<h2>Settings and features</h2>
+<p>You can configure the add-on's features in the Awqati category of NVDA Settings.</p>
+<p>The settings page has a drop-down list at the top of the dialog for switching between six sections: General, Prayer times, Clock, Calendar, Weather, and Dhikr alerts. Use the Up and Down Arrow keys to select a section, then press Tab to move to its controls and review its settings.</p>
 <h2>Understanding the settings pages</h2>
-<p>Awqati's settings dialog has a fixed section and a section whose options change according to the selected page.</p>
-<p>The fixed section contains location settings, overall alert controls, quiet hours, Qibla direction, copying diagnostic information, and checking for data updates.</p>
-<p>The variable section contains five pages:</p>
+<p>Awqati's settings dialog has six sections. Select a section from the drop-down list to display its options.</p>
+<p>The settings are organized into the following sections:</p>
 <ul>
+<li><strong>General:</strong> Location settings, overall alert controls, quiet hours, Qibla direction, copying diagnostic information, and checking for data updates.</li>
 <li><strong>Prayer times:</strong> Settings for calculation methods, time adjustments, alerts, and Iqama.</li>
 <li><strong>Clock:</strong> Settings for Zawali and Ghurubi time, speech formats, and clock alerts, as well as access to the time tools.</li>
 <li><strong>Calendar:</strong> Settings for calendars and date formats, date converters, and daily, astronomical, and traditional calendar information.</li>
 <li><strong>Weather:</strong> Settings for weather queries, detail levels, units of measurement, and report display options.</li>
 <li><strong>Dhikr alerts:</strong> Settings for morning and evening Dhikr, the Friday hour, daily Wird, and recurring Dhikr reminders.</li>
 </ul>
-<p>The Prayer times page is selected by default when you open the settings. Selecting a page displays its options without the options from the other pages.</p>
+<p>The General section is selected by default when you open the settings in the usual way. Selecting a section displays its options without the options from the other sections.</p>
 <h2>Using keyboard shortcuts</h2>
 <p>Awqati provides shortcuts for querying information and opening and controlling its tools without having to open the settings each time. You can review and customize these shortcuts in NVDA's Input Gestures dialog, under the Awqati category. The assigned shortcuts and their functions are listed in the Keyboard Shortcuts section of this guide.</p>
 <h2>Commands with multiple presses</h2>
@@ -100,6 +103,7 @@
 <p>The "Prayer calculation method" option lets you choose an available calculation method or use "Automatic by country" to select the appropriate method for the chosen country.</p>
 <p>Results may differ between calculation methods, particularly for Fajr and Isha. You are advised to choose the method approved by the relevant authority in your country.</p>
 <p>When you use a custom location with the automatic option, the add-on asks you to select an explicit calculation method.</p>
+<p>You can optionally customize the Fajr and Isha angles in Prayer times settings. This is an advanced setting that may change prayer times and their associated alerts. It should only be used by people with sufficient knowledge of prayer time calculation methods and the effects of changing the angles. A warning appears before customization is enabled. By default, the add-on uses the selected calculation method without custom angles.</p>
 <h2>Calculating Asr time</h2>
 <p>Two options are available for calculating the start of Asr:</p>
 <ul>
@@ -130,6 +134,9 @@
 <h2>Pre-Iqama alert</h2>
 <p>This setting specifies how many minutes before the calculated Iqama time the alert occurs.</p>
 <p>The default value is five minutes. You can change it or disable the alert by choosing the appropriate action.</p>
+<h2>Alert at Iqama</h2>
+<p>After the pre-Iqama controls, each of the five prayers has an "Alert action at Iqama" setting: Silent, Speech only, Sound file only, or Sound file and speech. The default is Silent, including after an update. Sound actions show the sound list and controls to add a WAV or MP3 file, preview it and stop the preview. Each prayer keeps its own action and file, separately from the pre-Iqama alert.</p>
+<p>The alert uses the estimated Iqama time, and follows changes to prayer times and the Adhan-to-Iqama interval. An interval of zero disables it. Setting the pre-Iqama reminder minutes to zero does not disable the at-Iqama alert. General mute, prayer-alert switches and quiet hours apply as usual. Apply or OK saves changes; Cancel discards unsaved changes. If a selected sound cannot be played, the existing speech fallback applies.</p>
 <h2>How long a prayer remains current</h2>
 <p>The "Keep prayer current after Iqama, minutes" option specifies how long a prayer remains classified as current after its calculated Iqama time.</p>
 <p>The default value is 20 minutes, adjustable from zero to 180 minutes. If Iqama is disabled for a particular prayer, this duration is measured from the start of its prayer time.</p>
@@ -153,7 +160,7 @@
 <li>Silent.</li>
 <li>Speech only.</li>
 <li>Sound file only.</li>
-<li>Sound file and speech.<br>When you choose an action that includes an audio file, options appear for selecting, previewing, and removing the file.</li>
+<li>Sound file and speech.<br>When you choose an action that includes an audio file, options appear for choosing a sound, adding a file, previewing it, and stopping the preview.</li>
 <li>You can use a file containing the Adhan, the Iqama, or any other sound you prefer.</li>
 </ul>
 <p>Some settings depend on the selected time: the five daily prayers include Iqama settings, while sunrise, the midpoint of the night, and the last third have separate alerts after the time.</p>
@@ -202,7 +209,7 @@
 <li>Sound file only.</li>
 <li>Sound file and speech.</li>
 </ul>
-<p>The add-on includes a default audio file that you can replace with a custom file, with options to preview or remove it.</p>
+<p>The add-on includes a default sound. You can choose another sound or add a personal file, preview it, and stop the preview.</p>
 <p>The Clock page also provides other time management tools: alarms, countdown timers, a stopwatch, and a world clock. Instructions and settings for these tools appear in separate sections later in this guide.</p>
 <h1>Calendars and Dates</h1>
 <h2>Supported calendars</h2>
@@ -458,7 +465,7 @@
 <p>You must select at least one repeat day. You can select particular days of the week or all seven days for a daily alarm.</p>
 <p>The add-on does not currently provide one-time alarms; all alarms use weekly recurrence.</p>
 <h2>Customizing alarm sounds</h2>
-<p>You can choose an independent action for each alarm: speech, sound, or both, with the option to use a custom WAV audio file.</p>
+<p>You can choose an independent action for each alarm: speech, sound, or both, with the option to use a bundled sound or personal WAV or MP3 audio file.</p>
 <p>The add-on also lets you set the ringing duration, snooze interval, and number of snooze repeats.</p>
 <p>You can also specify whether the alarm respects quiet hours. By default, it bypasses them.</p>
 <h2>Editing and deleting alarms</h2>
@@ -503,7 +510,7 @@
 <p>You can reset a timer to its original duration using NVDA+Ctrl+Shift+Y.</p>
 <p>Restarting requires confirmation, with No selected by default to prevent accidental resets.</p>
 <h2>Customizing timer sounds</h2>
-<p>You can set an independent alert action for each timer using speech, sound, or both, with the option to select and preview a custom WAV file.</p>
+<p>You can set an independent alert action for each timer using speech, sound, or both, with the option to select and preview a bundled sound or personal WAV or MP3 file.</p>
 <p>Options are available to play the alert once or repeat it at a specified interval.</p>
 <p>To silence a completed timer, press NVDA+Ctrl+Y. This ends its ringing and repeats without changing the timer's completed state.</p>
 <h2>Enabling clock ticking</h2>
@@ -619,7 +626,7 @@
 <p>Each feature's choices are saved independently. Changing one alert's action does not affect the other alerts.</p>
 <h2>Default and custom sounds</h2>
 <p>The add-on provides alert sounds, with the option to choose a custom audio file.</p>
-<p>When you choose an action that plays an audio file, options appear for selecting, previewing, and removing the file.</p>
+<p>When you choose an action that plays an audio file, options appear for choosing a sound, adding a file, previewing it, and stopping the preview.</p>
 <h2>Recurring Dhikr reminders</h2>
 <p>The "Enable recurring Dhikr reminder" option activates successive reminders for a set of Dhikr, at an interval you specify.</p>
 <p>You can enable or disable each Dhikr independently and assign it its own action, either speech or an audio file.</p>
@@ -641,9 +648,10 @@
 <h2>Speech and audio alerts</h2>
 <p>The add-on supports spoken alerts, audio file playback, or both, depending on the options available for each feature.</p>
 <p>You can customize alert actions independently in the different sections. Some alerts offer a Silent option to stop a particular action without disabling the entire feature.</p>
-<h2>Default and custom sounds</h2>
-<p>Awqati includes default sounds for some alerts, with options to use, preview, or remove custom audio files.</p>
-<p>Sound options vary by alert type and are configured in the relevant feature's section.</p>
+<h2>Sound and Notification Library</h2>
+<p>Awqati includes a built-in sound library with a variety of Adhan and Iqama recordings by several muezzins, as well as notification sounds and sound effects for events and Dhikr.</p>
+<p>You can choose a suitable sound for each alert, preview it before saving your choice, or keep the Automatic default selection. You can also import personal audio files and use them alongside the bundled sounds for Adhan, Iqama, and other alerts.</p>
+<p>Sounds are configured in the settings for the relevant feature, and sound choices are saved independently.</p>
 <h2>Enabling quiet hours</h2>
 <p>Quiet hours stop automatic alerts during a specified period without changing alert settings or permanently disabling them.</p>
 <p>You can enable or disable this feature in the general section of Awqati's settings.</p>
@@ -770,8 +778,13 @@
 <ul>
 <li><strong>Open date converter:</strong> Once to open the simple converter and twice to open the advanced converter after a shortcut has been assigned.</li>
 <li><strong>Open weather information in a text window:</strong> Display and copy the last successful weather report.</li>
+<li><strong>Stop current audio:</strong> Stop Adhan and other Awqati audio; see the details below.</li>
 </ul>
 <p>These features remain available through the add-on's interfaces without assigning shortcuts to them.</p>
+<h3>Stop current audio — Stop Adhan Playback</h3>
+<p>Awqati provides a command to stop the Adhan audio currently playing. This command has no default keyboard shortcut, but users can assign one through NVDA's Input Gestures dialog.</p>
+<p>Open the NVDA menu, Preferences, Input Gestures, and find Stop current audio under Awqati. Select it, choose Add, press and confirm the desired shortcut, then save with OK. You can remove the assignment in the same dialog.</p>
+<p>The command also stops other current Awqati audio, previews and timer ticking. It does not stop NVDA speech or other applications' audio, change saved settings, or disable future alerts. It does nothing when idle.</p>
 <h1>Contributing and Contact</h1>
 <h2>Reporting bugs</h2>
 <p>If you encounter a problem with Awqati, you can report it through the project's GitHub repository. Describe the steps to reproduce it, the expected result, and the actual result.</p>
@@ -792,6 +805,18 @@
 <li><strong>Email:</strong> <a href="mailto:alialomary@gmail.com">alialomary@gmail.com</a></li>
 </ul>
 <h1>Change Log</h1>
+<h2>Version 8.5.0 — December 2026</h2>
+<ul>
+<li>Built-in sound library, selection, previews and WAV/MP3 imports, with an assignable Stop current audio command.</li>
+<li>Independent optional at-Iqama alerts and independent Fajr and Isha angle customization.</li>
+<li>Fixed daylight-saving prayer-time rounding and the screen-reader name of the saved alarms list; updated both guides.</li>
+</ul>
+<h2>Version 8.2.5</h2>
+<ul>
+<li>Reorganized the add-on settings into six sections: General, Prayer times, Clock, Calendar, Weather, and Dhikr alerts.</li>
+<li>Added optional Fajr and Isha angle customization, with a warning before enabling it to protect the user.</li>
+<li>Preserved the original calculations for the selected calculation method when angle customization is not enabled.</li>
+</ul>
 <h2><strong>Version 8.2.2:</strong> Fixes and improvements to the add-on’s performance and the stability of its features.</h2>
 <h2>Version 8.2.1</h2>
 <ul>
@@ -858,5 +883,17 @@
 <p>Use Tab and Shift+Tab to move through window controls. Escape or Close closes a report or clock window. Use Alt+Left Arrow to return from a web page, or Ctrl+W to close its browser tab. Existing shortcuts and multiple-press behavior are unchanged. The date converter, weather refresh and diagnostic/maintenance commands remain available through settings or Input Gestures as documented above.</p>
 <h2>Version 8.2.3</h2>
 <p>Completes the six-entry Tools menu; keeps the four independent clock windows and their preferences; retains improved one-time alarms, saved repeat days and restart behavior; and provides the three line-oriented weather reports. Settings, stored data, calculations and default shortcuts are preserved. This package is a review candidate pending the owner's practical acceptance.</p>
+<h1>Personal audio file support</h1>
+<p>All existing custom sound selectors accept WAV and MP3 for prayer, Iqama, clock, Dhikr, alarms and timers. Choose a file using the standard Windows dialog, test it, then save. Timer sounds retain their 30-second limit. MP3 plays internally without an external player, Internet connection or saved WAV conversion.</p>
+<p>MP3 uses Windows Media Foundation and the existing NVDA WavePlayer and output device. If Windows media components are unavailable or decoding fails, the existing fallback behavior applies.</p>
+<h2>Using sound lists and saving choices</h2>
+<p>The bundled library contains 121 MP3 recordings and 12 operational WAV sounds. General Adhan and Fajr Adhan have separate lists. The same Iqamah recordings are available to all five prayers without duplicate files. Names follow the NVDA language; a distinguishing description is added only when names collide in a list.</p>
+<p>In alert settings or an alarm or timer editor, Tab to Sound and select with the arrow keys. Selection does not play audio. Automatic default — currently: ... follows the default recording; choosing a named recording stores that explicit choice. Unavailable saved references are identified and retained until changed.</p>
+<p>The control order is Sound, Add sound file, Preview, Stop preview. Stop is enabled during a preview.</p>
+<p>Import personal WAV or MP3 files using the standard file dialog. New imports use sounds/v2 folders by event and language. Old personal sound folders are not listed automatically; their original files remain available for manual import. The bundled library has no external downloader. Countdown recordings are limited to 30 seconds; personal alarms use their configured playback duration.</p>
+<p>Apply and OK save all successfully added files and the selected alert reference. Alarm OK and timer Save or Start confirm their editor changes. Cancel discards only unsaved changes. Choosing the default does not delete recordings. Save failures preserve previously installed files.</p>
+<h2>Calculation accuracy and rounding</h2>
+<p>Fajr and Isha use the selected method unless angle customization is enabled. A custom Isha angle replaces the method's fixed interval. Umm al-Qura uses 18.5 degrees for Fajr and 90 minutes after Maghrib for Isha, or 120 minutes in Ramadan, without an Isha override. This does not guarantee agreement with administrative adjustments in a printed calendar.</p>
+<p>Times round to the nearest minute, with 30 seconds rounding upward, after manual corrections. Rounding uses UTC before conversion back to local time to preserve daylight-saving transitions. Two sources differing by seconds can display adjacent minutes at the rounding threshold.</p>
 </body>
 </html>

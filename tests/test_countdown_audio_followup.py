@@ -67,13 +67,16 @@ class ToneQualityTests(unittest.TestCase):
         self.assertEqual((21000, 1.5), (PEAK, PITCH))
 
     def test_expiry_rhythm_and_duration_preserved(self):
-        path = ROOT / "addon/globalPlugins/awqati/sounds/timers/finished.wav"
-        with wave.open(str(path)) as source:
-            self.assertEqual(pcm(PATTERN), source.readframes(source.getnframes()))
-            original = subprocess.check_output(["git", "show", "b52c0ae:" + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-            with wave.open(io.BytesIO(original)) as old:
-                self.assertEqual(old.getparams(), source.getparams())
-        self.assertEqual([160, 90, 160, 90, 300], [duration for _, duration in PATTERN])
+        from awqati.domain.sound_layout import DEFAULTS, RESOURCES
+        from awqati.infrastructure.audio_files import validate_audio
+        identity = DEFAULTS['time.countdown']['en']
+        path = ROOT / 'addon/globalPlugins/awqati' / RESOURCES[identity].provisional_path
+        info = validate_audio(path, max_seconds=30)
+        self.assertGreater(info.frame_count, 0)
+        self.assertLessEqual(info.frame_count / info.frame_rate, 30)
+        catalog = __import__('json').loads((ROOT/'addon/globalPlugins/awqati/data/sound_catalog.json').read_text('utf8'))
+        record = next(r for r in catalog['recordings'] if r['id'] == identity)
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), record['sha256'])
 
     def test_confirmation_files_and_compatible_pause_resume_patterns(self):
         self.assertEqual(PATTERNS["pause"], CONFIRMATIONS["pause"])
@@ -103,14 +106,19 @@ class ToneQualityTests(unittest.TestCase):
         self.assertNotEqual(*sounds)
 
     def test_personal_alarm_clock_and_prayer_assets_unchanged(self):
-        paths = ["addon/globalPlugins/awqati/sounds/alarms/alarm.wav", "addon/globalPlugins/awqati/sounds/clock/clock.wav"]
-        for relative in paths:
-            original = subprocess.check_output(["git", "show", "b52c0ae:" + relative], cwd=ROOT)
-            self.assertEqual(hashlib.sha256(original).digest(), hashlib.sha256((ROOT / relative).read_bytes()).digest())
-        for relative in ("application/stopwatch.py", "application/personal_alarms.py", "nvda_adapter/stopwatch_control.py", "nvda_adapter/audio_service.py"):
-            path = ROOT / "addon/globalPlugins/awqati" / relative
-            old = subprocess.check_output(["git", "show", "b52c0ae:" + path.relative_to(ROOT).as_posix()], cwd=ROOT)
-            self.assertEqual(ast.dump(ast.parse(old)), ast.dump(ast.parse(__import__('multipress_history').legacy_control_bytes(path.read_bytes()) if relative.endswith('stopwatch_control.py') else path.read_bytes())))
+        import zipfile
+        package = ROOT/'delivery-local/sound-unified/awqati-8.2.14-dev20261208.2.nvda-addon'
+        self.assertEqual(hashlib.sha256(package.read_bytes()).hexdigest(), '21a08b26a78dbe4ae1605ebefcbaf02a37c1b1a4323c201ff1363610955b659f')
+        with zipfile.ZipFile(package) as archive:
+            sounds = [n for n in archive.namelist() if n.endswith(('.wav','.mp3'))]
+            self.assertEqual(len(sounds), 133)
+            for name in sounds:
+                self.assertEqual((ROOT/'addon'/name).read_bytes(), archive.read(name), name)
+        for relative in ('application/stopwatch.py', 'application/personal_alarms.py'):
+            path = ROOT/'addon/globalPlugins/awqati'/relative
+            old = subprocess.check_output(['git','show','b52c0ae:'+path.relative_to(ROOT).as_posix()],cwd=ROOT)
+            from alarm_weather_history import before_once
+            self.assertEqual(ast.dump(ast.parse(old)), ast.dump(before_once(ast.parse(path.read_bytes()),relative)))
 
 
 class PlanTests(unittest.TestCase):
@@ -179,6 +187,8 @@ class ControllerAudioTests(unittest.TestCase):
         self.audio.play_preview = preview
         self.audio.cancel = lambda: setattr(self.audio, "busy", False)
         self.control.feedback_audio = self.audio
+        from awqati.infrastructure.audio_files import SoundFileService
+        self.control.runtime.audio = SimpleNamespace(files=SoundFileService(Path(), ROOT / "addon/globalPlugins/awqati"))
         self.ns["AudioService"] = SimpleNamespace(_instances=[self.audio], cancel_previews=lambda: None)
 
     def enable_start(self):
@@ -251,7 +261,7 @@ class ControllerAudioTests(unittest.TestCase):
 
     def test_expiry_method_and_custom_sound_are_not_changed(self):
         from awqati.domain import AlertAction
-        timer = replace(self.model.timer, action=AlertAction.SPEECH, sound_ref="sounds/timers/custom.wav")
+        timer = replace(self.model.timer, action=AlertAction.SPEECH, sound_ref="sounds/v2/time/countdown/en/custom.wav")
         self.service.put(timer)
         self.control.change("start")
         self.assertEqual(timer, self.service.definitions[self.identity])
@@ -397,7 +407,7 @@ class PersistentWorkerTests(unittest.TestCase):
             self.assertTrue(self.changed.wait_for(lambda: self.idles >= count, 2))
 
     def test_one_worker_one_player_cached_wavs_and_background_output(self):
-        with patch("awqati.nvda_adapter.ticking_audio.wave.open", wraps=wave.open) as opened:
+        with patch("awqati.nvda_adapter.ticking_audio.open_audio", wraps=__import__("awqati.infrastructure.audio_files", fromlist=["open_audio"]).open_audio) as opened:
             for index in range(6):
                 self.audio.play(index % 2)
                 self.wait(index + 1)

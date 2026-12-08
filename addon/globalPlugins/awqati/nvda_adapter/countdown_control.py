@@ -9,6 +9,7 @@ from ..application.countdown import CountdownService
 from ..application.countdown_ticking import TickPlan
 from ..domain import AlertEventType
 from ..infrastructure.stopwatch import InterruptClock, StopwatchRepository
+from ..infrastructure.audio_files import safe_reference_path
 from .audio_service import AudioService
 from .ticking_audio import TickingAudio
 
@@ -26,8 +27,8 @@ class CountdownControl:
         self.feedback_audio = AudioService(runtime.audio.files)
         self._feedback_generation, self._deferred_message = 0, None
         self.tick_plan = TickPlan()
-        self.tick_audio = TickingAudio(self.addon_root / "sounds" / "timers", self.audio._make_player,
-            self.audio._default_diagnostic)
+        self.tick_audio = TickingAudio(self.addon_root, self.audio._make_player,
+            self.audio._default_diagnostic, resource_resolver=runtime.audio.files.bundled_path)
         self.repository = StopwatchRepository(Path(root) / "countdown_timers.json")
         try:
             self.service = CountdownService(InterruptClock(), time.time, self.repository)
@@ -251,11 +252,16 @@ class CountdownControl:
             ui.message(self.describe(active[0]) if active else _("No countdown timers are running."))
         self.perform(operation)
 
-    def preview(self, reference=None):
+    def preview(self, reference=None, selected_path=None):
         self.tick_audio.cancel()
         AudioService.cancel_previews()
         self.audio.cancel()
-        path = self.runtime.audio.files.custom_path(reference) if reference else None
+        # Resolve only the safe local path here. MP3 validation/COM decoding
+        # belongs to AudioService's worker, never NVDA's GUI thread.
+        try:
+            path = selected_path if selected_path is not None else self.runtime.audio.files.path_for_reference(reference, "time.countdown", validate=False) if reference else None
+        except ValueError:
+            path = None
         if not self.audio.play_preview(AlertEventType.COUNTDOWN, path, lambda: None, lambda result: None):
             ui.message(_("Sound preview is unavailable during an Awqati alert."))
 
@@ -308,7 +314,7 @@ class CountdownControl:
                     self._deferred_message = message
                 else:
                     ui.message(message)
-        accepted = self.feedback_audio.play_preview(None, self.addon_root / "sounds" / "timers" / (action + ".wav"),
+        accepted = self.feedback_audio.play_preview(None, self.runtime.audio.files.bundled_path("countdown." + action, validate=False),
             lambda: None, finished)
         if not accepted and generation == self._feedback_generation:
             self._deferred_message = message

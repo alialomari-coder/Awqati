@@ -41,7 +41,8 @@ class WeatherMenuTests(unittest.TestCase):
                  and n.name in ('WeatherControl', 'WeatherPresses')]
         flag = next(n for n in tree.body if isinstance(n, ast.Assign)
                     and any(isinstance(t, ast.Name) and t.id == 'TOOLS_MENU_ENABLED' for t in n.targets))
-        self.assertIs(ast.literal_eval(flag.value), False)
+        self.assertIs(ast.literal_eval(flag.value), True)
+        self.queued = []
         self.tools = Menu()
         # Any access to the Tools menu while disabled fails, including separators.
         tray = SimpleNamespace(toolsMenu=self.tools) if enabled else Mock()
@@ -53,7 +54,7 @@ class WeatherMenuTests(unittest.TestCase):
         events = SimpleNamespace(subscribe=Mock(return_value=self.unsubscribe))
         settings = SimpleNamespace(events=events, runtime_settings=SimpleNamespace(weather=object(), location=None))
         self.dialog = SimpleNamespace(_instance=None)
-        scope = dict(wx=SimpleNamespace(Menu=self.factory, CallAfter=Mock(), CallLater=Mock(),
+        scope = dict(wx=SimpleNamespace(Menu=self.factory, CallAfter=Mock(), CallLater=Mock(side_effect=lambda delay, fn, *args: self.queued.append((fn, args)) or Mock()),
                                         ID_ANY=-1, EVT_MENU=object()),
                      gui=SimpleNamespace(mainFrame=SimpleNamespace(sysTrayIcon=tray)),
                      WeatherService=Mock(return_value=self.service), OpenMeteoProvider=Mock(),
@@ -62,6 +63,8 @@ class WeatherMenuTests(unittest.TestCase):
         if enabled is not None:
             scope['TOOLS_MENU_ENABLED'] = enabled
         control = scope['WeatherControl'](settings, object(), lambda: language, Mock(), lambda: 500)
+        if enabled:
+            control._install_menu()
         return control
 
     def test_default_creates_neither_menu_nor_blank_item_or_separator_in_both_languages(self):
@@ -89,12 +92,10 @@ class WeatherMenuTests(unittest.TestCase):
         dialog.Close.assert_called_once()
         self.unsubscribe.assert_called_once()
 
-    def test_one_flag_restores_both_menus_and_all_five_original_commands(self):
+    def test_explicit_install_has_exactly_three_report_commands(self):
         for language, labels in (
-            ('ar', ['الحالة الحالية', 'توقعات اليوم', 'توقعات الأيام القادمة',
-                    'فتح معلومات الطقس في نافذة نصية', 'تحديث الآن']),
-            ('en', ['Current weather', "Today's forecast", 'Coming days forecast',
-                    'Open weather information in a text window', 'Refresh now']),
+            ('ar', ['الحالة الجوية الحالية', 'توقعات اليوم', 'توقعات الأيام القادمة']),
+            ('en', ['Current weather', "Today's forecast", 'Coming days forecast']),
         ):
             with self.subTest(language=language):
                 control = self.control(enabled=True, language=language)
@@ -105,11 +106,13 @@ class WeatherMenuTests(unittest.TestCase):
                 self.assertEqual([i.label for i in control.weather_menu.items], labels)
                 control.select, control.show, control.refresh_now = Mock(), Mock(), Mock()
                 # Bound methods for show/refresh are captured during original registration.
-                for handler in control.menu.bindings:
+                for handler in control.weather_menu.bindings:
                     handler(None)
+                    fn, args = self.queued.pop()
+                    fn(*args)
                 self.assertEqual(control.select.call_args_list[:3],
-                                 [call('current'), call('today'), call('future')])
-                self.assertEqual(control.select.call_args_list[-1].kwargs, {'force': True})
+                                 [call('current', text=True, menu=True), call('today', text=True, menu=True), call('future', text=True, menu=True)])
+                self.assertEqual(control.select.call_count, 3)
                 control.close()
                 control.close()
                 self.assertEqual(self.tools.items, [])

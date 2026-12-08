@@ -13,6 +13,8 @@ from ..domain.personal_alarms import PersonalAlarm, DURATIONS, SNOOZE_MINUTES, v
 from ..domain.alerts import utc
 from .settings_sections import is_rtl_language
 from .sound_staging import SoundStagingSession
+from .editor_sound_picker import EditorSoundPicker
+from .native_accessibility import set_list_name
 from .audio_service import AudioService
 
 addonHandler.initTranslation()
@@ -112,16 +114,8 @@ class AlarmEditor(wx.Dialog):
         grid.Add(self.days, flag=wx.EXPAND)
         self.action = choice(_("Alert method"), [_(label) for label in ACTION_NAMES], ACTIONS.index(alarm.action) if alarm else 2)
         grid.Add((1, 1))
-        self.sound_panel = wx.Panel(self)
-        sound_row = wx.BoxSizer(wx.VERTICAL)
-        self.sound_status = wx.StaticText(self.sound_panel, label=_("Default alarm sound"))
-        sound_row.Add(self.sound_status)
-        for label, handler in ((_("Choose custom sound"), self.choose_sound), (_("Preview selected sound"), self.preview_sound),
-                (_("Stop preview"), lambda event: self.preview.cancel()), (_("Use default sound"), self.default_sound)):
-            button = wx.Button(self.sound_panel, label=label)
-            button.Bind(wx.EVT_BUTTON, handler)
-            sound_row.Add(button, flag=wx.EXPAND)
-        self.sound_panel.SetSizer(sound_row)
+        self.sound_panel = EditorSoundPicker(self, self.staging, "personal.alarms", self.sound_ref,
+            self.set_sound, self.preview_sound, self.preview.cancel)
         grid.Add(self.sound_panel, flag=wx.EXPAND)
         self.duration = choice(_("Playback duration"), [_(label) for label in DURATION_NAMES], DURATIONS.index(alarm.duration) if alarm else 1)
         self.snooze = wx.CheckBox(self, label=_("Enable snooze"))
@@ -168,7 +162,6 @@ class AlarmEditor(wx.Dialog):
         self.snooze_panel.Show(self.snooze.GetValue())
         self.limit.Show(not self.unlimited.GetValue())
         self.limit_label.Show(not self.unlimited.GetValue())
-        self.sound_status.SetLabel(_("Custom sound: {path}").format(path=self.sound_ref) if self.sound_ref else _("Default alarm sound"))
         self.Layout()
         self.Fit()
 
@@ -176,33 +169,11 @@ class AlarmEditor(wx.Dialog):
         wx.MessageBox(message, _("Personal alarm error"), wx.OK | wx.ICON_ERROR, self)
         field.SetFocus()
 
+    def set_sound(self, reference):
+        self.sound_ref = reference
+
     def choose_sound(self, event=None):
-        if self._busy:
-            return
-        dialog = wx.FileDialog(self, message=_("Choose custom sound"), wildcard="WAV (*.wav)|*.wav", style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            path = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-        self._busy = True
-        def worker():
-            try:
-                reference, error = self.staging.prepare(path, "alarms"), None
-            except Exception as caught:
-                reference, error = None, caught
-            wx.CallAfter(complete, reference, error)
-        def complete(reference, error):
-            if not self._alive:
-                return
-            self._busy = False
-            if error:
-                self.error(_("The sound file could not be loaded. Choose a valid PCM WAV file."), self.action)
-            else:
-                self.sound_ref = reference.value
-                self.visibility()
-        threading.Thread(target=worker, name="AwqatiAlarmSoundImport", daemon=True).start()
+        self.sound_panel.choose(event)
 
     def preview_sound(self, event=None):
         if self.runtime.presenter.current:
@@ -215,7 +186,8 @@ class AlarmEditor(wx.Dialog):
     def default_sound(self, event=None):
         self.preview.cancel()
         self.sound_ref = None
-        self.visibility()
+        self.sound_panel.selected = None
+        self.sound_panel.refresh()
 
     def save(self, event=None):
         days = tuple(DAY_ORDER[index] for index in self.days.GetSelections())
@@ -235,7 +207,7 @@ class AlarmEditor(wx.Dialog):
                     pass
             self.error(messages[error], field)
             return
-        if self._busy:
+        if self.sound_panel.busy:
             self.error(_("Wait for the sound file to finish loading."), self.action)
             return
         try:
@@ -262,9 +234,9 @@ class AlarmEditor(wx.Dialog):
             if self.original else PersonalAlarm.create(name, int(self.hour.GetValue()), int(self.minute.GetValue()), days, **options))
         commit = None
         try:
-            commit = self.staging.begin_commit([self.sound_ref] if self.sound_ref else [])
+            commit = self.staging.begin_commit([self.sound_ref] if self.sound_ref else [], include_all_prepared=True)
             self.runtime.alarms.put(alarm)
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, RuntimeError) as error:
             if commit:
                 self.staging.rollback(commit)
             self.error(_("The alarm could not be saved. Existing data has been preserved."), self.name)
@@ -274,12 +246,22 @@ class AlarmEditor(wx.Dialog):
         self.saved = True
         self.EndModal(wx.ID_OK)
 
-    def cleanup(self, event):
-        if event.GetEventObject() is self:
+    def _dispose(self):
+        if self._alive:
             self._alive = False
+            self.sound_panel.alive = False
             self.preview.close()
             self.runtime.previews.discard(self.preview)
             self.staging.discard()
+
+    def Destroy(self):
+        # wx may defer native destruction: discard the editor draft now.
+        self._dispose()
+        return super().Destroy()
+
+    def cleanup(self, event):
+        if event.GetEventObject() is self:
+            self._dispose()
         event.Skip()
 
 
@@ -319,6 +301,7 @@ class AlarmManager(wx.Dialog):
                 _("Personal alarm data could not be saved safely. Automatic personal alarms are paused; existing files are preserved. Other Awqati alerts remain available."))
             outer.Add(wx.StaticText(self, label=message), 0, wx.ALL, 12)
         self.list = wx.ListBox(self, name=_("Saved personal alarms"))
+        set_list_name(self.list, _("Saved personal alarms"))
         outer.Add(self.list, 1, wx.ALL | wx.EXPAND, 12)
         row = wx.FlexGridSizer(cols=2, hgap=8, vgap=8)
         for label, handler in ((_("Add alarm"), lambda event: self.edit(new=True)), (_("Edit alarm"), lambda event: self.edit()),

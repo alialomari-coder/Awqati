@@ -1,12 +1,15 @@
 """Native Windows controls, stable identities and keyboard-only timer editing."""
 from pathlib import Path
 from uuid import uuid4
+import threading
 import addonHandler
 import languageHandler
 import wx
 from ..domain import AlertAction
 from ..domain.countdown import Countdown, INTERVALS
-from ..infrastructure.audio_files import validate_wav, atomic_copy
+from .sound_staging import SoundStagingSession
+from .editor_sound_picker import EditorSoundPicker
+from ..domain import SoundReference
 from .settings_sections import is_rtl_language
 from .countdown_formatter import STATE_LABELS
 from .native_accessibility import set_list_name
@@ -29,6 +32,9 @@ class TimerEditor(wx.Dialog):
         direction(self)
         self.control, self.original, self.reference = control, timer, timer.sound_ref if timer else None
         self.result, self.start_now = None, False
+        self._sound_busy, self._alive = False, True
+        self.staging = SoundStagingSession(control.runtime.audio.files.user_data_root, control.runtime.audio.files)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
         self.content = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         self.content.SetScrollRate(0, 16)
         self.box = wx.BoxSizer(wx.VERTICAL)
@@ -46,12 +52,10 @@ class TimerEditor(wx.Dialog):
         self.actions = (AlertAction.SPEECH, AlertAction.SOUND, AlertAction.SOUND_AND_SPEECH)
         self.action = self.field(_("Alert method"), wx.Choice, choices=[_("Speech only"), _("Sound only"), _("Sound and speech")])
         self.action.SetSelection(self.actions.index(timer.action) if timer else 2)
-        self.sound = wx.StaticText(self.content, label=_("Custom WAV sound") if self.reference else _("Default timer sound"))
-        self.box.Add(self.sound, flag=wx.ALL, border=4)
-        self.button(_("Choose WAV file"), self.choose_sound)
-        self.button(_("Use default timer sound"), self.default_sound)
-        self.button(_("Test sound"), lambda event: control.preview(self.reference))
-        self.button(_("Stop preview"), lambda event: control.cancel_preview())
+        self.sound_picker = EditorSoundPicker(self.content, self.staging, "time.countdown", self.reference,
+            self.set_sound, lambda: control.preview(self.reference, self.staging.resolve(SoundReference(self.reference)) if self.reference else None),
+            control.cancel_preview)
+        self.box.Add(self.sound_picker, flag=wx.EXPAND | wx.ALL, border=4)
         self.pattern = self.field(_("Alert pattern"), wx.Choice, choices=[_("Once"), _("Repeated")])
         self.pattern.SetSelection(1 if timer and timer.repeat else 0)
         self.repeat_panel = wx.Panel(self.content)
@@ -98,31 +102,38 @@ class TimerEditor(wx.Dialog):
         self.content.FitInside()
         self.Layout()
 
-    def choose_sound(self, event):
-        with wx.FileDialog(self, _("Choose WAV file"), wildcard="WAV (*.wav)|*.wav", style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as dialog:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            try:
-                source = Path(dialog.GetPath())
-                info = validate_wav(source)
-                if info.frame_count / info.frame_rate > 30:
-                    raise ValueError("timer WAV exceeds 30 seconds")
-                files = self.control.runtime.audio.files
-                files.ensure_sound_directories()
-                target = files.sound_root / "timers" / ("awqati-managed-" + uuid4().hex + ".wav")
-                atomic_copy(source, target)
-                self.control.cancel_preview()
-                self.reference = files.reference_for_existing(target).value
-                self.sound.SetLabel(_("Custom WAV sound"))
-            except (OSError, ValueError):
-                wx.MessageBox(_("Choose a valid readable PCM WAV file of at most 30 seconds."), _("Countdown Timers"), parent=self)
+    def set_sound(self, reference):
+        self.reference = reference
+
+    def choose_sound(self, event=None):
+        self.sound_picker.choose(event)
+
+    def _dispose(self):
+        if self._alive:
+            self._alive = False
+            self.sound_picker.alive = False
+            self.control.cancel_preview()
+            self.staging.discard()
+
+    def Destroy(self):
+        self._dispose()
+        return super().Destroy()
+
+    def _destroyed(self, event):
+        if event.GetEventObject() is self:
+            self._dispose()
+        event.Skip()
 
     def default_sound(self, event):
         self.control.cancel_preview()
         self.reference = None
-        self.sound.SetLabel(_("Default timer sound"))
+        self.sound_picker.selected = None
+        self.sound_picker.refresh()
 
     def accept(self, start):
+        if self.sound_picker.busy:
+            wx.MessageBox(_("Please wait until the sound file is ready."), _("Countdown Timers"), parent=self)
+            return
         seconds = self.hours.GetValue() * 3600 + self.minutes.GetValue() * 60 + self.seconds.GetValue()
         if seconds <= 0:
             wx.MessageBox(_("The timer duration must be greater than zero."), _("Countdown Timers"), parent=self)
@@ -266,7 +277,13 @@ class CountdownDialog(wx.Dialog):
         with TimerEditor(self, self.control, timer) as dialog:
             if dialog.ShowModal() == wx.ID_OK:
                 def operation():
-                    self.control.service.put(dialog.result)
+                    commit = dialog.staging.begin_commit([dialog.result.sound_ref] if dialog.result.sound_ref else [], include_all_prepared=True)
+                    try:
+                        self.control.service.put(dialog.result)
+                    except Exception:
+                        dialog.staging.rollback(commit)
+                        raise
+                    dialog.staging.complete(commit)
                     self.control.cancel_scope(dialog.result.timer_id)
                     self.control.selected = dialog.result.timer_id
                     if dialog.start_now:

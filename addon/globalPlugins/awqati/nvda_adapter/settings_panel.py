@@ -14,8 +14,12 @@ import wx
 import ui as nvda_ui
 
 from .preview import preview_text
+from .prayer_angle_choice import PrayerAngleChoice
+from ..domain.prayer import PRAYER_ANGLE_CHOICES
 from .audio_service import AudioService
 from .native_accessibility import set_spin_name
+from .sound_choices import load_choices
+from ..domain.sound_layout import context as sound_context
 from ..application.settings_preview import PreviewLocationRequired
 from gui.settingsDialogs import SettingsPanel
 
@@ -27,6 +31,7 @@ from ..domain import (
 )
 from ..domain.settings import DEFAULT_DAILY_WIRD_TEXT
 from ..infrastructure import BundledCalculationMethodRepository, SoundFileService
+from ..infrastructure.audio_files import user_data_root as active_user_data_root
 from .settings_sections import (
 	CALENDAR_EDIT_ORDER, PRIMARY_CALENDAR_ORDER, PRAYER_ACTIONS, PRAYER_EVENT_ORDER,
 	RECURRING_ACTIONS, RECURRING_DHIKR_ORDER, SECTION_ORDER, STANDARD_ALERT_ACTIONS,
@@ -34,7 +39,7 @@ from .settings_sections import (
 	is_rtl_language, N_,
 )
 from .sound_staging import (
-	SoundPreparationCancelled, SoundStagingSession, collect_sound_reference_values,
+	SoundPreparationCancelled, SoundNameConflict, SoundStagingSession, collect_sound_reference_values,
 )
 from .ui import LocationControls, _context_or_raise, _parse_clock, choose_custom_calculation_method
 
@@ -43,6 +48,7 @@ addonHandler.initTranslation()
 _: Callable[[str], str]
 
 SECTION_LABELS = {
+	SettingsSection.GENERAL: N_("General"),
 	SettingsSection.PRAYER: N_("Prayer times"),
 	SettingsSection.CLOCK: N_("Clock"),
 	SettingsSection.DATE: N_("Calendar"),
@@ -159,6 +165,7 @@ class AlertOutputEditor:
 
 	def _render_sound(self) -> None:
 		if self.sound_panel is not None:
+			self._stop_owned_preview()
 			self.sizer.Remove(list(self.sizer.GetChildren()).index(self._sound_spacer))
 			self._sound_spacer = None
 			self.sizer.Detach(self.sound_panel)
@@ -171,54 +178,129 @@ class AlertOutputEditor:
 		self._sound_spacer = self.sizer.Add((1, 1))
 		self.sound_panel = wx.Panel(self.parent)
 		row = wx.BoxSizer(wx.HORIZONTAL)
-		self.choose = wx.Button(self.sound_panel, label=_("Choose sound file — {context}").format(context=self.context))
+		name = _("Sound — {context}").format(context=self.context)
+		row.Add(wx.StaticText(self.sound_panel, label=name), flag=wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, border=8)
+		self.sound_choice = wx.Choice(self.sound_panel, choices=[_("Loading sounds…")], name=name)
+		self._choices = ()
+		self._catalog_generation = 0
+		self._owns_preview = False
+		self._preview_generation = 0
+		row.Add(self.sound_choice, proportion=1, flag=wx.RIGHT, border=8)
+		self.choose = wx.Button(self.sound_panel, label=_("Add sound file — {context}").format(context=self.context))
 		self.preview = wx.Button(self.sound_panel, label=_("Preview sound — {context}").format(context=self.context))
-		self.remove = wx.Button(self.sound_panel, label=_("Remove custom sound — {context}").format(context=self.context))
-		for button in (self.choose, self.preview, self.remove):
+		self.stop_preview = wx.Button(self.sound_panel, label=_("Stop preview — {context}").format(context=self.context))
+		for button in (self.choose, self.preview, self.stop_preview):
 			row.Add(button, flag=wx.RIGHT, border=8)
-		self.register(f"{self.control_prefix}.sound", self.choose)
+		self.register(f"{self.control_prefix}.sound", self.sound_choice)
 		self.sound_panel.SetSizer(row)
 		self.sound_panel.MoveAfterInTabOrder(self.action)
 		self.sizer.Add(self.sound_panel, flag=wx.EXPAND)
 		self.choose.Bind(wx.EVT_BUTTON, self._on_choose)
 		self.preview.Bind(wx.EVT_BUTTON, self._on_preview)
-		self.remove.Bind(wx.EVT_BUTTON, self._on_remove)
+		self.sound_choice.Bind(wx.EVT_CHOICE, self._on_sound_choice)
+		self.sound_choice.Bind(wx.EVT_SET_FOCUS, self._on_sound_focus)
+		self.stop_preview.Bind(wx.EVT_BUTTON, self._on_stop_preview)
+		self.sound_panel.Bind(wx.EVT_WINDOW_DESTROY, self._on_sound_destroy)
+		self._refresh_choices()
 		self._update_buttons()
 		self.on_layout()
 
 	@property
 	def _root(self) -> Path:
-		return Path(globalVars.appArgs.configPath) / "awqati"
+		return active_user_data_root(globalVars.appArgs.configPath)
 
 	def _selected_path(self) -> Path | None:
 		return self.sound_staging.resolve(self.output.sound) if self.output.sound is not None else None
 
 	def _update_buttons(self) -> None:
-		custom = self._selected_path()
-		available = custom is not None and custom.is_file()
-		if not available:
-			available = self.audio_service.files.default_path(self.event_type) is not None
-		self.preview.Enable(available and not self.audio_service.busy)
-		self.remove.Enable(self.output.sound is not None)
+		selected = self.output.sound.value if self.output.sound else None
+		available = any(c.reference == selected and c.available for c in self._choices)
+		self.preview.Enable(available and (not self.audio_service.busy or self._owns_preview) and not self._busy)
+		self.stop_preview.Enable(self._owns_preview and self.audio_service.busy)
+		self.sound_choice.Enable(bool(self._choices) and not self._busy)
 		self.choose.Enable(not self._busy)
-		self.choose.SetLabel((_("Selecting sound file — {context}…") if self._busy else _("Choose sound file — {context}")).format(context=self.context))
+		self.choose.SetLabel((_("Selecting sound file — {context}…") if self._busy else _("Add sound file — {context}")).format(context=self.context))
+
+	def _refresh_choices(self):
+		self._catalog_generation += 1
+		generation, panel = self._catalog_generation, self.sound_panel
+		selected = self.output.sound.value if self.output.sound else None
+		language = languageHandler.getLanguage()
+		def worker():
+			failed = False
+			try:
+				choices = load_choices(self.sound_staging, self.category, selected, language, _)
+			except Exception:
+				failed = True
+				choices = load_choices(self.sound_staging, self.category, selected, language, _, scan=False)
+			wx.CallAfter(finish, choices, failed)
+		def finish(choices, failed):
+			if not panel or panel.IsBeingDeleted() or panel is not self.sound_panel or generation != self._catalog_generation:
+				return
+			if failed:
+				nvda_ui.message(_("The sound list could not be loaded. You can still add a sound file."))
+			self._choices = choices
+			self.sound_choice.SetItems([c.label for c in choices])
+			current = self.output.sound.value if self.output.sound else None
+			self.sound_choice.SetSelection(next((i for i,c in enumerate(choices) if c.reference == current), 0))
+			self._update_buttons()
+		threading.Thread(target=worker, name="AwqatiSoundCatalog", daemon=True).start()
+
+	def _on_sound_focus(self, event):
+		if not self._busy:
+			self._refresh_choices()
+		event.Skip()
+
+	def _on_sound_choice(self, event):
+		index = self.sound_choice.GetSelection()
+		if 0 <= index < len(self._choices):
+			self._stop_owned_preview()
+			value = self._choices[index].reference
+			self.output.sound = SoundReference(value) if value is not None else None
+			self._update_buttons()
+		event.Skip()
+
+	def _stop_owned_preview(self):
+		if getattr(self, '_owns_preview', False):
+			self._preview_generation += 1
+			self.audio_service.cancel()
+			self._owns_preview = False
+
+	def _on_stop_preview(self, event):
+		self._stop_owned_preview()
+		self._update_buttons()
+		self.preview.SetFocus()
+		event.Skip()
+
+	def _on_sound_destroy(self, event):
+		if event.GetEventObject() is self.sound_panel:
+			self._stop_owned_preview()
+			self._catalog_generation += 1
+			self.sound_panel = None
+		event.Skip()
 
 	def _on_choose(self, event: wx.CommandEvent) -> None:
 		if self._busy:
 			event.Skip()
 			return
-		target_dir = self.audio_service.files.ensure_sound_directories()
-		dialog = wx.FileDialog(self.parent, message=_("Choose a WAV sound file"),
-			defaultDir=str(target_dir), wildcard=_("Wave audio files (*.wav)|*.wav"),
+		try:
+			target_dir = self.audio_service.files.directory(self.category, languageHandler.getLanguage(), create=True)
+		except (OSError, ValueError):
+			wx.MessageBox(_("The sound file could not be selected. Check that it is an accessible WAV or MP3 file."),
+				_("Sound file error"), wx.OK | wx.ICON_ERROR, self.parent)
+			return
+		dialog = wx.FileDialog(self.parent, message=_("Choose a WAV or MP3 sound file"),
+			defaultDir=str(target_dir), wildcard=_("Audio files (*.wav;*.mp3)|*.wav;*.mp3"),
 			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
 		try:
 			if dialog.ShowModal() != wx.ID_OK:
 				return
 			source = Path(dialog.GetPath())
-			if source.suffix.casefold() != ".wav":
-				wx.MessageBox(_("Only WAV sound files are supported."), _("Sound file error"),
+			if source.suffix.casefold() not in (".wav", ".mp3"):
+				wx.MessageBox(_("Only WAV and MP3 sound files are supported."), _("Sound file error"),
 					wx.OK | wx.ICON_ERROR, self.parent)
 				return
+			self._destination = target_dir.relative_to(self.audio_service.files.sound_root).as_posix()
 			if not self.sound_staging.begin_preparation():
 				return
 			self._busy = True
@@ -235,7 +317,7 @@ class AlertOutputEditor:
 				self._busy = False
 				raise
 		except (OSError, RuntimeError) as error:
-			wx.MessageBox(_("The sound file could not be selected. Check that it is an accessible WAV file."),
+			wx.MessageBox(_("The sound file could not be selected. Check that it is an accessible WAV or MP3 file."),
 				_("Sound file error"), wx.OK | wx.ICON_ERROR, self.parent)
 		finally:
 			dialog.Destroy()
@@ -246,7 +328,7 @@ class AlertOutputEditor:
 
 	def _choose_worker(self, source: Path) -> None:
 		try:
-			reference = self.sound_staging.prepare(source, self.category)
+			reference = self.sound_staging.prepare(source, self.category, destination=self._destination)
 		except SoundPreparationCancelled:
 			reference, error = None, None
 		except Exception as caught:
@@ -258,40 +340,57 @@ class AlertOutputEditor:
 	def _finish_choose(self, reference: SoundReference | None, error: Exception | None) -> None:
 		self.sound_staging.finish_preparation()
 		self._busy = False
+		if self.sound_panel is None:
+			return
 		if reference is not None:
 			self.output.sound = reference
 		try:
-			if error is not None:
-				wx.MessageBox(_("The sound file could not be selected. Check that it is an accessible WAV file."),
+			if isinstance(error, SoundNameConflict):
+				wx.MessageBox(_("A different sound already has this filename. The existing file was preserved."), _("Sound file error"), wx.OK | wx.ICON_ERROR, self.parent)
+			elif error is not None:
+				wx.MessageBox(_("The sound file could not be selected. Check that it is an accessible WAV or MP3 file."),
 					_("Sound file error"), wx.OK | wx.ICON_ERROR, self.parent)
 			if self.sound_panel is not None:
+				self._refresh_choices()
 				self._update_buttons()
-				self.choose.SetFocus()
+				focus = wx.Window.FindFocus()
+				if focus is not None and self.sound_panel.IsDescendant(focus):
+					self.choose.SetFocus()
+				if reference is not None:
+					nvda_ui.message(_("Sound ready in draft: {name}").format(name=Path(reference.value).name))
 		except RuntimeError:
 			# The dynamic panel or settings dialog may have closed while the worker ran.
 			pass
 
 	def _on_preview(self, event: wx.CommandEvent) -> None:
+		if self.audio_service.busy:
+			event.Skip()
+			return
 		path = self._selected_path()
-		if not self.audio_service.play_preview(self.event_type, path, lambda: None, self._finish_preview):
+		self._preview_generation += 1
+		generation = self._preview_generation
+		panel = self.sound_panel
+		self._owns_preview = True
+		def finish(result):
+			if panel is self.sound_panel and generation == self._preview_generation:
+				self._finish_preview(result)
+		if not self.audio_service.play_preview(self.event_type, path, lambda: None, finish, strict=True, identity=self.category):
+			self._owns_preview = False
 			wx.MessageBox(_("The selected sound could not be played."), _("Sound preview"),
 				wx.OK | wx.ICON_WARNING, self.parent)
 		self.preview.SetFocus()
+		self._update_buttons()
 		event.Skip()
 
 	def _finish_preview(self, result) -> None:
+		self._owns_preview = False
+		if self.sound_panel is None:
+			return
 		if not result.completed and not result.cancelled:
 			wx.MessageBox(_("The selected sound could not be played."), _("Sound preview"),
 				wx.OK | wx.ICON_WARNING, self.parent)
 		if self.sound_panel is not None:
 			self._update_buttons()
-
-	def _on_remove(self, event: wx.CommandEvent) -> None:
-		self.output.sound = None
-		self._update_buttons()
-		self.remove.SetFocus()
-		event.Skip()
-
 
 class AwqatiSettingsPanel(SettingsPanel):
 	title = _("Awqati")
@@ -306,27 +405,45 @@ class AwqatiSettingsPanel(SettingsPanel):
 		self._draft = context.settings.open_draft()
 		self._controls: dict[str, wx.Window] = {}
 		self._validated_candidate = None
-		user_data_root = Path(globalVars.appArgs.configPath) / "awqati"
+		user_data_root = active_user_data_root(globalVars.appArgs.configPath)
 		self._audio_files = SoundFileService(user_data_root, Path(__file__).resolve().parents[1])
 		self._audio = AudioService(self._audio_files)
 		self._sound_staging = SoundStagingSession(user_data_root, self._audio_files)
+		settingsSizer.Add(wx.StaticText(self, label=_("Choose settings section:")), flag=wx.LEFT | wx.RIGHT, border=8)
+		self.section_choice = wx.Choice(self, choices=_translated(SECTION_ORDER, SECTION_LABELS),
+			name=_("Choose settings section"))
+		self.section_choice.SetSelection(0)
+		settingsSizer.Add(self.section_choice, flag=wx.ALL | wx.EXPAND, border=8)
+		self._register("section", self.section_choice)
+		self._settings_sizer = settingsSizer
+		self._section_panels = {}
+		self._section_panel: wx.Panel | None = None
+		self._section = SECTION_ORDER[0]
+		self.section_choice.Bind(wx.EVT_CHOICE, self._on_section)
+		self._render_section()
+
+	def _build_general(self) -> wx.Panel:
+		context = _context_or_raise()
+		panel = wx.Panel(self)
+		sizer = wx.BoxSizer(wx.VERTICAL)
+		panel.SetSizer(sizer)
 		current = self._draft.settings
-		self.location_controls = LocationControls(self, settingsSizer, context.location_setup, current.location)
+		self.location_controls = LocationControls(panel, sizer, context.location_setup, current.location)
 		self._register("location", self.location_controls.custom_button)
-		self.show_qibla = wx.Button(self, label=_("Show Qibla direction"))
-		settingsSizer.Add(self.show_qibla, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
+		self.show_qibla = wx.Button(panel, label=_("Show Qibla direction"))
+		sizer.Add(self.show_qibla, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 		self._register("showQibla", self.show_qibla)
 		self.show_qibla.Bind(wx.EVT_BUTTON, lambda event: (
 			context.show_qibla() if context.show_qibla else None, event.Skip()))
-		self.all_alerts = wx.CheckBox(self, label=_("Enable all automatic alerts"))
+		self.all_alerts = wx.CheckBox(panel, label=_("Enable all automatic alerts"))
 		self.all_alerts.SetValue(current.general.all_automatic_alerts_enabled)
-		settingsSizer.Add(self.all_alerts, flag=wx.ALL, border=8)
+		sizer.Add(self.all_alerts, flag=wx.ALL, border=8)
 		self._register("allAlerts", self.all_alerts)
-		self.quiet_enabled = wx.CheckBox(self, label=_("Enable quiet hours"))
+		self.quiet_enabled = wx.CheckBox(panel, label=_("Enable quiet hours"))
 		self.quiet_enabled.SetValue(current.general.quiet_hours.enabled)
-		settingsSizer.Add(self.quiet_enabled, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
+		sizer.Add(self.quiet_enabled, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 		self._register("quietEnabled", self.quiet_enabled)
-		self.quiet_panel = wx.Panel(self)
+		self.quiet_panel = wx.Panel(panel)
 		quiet_sizer = wx.FlexGridSizer(cols=2, hgap=8, vgap=8)
 		quiet_sizer.AddGrowableCol(1, 1)
 		quiet = current.general.quiet_hours
@@ -342,16 +459,16 @@ class AwqatiSettingsPanel(SettingsPanel):
 		self._register("quietPrayer", self.apply_prayer)
 		quiet_sizer.Add((1, 1)); quiet_sizer.Add(self.apply_prayer)
 		self.quiet_panel.SetSizer(quiet_sizer)
-		settingsSizer.Add(self.quiet_panel, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, border=8)
+		sizer.Add(self.quiet_panel, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, border=8)
 		self.quiet_enabled.Bind(wx.EVT_CHECKBOX, self._on_quiet_toggle)
 		self.quiet_panel.Show(quiet.enabled)
 
 		actions = wx.BoxSizer(wx.HORIZONTAL)
-		self.copy_diagnostics = wx.Button(self, label=_("Copy diagnostic information"))
-		self.check_data_updates = wx.Button(self, label=_("Check for data updates"))
+		self.copy_diagnostics = wx.Button(panel, label=_("Copy diagnostic information"))
+		self.check_data_updates = wx.Button(panel, label=_("Check for data updates"))
 		actions.Add(self.copy_diagnostics, flag=wx.RIGHT, border=8)
 		actions.Add(self.check_data_updates)
-		settingsSizer.Add(actions, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
+		sizer.Add(actions, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=8)
 		self._register("copyDiagnostics", self.copy_diagnostics)
 		self._register("checkDataUpdates", self.check_data_updates)
 		self.copy_diagnostics.Bind(wx.EVT_BUTTON, lambda event: (
@@ -359,24 +476,13 @@ class AwqatiSettingsPanel(SettingsPanel):
 		self.check_data_updates.Bind(wx.EVT_BUTTON, lambda event: (
 			context.check_data_updates() if context.check_data_updates else None, event.Skip()))
 
-		settingsSizer.Add(wx.StaticText(self, label=_("Choose settings section:")), flag=wx.LEFT | wx.RIGHT, border=8)
-		self.section_choice = wx.Choice(self, choices=_translated(SECTION_ORDER, SECTION_LABELS),
-			name=_("Choose settings section"))
-		self.section_choice.SetSelection(0)
-		settingsSizer.Add(self.section_choice, flag=wx.ALL | wx.EXPAND, border=8)
-		self._register("section", self.section_choice)
-		self._settings_sizer = settingsSizer
-		self._section_panels = {}
-		self._section_panel: wx.Panel | None = None
-		self._section = SECTION_ORDER[0]
-		self.section_choice.Bind(wx.EVT_CHOICE, self._on_section)
-		self._render_section()
+		return panel
 
 	def _register(self, key: str, control: wx.Window) -> None:
 		self._controls[key] = control
 
 	def postInit(self) -> None:
-		self.location_controls.country.SetFocus()
+		self.section_choice.SetFocus()
 
 	def _layout(self) -> None:
 		self.Layout()
@@ -399,6 +505,7 @@ class AwqatiSettingsPanel(SettingsPanel):
 			self._section_panel.Hide()
 		if self._section not in self._section_panels:
 			builder = {
+				SettingsSection.GENERAL: self._build_general,
 				SettingsSection.PRAYER: self._build_prayer,
 				SettingsSection.CLOCK: self._build_clock,
 				SettingsSection.DATE: self._build_date,
@@ -447,6 +554,36 @@ class AwqatiSettingsPanel(SettingsPanel):
 		grid.Add(wx.StaticText(panel, label=_("Effective automatic method:")), flag=wx.ALIGN_CENTER_VERTICAL)
 		grid.Add(self._effective_method, flag=wx.EXPAND)
 		self._prayer_method_choice = method; self._update_effective_method(provider)
+		self._custom_angles = wx.CheckBox(panel, label=_("Customize Fajr and Isha angles"))
+		self._register("prayer.customAngles", self._custom_angles)
+		grid.Add(self._custom_angles, flag=wx.EXPAND)
+		grid.Add(wx.StaticText(panel, label=""))
+		self._angle_panel = wx.Panel(panel)
+		angle_grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=8)
+		angle_grid.AddGrowableCol(1, 1); self._angle_panel.SetSizer(angle_grid)
+		grid.Add(wx.StaticText(panel, label="")); grid.Add(self._angle_panel, flag=wx.EXPAND)
+		for field, key, label in (
+				("fajr_angle_override", "fajrAngleOverride", N_("Fajr angle:")),
+				("isha_angle_override", "ishaAngleOverride", N_("Isha angle:"))):
+			selected = getattr(settings, field)
+			# Retain exact valid saved values, including off-grid legacy/manual values.
+			angles = set(PRAYER_ANGLE_CHOICES)
+			for definition_code in method_values[1:]:
+				definition = provider.get_method(definition_code)
+				angles.add(definition.fajr_angle)
+				if definition.isha_angle is not None: angles.add(definition.isha_angle)
+			if selected is not None: angles.add(selected)
+			values = (None, *sorted(angles))
+			labels = [_("According to calculation method")] + [
+				_("{angle} degrees").format(angle=format(angle, ".15g")) for angle in values[1:]]
+			angle_grid.Add(wx.StaticText(self._angle_panel, label=_(label)), flag=wx.ALIGN_CENTER_VERTICAL)
+			control = PrayerAngleChoice(self._angle_panel, choices=labels, name=_(label).rstrip(":"))
+			control.SetSelection(values.index(selected)); angle_grid.Add(control, flag=wx.EXPAND)
+			self._register("prayer." + key, control)
+			control.Bind(wx.EVT_CHOICE, lambda e, c=control, v=values, f=field:
+				(setattr(settings, f, v[c.GetSelection()]), e.Skip()))
+		self._sync_custom_angles()
+		self._custom_angles.Bind(wx.EVT_CHECKBOX, self._on_custom_angles)
 		asr_values = (AsrMethod.STANDARD, AsrMethod.HANAFI); asr_labels = {AsrMethod.STANDARD: N_("Standard (Shafi, Maliki, Hanbali)"), AsrMethod.HANAFI: N_("Hanafi")}
 		asr = _choice(panel, grid, N_("Asr calculation:"), asr_values, asr_labels, settings.asr_method)
 		self._register("prayer.asrMethod", asr)
@@ -465,6 +602,45 @@ class AwqatiSettingsPanel(SettingsPanel):
 		self._prayer_event_host = wx.BoxSizer(wx.VERTICAL); outer.Add(self._prayer_event_host, flag=wx.TOP | wx.EXPAND, border=8)
 		self._prayer_event_panel = None; self._prayer_event_choice.Bind(wx.EVT_CHOICE, self._on_prayer_event); self._render_prayer_event(panel)
 		return panel
+
+	def _sync_custom_angles(self) -> None:
+		# The checkbox is UI state only; persisted angles remain the source of truth.
+		settings = self._draft.settings.prayer
+		enabled = settings.fajr_angle_override is not None or settings.isha_angle_override is not None
+		self._custom_angles.SetValue(enabled)
+		self._angle_panel.Show(enabled)
+
+	def _confirm_custom_angles(self) -> bool:
+		dialog = wx.Dialog(self, title=_("Warning: prayer angle customization"))
+		try:
+			sizer = wx.BoxSizer(wx.VERTICAL)
+			message = wx.StaticText(dialog, label=_("Changing the Fajr or Isha angle affects when the prayer time begins and may affect alerts, Iqama, midnight and the start of the last third of the night. Continue only if you understand the consequences."))
+			message.Wrap(600)
+			sizer.Add(message, flag=wx.ALL | wx.EXPAND, border=12)
+			sizer.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), flag=wx.ALL | wx.ALIGN_RIGHT, border=12)
+			dialog.SetSizerAndFit(sizer)
+			dialog.SetEscapeId(wx.ID_CANCEL)
+			cancel = dialog.FindWindowById(wx.ID_CANCEL, dialog)
+			cancel.SetDefault()
+			cancel.SetFocus()
+			return dialog.ShowModal() == wx.ID_OK
+		finally:
+			dialog.Destroy()
+
+	def _on_custom_angles(self, event: wx.CommandEvent) -> None:
+		enabled = self._custom_angles.GetValue()
+		if enabled and not self._confirm_custom_angles():
+			enabled = False
+			self._custom_angles.SetValue(False)
+		elif not enabled:
+			settings = self._draft.settings.prayer
+			settings.fajr_angle_override = settings.isha_angle_override = None
+			for key in ("fajrAngleOverride", "ishaAngleOverride"):
+				self._controls["prayer." + key].SetSelection(0)
+		self._angle_panel.Show(enabled)
+		self._layout()
+		self._custom_angles.SetFocus()
+		event.Skip()
 
 	def _update_effective_method(self, provider) -> None:
 		if self._draft.settings.prayer.calculation_method is not CalculationMethod.AUTO:
@@ -492,9 +668,9 @@ class AwqatiSettingsPanel(SettingsPanel):
 		self._register("prayer.preMinutes", pre)
 		pre.Bind(wx.EVT_SPINCTRL, lambda e: (setattr(event_settings, "pre_alert_minutes", pre.GetValue()), e.Skip()))
 		AlertOutputEditor(panel, grid, N_("Alert action before the event:"), event_settings.pre_alert, PRAYER_ACTIONS,
-			"alerts", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_PRE_ALERT, self._register, "prayer.pre", _("Before {time}").format(time=_(PRAYER_LABELS[name])))
+			f"prayer.{name.value}.before_adhan" if event_settings.iqama else "event." + {"lastThird": "last_third"}.get(name.value, name.value) + ".before", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_PRE_ALERT, self._register, "prayer.pre", _("Before {time}").format(time=_(PRAYER_LABELS[name])))
 		AlertOutputEditor(panel, grid, N_("Alert action at the event:"), event_settings.at_time_alert, PRAYER_ACTIONS,
-			"alerts", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_TIME, self._register, "prayer.atTime", _("At {time}").format(time=_(PRAYER_LABELS[name])))
+			f"prayer.{name.value}.adhan" if event_settings.iqama else "event." + {"lastThird": "last_third"}.get(name.value, name.value) + ".at_time", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_TIME, self._register, "prayer.atTime", _("At {time}").format(time=_(PRAYER_LABELS[name])))
 		if event_settings.iqama is not None:
 			delay = _spin(panel, grid, N_("Minutes between Adhan and Iqama:"), event_settings.iqama.delay_minutes, 0, 180)
 			before = _spin(panel, grid, N_("Alert before Iqama, minutes:"), event_settings.iqama.alert_before_minutes, 0, 180)
@@ -503,13 +679,15 @@ class AwqatiSettingsPanel(SettingsPanel):
 			delay.Bind(wx.EVT_SPINCTRL, lambda e: (setattr(event_settings.iqama, "delay_minutes", delay.GetValue()), e.Skip()))
 			before.Bind(wx.EVT_SPINCTRL, lambda e: (setattr(event_settings.iqama, "alert_before_minutes", before.GetValue()), e.Skip()))
 			AlertOutputEditor(panel, grid, N_("Alert action before Iqama:"), event_settings.iqama.alert, PRAYER_ACTIONS,
-				"alerts", self._layout, self._sound_staging, self._audio, AlertEventType.IQAMA_PRE_ALERT, self._register, "prayer.iqama", _("Before Iqama — {time}").format(time=_(PRAYER_LABELS[name])))
+				f"prayer.{name.value}.before_iqama", self._layout, self._sound_staging, self._audio, AlertEventType.IQAMA_PRE_ALERT, self._register, "prayer.iqama", _("Before Iqama — {time}").format(time=_(PRAYER_LABELS[name])))
+			AlertOutputEditor(panel, grid, N_("Alert action at Iqama:"), event_settings.iqama.at_time_alert, PRAYER_ACTIONS,
+				f"prayer.{name.value}.iqama", self._layout, self._sound_staging, self._audio, AlertEventType.IQAMA_TIME, self._register, "prayer.iqamaAt", _("At Iqama — {time}").format(time=_(PRAYER_LABELS[name])))
 		else:
 			post = _spin(panel, grid, N_("Alert after the event:"), event_settings.post_alert_minutes, 0, 180, N_("Alert after the event, minutes"))
 			self._register("prayer.postMinutes", post)
 			post.Bind(wx.EVT_SPINCTRL, lambda e: (setattr(event_settings, "post_alert_minutes", post.GetValue()), e.Skip()))
 			AlertOutputEditor(panel, grid, N_("Alert action after the event:"), event_settings.post_alert, PRAYER_ACTIONS,
-				"alerts", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_POST_ALERT, self._register, "prayer.post", _("After {time}").format(time=_(PRAYER_LABELS[name])))
+				"event." + {"lastThird": "last_third"}.get(name.value, name.value) + ".after", self._layout, self._sound_staging, self._audio, AlertEventType.PRAYER_POST_ALERT, self._register, "prayer.post", _("After {time}").format(time=_(PRAYER_LABELS[name])))
 		self._layout()
 
 	def _build_clock(self) -> wx.Panel:
@@ -530,7 +708,7 @@ class AwqatiSettingsPanel(SettingsPanel):
 			box.Bind(wx.EVT_CHECKBOX, lambda e, a=attr, b=box: (setattr(settings.intervals, a, b.GetValue()), e.Skip()))
 		alert_panel, grid = _panel(panel); outer.Add(alert_panel, flag=wx.TOP | wx.EXPAND, border=8)
 		AlertOutputEditor(alert_panel, grid, N_("Clock alert action:"), settings.alert, STANDARD_ALERT_ACTIONS,
-			"clock", self._layout, self._sound_staging, self._audio, AlertEventType.CLOCK, self._register, "clock.alert")
+			"time.clock", self._layout, self._sound_staging, self._audio, AlertEventType.CLOCK, self._register, "clock.alert")
 		return panel
 
 	def _on_clock_type(self, event: wx.CommandEvent) -> None:
@@ -702,7 +880,7 @@ class AwqatiSettingsPanel(SettingsPanel):
 		event_type = {"morning": AlertEventType.MORNING_ADHKAR, "evening": AlertEventType.EVENING_ADHKAR,
 			"friday": AlertEventType.FRIDAY_HOUR}[key]
 		AlertOutputEditor(panel, grid, action_label, value.alert, STANDARD_ALERT_ACTIONS,
-			"adhkar", self._layout, self._sound_staging, self._audio, event_type, self._register, key, _(reference_label).rstrip(":"))
+			"reminder." + {"friday": "friday_hour"}.get(key, key), self._layout, self._sound_staging, self._audio, event_type, self._register, key, _(reference_label).rstrip(":"))
 
 	def _build_wird(self,panel,grid,value)->None:
 		display_text = _("Do not forget your daily Wird.") if value.text == DEFAULT_DAILY_WIRD_TEXT else value.text
@@ -715,7 +893,7 @@ class AwqatiSettingsPanel(SettingsPanel):
 		periods=tuple(DayPeriod);labels={DayPeriod.AM:N_("AM"),DayPeriod.PM:N_("PM")};period=_choice(panel,grid,N_("Daily Wird period:"),periods,labels,value.period);period.Bind(wx.EVT_CHOICE,lambda e:(setattr(value,"period",periods[period.GetSelection()]),e.Skip()))
 		self._register("wird.period", period)
 		AlertOutputEditor(panel, grid, N_("Daily Wird alert action:"), value.alert, STANDARD_ALERT_ACTIONS,
-			"adhkar", self._layout, self._sound_staging, self._audio, AlertEventType.DAILY_WIRD, self._register, "wird")
+			"reminder.daily_wird", self._layout, self._sound_staging, self._audio, AlertEventType.DAILY_WIRD, self._register, "wird")
 
 	def _build_recurring(self,panel,grid,value)->None:
 		interval=_spin(panel,grid,N_("Recurring Dhikr interval, minutes:"),value.interval_minutes,5,1440);interval.Bind(wx.EVT_SPINCTRL,lambda e:(setattr(value,"interval_minutes",interval.GetValue()),e.Skip()))
@@ -733,7 +911,7 @@ class AwqatiSettingsPanel(SettingsPanel):
 		enabled=wx.CheckBox(panel,label=_("Enable selected Dhikr"));enabled.SetValue(item.enabled);grid.Add((1,1));grid.Add(enabled);enabled.Bind(wx.EVT_CHECKBOX,lambda e:(setattr(item,"enabled",enabled.GetValue()),e.Skip()))
 		self._register("recurring.item.enabled", enabled)
 		AlertOutputEditor(panel, grid, N_("Selected Dhikr action:"), item.alert, RECURRING_ACTIONS,
-			"adhkar", self._layout, self._sound_staging, self._audio, AlertEventType.RECURRING_DHIKR, self._register, "recurring.item", _(DHIKR_LABELS[identity]))
+			"reminder.recurring." + identity.value, self._layout, self._sound_staging, self._audio, AlertEventType.RECURRING_DHIKR, self._register, "recurring.item", _(DHIKR_LABELS[identity]))
 		self._layout()
 
 	def _candidate_from_controls(self):
@@ -825,10 +1003,14 @@ class AwqatiSettingsPanel(SettingsPanel):
 		if target.recurring_item is not None:
 			self._dhikr_choice.SetSelection(RECURRING_DHIKR_ORDER.index(target.recurring_item))
 			self._render_dhikr(self._dhikr_choice.GetParent(), self._draft.settings.adhkar.recurring)
+		if target.control_key in {"quietStart", "quietEnd", "quietPrayer"} and not self.quiet_enabled.GetValue():
+			self.quiet_enabled.SetFocus()
+			return
 		control = self._controls.get(target.control_key, self.section_choice)
 		control.SetFocus()
 
 	def onSave(self)->None:
+		self._audio.cancel()
 		candidate = self._validated_candidate
 		if candidate is None:
 			candidate = self._candidate_from_controls()
@@ -841,7 +1023,9 @@ class AwqatiSettingsPanel(SettingsPanel):
 		draft_settings.prayer.calculation_method = candidate.prayer.calculation_method
 		commit = None
 		try:
-			commit = self._sound_staging.begin_commit(collect_sound_reference_values(candidate))
+			commit = self._sound_staging.begin_commit(
+				collect_sound_reference_values(candidate), include_all_prepared=True,
+			)
 			self._settings.apply(self._draft)
 		except Exception as error:
 			if commit is not None:
@@ -855,6 +1039,14 @@ class AwqatiSettingsPanel(SettingsPanel):
 			raise ValueError("Awqati settings save failed") from error
 		self._sound_staging.complete(commit, collect_sound_reference_values(candidate))
 		self._validated_candidate = None
+		if hasattr(self, "_custom_angles"):
+			# Apply can leave the dialog open. Never hide a focused angle control.
+			if candidate.prayer.fajr_angle_override is None and candidate.prayer.isha_angle_override is None:
+				focus = wx.Window.FindFocus()
+				if focus is not None and (focus is self._angle_panel or self._angle_panel.IsDescendant(focus)):
+					self._custom_angles.SetFocus()
+			self._sync_custom_angles()
+			self._layout()
 
 	def onDiscard(self)->None:
 		self._audio.close()

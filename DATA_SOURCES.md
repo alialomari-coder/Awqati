@@ -92,3 +92,8 @@ summarized and locally converted to selected units. Attribution and original
 links accompany reports: Open-Meteo; CAMS for air quality; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 See [terms and privacy](https://open-meteo.com/en/terms) and [service limits](https://open-meteo.com/en/pricing).
 The free endpoint is for non-commercial use and has no availability guarantee.
+
+
+## Bundled sound library (8.2.14 review candidate)
+
+The project owner supplied the 121 MP3 recordings. Their source archive and exact recording hashes are recorded in `globalPlugins/awqati/data/sound_catalog.json`. The 12 operational WAV files retain their original bytes. No audio was re-encoded during the final audit. A catalog hash proves integrity, not redistribution permission. A recording-by-recording distribution permission or license record has not been located during this audit; public release requires this provenance to be resolved.

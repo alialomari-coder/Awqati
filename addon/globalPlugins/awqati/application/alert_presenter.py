@@ -117,7 +117,7 @@ class AlertPresenter:
 					if next_event and next_event.priority < self._event.priority:
 						prayer = next_event.event_type in {
 							AlertEventType.PRAYER_TIME, AlertEventType.PRAYER_PRE_ALERT,
-							AlertEventType.IQAMA_PRE_ALERT, AlertEventType.PRAYER_POST_ALERT,
+							AlertEventType.IQAMA_PRE_ALERT, AlertEventType.IQAMA_TIME, AlertEventType.PRAYER_POST_ALERT,
 						}
 						self.cancel_current(outcome="interruptedByPrayer" if prayer else "interruptedByTimeAlert")
 					elif self._scheduler.current is None or not self._scheduler._is_enabled(self._event) or self._scheduler._quiet(self._event, now or self._scheduler._now()):

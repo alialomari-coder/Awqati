@@ -15,10 +15,10 @@ class Task51ContractTests(unittest.TestCase):
 
 	def test_exact_default_gestures_are_unique(self):
 		gestures = re.findall(r'gesture="kb:([^"]+)"', self.source)
-		self.assertEqual(31, len(gestures))
-		self.assertEqual(31, len(set(value.lower() for value in gestures)))
+		self.assertEqual(34, len(gestures))
+		self.assertEqual(34, len(set(value.lower() for value in gestures)))
 		self.assertEqual({
-			"nvda+windows+f12", "nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
+			"nvda+alt+o", "nvda+w", "nvda+alt+w", "nvda+windows+f12", "nvda+alt+a", "nvda+f11", "nvda+control+shift+f11", "nvda+f12",
 			"nvda+shift+f11", "nvda+shift+f12", "nvda+alt+f12", "nvda+g", "nvda+h",
 			"nvda+shift+h", "nvda+control+h", "nvda+shift+p", "nvda+f8", "nvda+alt+f8",
 			"nvda+j", "nvda+shift+j", "nvda+control+j",
@@ -34,14 +34,14 @@ class Task51ContractTests(unittest.TestCase):
 				if decorator is not None and not any(k.arg == "gesture" for k in decorator.keywords):
 					methods.append(node.name)
 		self.assertEqual({
-			"script_gregorianDate", "script_togglePrimaryCalendar", "script_zawaliTime",
+			"script_stopCurrentAudio", "script_gregorianDate", "script_togglePrimaryCalendar", "script_zawaliTime",
 			"script_toggleDhikrAlerts", "script_togglePrayerAlerts", "script_toggleClockAlert",
 			"script_toggleQuietHours", "script_diagnostics", "script_dataUpdates",
 			"script_stopPersonalAlarm",
 			"script_stopwatchCopy",  "script_stopwatchStatus", "script_stopwatchCount",
 			"script_stopwatchLap", "script_stopwatchToggle",  "script_stopwatchLastLap",
 
-			"script_countdownCount", "script_countdownNearest", "script_openDateConverter",
+			"script_countdownCount", "script_countdownNearest", "script_openDateConverter", "script_weatherReport", "script_weatherRefresh",
 		}, set(methods))
 
 	def test_native_repeat_dispatch_is_single_and_has_no_private_wait_timer(self):

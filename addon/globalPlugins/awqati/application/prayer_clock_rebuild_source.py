@@ -150,6 +150,7 @@ class _PreparedAlertData:
 	def _request(self, day, location):
 		return PrayerCalculationRequest(day, location.latitude, location.longitude, location.timezone_id,
 			self._config.calculation_method, self._config.asr_method, self._config.high_latitude_rule,
+			fajr_angle_override=self._config.fajr_angle_override, isha_angle_override=self._config.isha_angle_override,
 			country_code=self._stored.country_code, corrections=PrayerCorrections(**{
 				name.value: self._config.corrections_minutes[PrayerEventName(name.value)] for name in PrayerName}))
 

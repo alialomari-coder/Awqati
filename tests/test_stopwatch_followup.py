@@ -248,6 +248,7 @@ class OrderedFeedbackTests(unittest.TestCase):
                 completion_queued.set()
         audio = AudioService(SoundFileService(root, root), player_factory=lambda *args: Player(), dispatch=dispatch)
         self.control.audio, self.control.addon_root = audio, root
+        self.control.runtime.audio = audio
         self.ns["AudioService"] = AudioService
         self.control._play_tone = type(self.control)._play_tone.__get__(self.control)
         try:

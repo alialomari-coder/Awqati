@@ -474,7 +474,10 @@ class SoundTests(unittest.TestCase):
             self.assertFalse(service.busy)
             self.assertTrue(finished.wait(2))
             entered.clear(); release.clear(); finished.clear()
-            self.assertTrue(service.play_path(root / "sounds/alarms/alarm.wav", lambda: None, lambda result: finished.set()))
+            # The unified library replaces the retired alarms/alarm.wav asset.
+            alarm_path=service.files.default_for_context('personal.alarms',validate=False)
+            self.assertIsNotNone(alarm_path)
+            self.assertTrue(service.play_path(alarm_path, lambda: None, lambda result: finished.set()))
             self.assertTrue(entered.wait(2))
             other = AudioService(SoundFileService(root, root))
             self.assertFalse(other.play_preview(None, root / "sounds/stopwatch/start.wav", lambda: None, lambda result: None))

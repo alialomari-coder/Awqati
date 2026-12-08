@@ -1,21 +1,21 @@
-"""NVDA WAV playback adapter with validated streaming on one worker."""
+"""NVDA WAV/MP3 playback adapter with bounded streaming on a worker."""
 
 from __future__ import annotations
 
 from pathlib import Path
 import threading
-import wave
 from weakref import WeakSet
 from typing import Callable
 
 from ..application.alert_presenter import OutputResult
 from ..domain import AlertEvent, AlertEventType
-from ..infrastructure.audio_files import SoundFileService, validate_wav
+from ..infrastructure.audio_files import SoundFileService, validate_audio, open_audio
 
 
 class AudioService:
-	"""Resolve and stream one WAV at a time without blocking NVDA's main thread."""
+	"""Resolve and stream audio without blocking NVDA's main thread."""
 	_instances = WeakSet()
+	_playback_lock = threading.Lock()
 
 	def __init__(self, files: SoundFileService, *, player_factory=None,
 			dispatch: Callable[..., None] | None = None, frames_per_chunk: int = 32768,
@@ -42,6 +42,15 @@ class AudioService:
 			if instance._is_preview:
 				instance.cancel()
 
+	@classmethod
+	def stop_current_audio(cls):
+		"""Stop only Awqati files; do not cancel speech or future alerts."""
+		for instance in tuple(cls._instances):
+			instance.cancel()
+		from .ticking_audio import TickingAudio
+		for instance in tuple(TickingAudio._instances):
+			instance.cancel()
+
 	@property
 	def busy(self) -> bool:
 		with self._lock:
@@ -55,23 +64,28 @@ class AudioService:
 				raise FileNotFoundError("no valid custom or bundled sound is available")
 			if event.event_type is AlertEventType.PERSONAL_ALARM and event.sound_ref and resolved.source == "default" and event.sound_ref not in self._fallback_notified:
 				self._fallback_notified.add(event.sound_ref)
-				self._diagnostic(ValueError("Personal alarm custom sound unavailable; using bundled alarm.wav"))
+				self._diagnostic(ValueError("Personal alarm selection unavailable; using the default resource"))
 				self._call(self._on_fallback)
 			return resolved.path
 		return self._start(resolve_event, on_started, on_finished, loop_seconds=event.metadata.get("duration") if event.event_type is AlertEventType.PERSONAL_ALARM else None)
 
 	def play_preview(self, event_type: AlertEventType, custom_path: Path | None,
-			on_started: Callable[[], None], on_finished: Callable[[OutputResult], None]) -> bool:
+			on_started: Callable[[], None], on_finished: Callable[[OutputResult], None], *, strict=False, identity=None) -> bool:
 		if any(instance.busy and not instance._is_preview for instance in tuple(self._instances)):
 			return False
+		for instance in tuple(self._instances):
+			if instance is not self and instance._is_preview:
+				instance.cancel()
 		def resolve_preview() -> Path:
 			if custom_path is not None:
 				try:
-					validate_wav(custom_path)
+					validate_audio(custom_path)
 					return custom_path
 				except (OSError, ValueError):
+					if strict:
+						raise
 					pass
-			default = self.files.default_path(event_type)
+			default = self.files.default_for_context(identity) if identity else self.files.default_path(event_type)
 			if default is None:
 				raise FileNotFoundError("no valid preview sound is available")
 			return default
@@ -104,10 +118,18 @@ class AudioService:
 		started = completed = False
 		error: Exception | None = None
 		player = None
+		acquired = False
 		try:
+			while not cancelled_event.is_set():
+				if self._playback_lock.acquire(timeout=0.05):
+					acquired = True
+					break
+			if not acquired:
+				return
 			path = resolver()
-			validate_wav(path)
-			with wave.open(str(path), "rb") as source:
+			if cancelled_event.is_set():
+				return
+			with open_audio(path) as source:
 				player = self._make_player(source)
 				with self._lock:
 					if generation != self._generation or cancelled_event.is_set():
@@ -122,10 +144,14 @@ class AudioService:
 					if not data:
 						if remaining is None:
 							break
-						source.rewind()  # Same open WAV and WavePlayer; no idle at seam.
-						continue
+						source.rewind()
+						data = source.readframes(count)
+						if not data:
+							raise ValueError("empty audio loop")
 					if remaining is not None:
 						remaining -= len(data) // (source.getnchannels() * source.getsampwidth())
+					if cancelled_event.is_set():
+						break
 					player.feed(data)
 					if cancelled_event.is_set():
 						player.stop()
@@ -144,6 +170,8 @@ class AudioService:
 			if player is not None:
 				try: player.close()
 				except Exception: pass
+			if acquired:
+				self._playback_lock.release()
 			with self._lock:
 				if generation == self._generation:
 					self._player = None
@@ -155,9 +183,16 @@ class AudioService:
 			return self._player_factory(source.getnchannels(), source.getframerate(), source.getsampwidth() * 8)
 		import config
 		import nvwave
-		return nvwave.WavePlayer(channels=source.getnchannels(), samplesPerSec=source.getframerate(),
+		# NVDA 2026.1 publishes the instance before open() returns, while its
+		# main-thread idle checker may already be running. Supply idle defaults
+		# before __init__ exposes it. Keep NVDA's class and shared timers intact.
+		player = nvwave.WavePlayer.__new__(nvwave.WavePlayer)
+		player._lastActiveTime = None
+		player._isPaused = False
+		nvwave.WavePlayer.__init__(player, channels=source.getnchannels(), samplesPerSec=source.getframerate(),
 			bitsPerSample=source.getsampwidth() * 8, outputDevice=config.conf["audio"]["outputDevice"],
 			wantDucking=False, purpose=nvwave.AudioPurpose.SOUNDS)
+		return player
 
 	def _call(self, callback, *args) -> None:
 		if self._dispatch is not None:

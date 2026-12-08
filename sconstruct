@@ -16,7 +16,7 @@ ROOT = Path.cwd().resolve()
 ADDON_SOURCE = ROOT / "addon"
 BUILD_ROOT = ROOT / "build"
 DIST_ROOT = ROOT / "dist"
-RELEASE_FILES = (ROOT / "COPYING.txt", ROOT / "DATA_SOURCES.md")
+RELEASE_FILES = (ROOT / "COPYING.txt", ROOT / "DATA_SOURCES.md", ROOT / "changelog.md")
 
 
 def _build_package(target, source, env) -> int:

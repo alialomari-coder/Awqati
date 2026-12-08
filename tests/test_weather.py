@@ -312,7 +312,8 @@ class ServiceTests(unittest.TestCase):
         self.provider.fetch = fail
         self.tick = 61
         self.request(force=True); self.finish()
-        self.assertTrue(self.events[-1][2])  # manual failure must be disclosed even within TTL
+        self.assertIsNone(self.events[-1][0])  # Forced failure must not reuse cached data.
+        self.assertEqual('rate', self.events[-1][1])
         self.tick = 1900
         self.request(); self.finish()
         self.assertTrue(self.events[-1][2])

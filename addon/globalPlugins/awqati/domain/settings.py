@@ -11,12 +11,12 @@ from types import MappingProxyType
 from .calendar import CalendarId, DateFormat
 from .clock import AnnouncementStyle, ClockType, HourSystem, TimeRepresentation
 from .models import Location
-from .prayer import AsrMethod, CalculationMethod, HighLatitudeRule
+from .prayer import AsrMethod, CalculationMethod, HighLatitudeRule, validate_angle_override
 from .prayer_timeline import PRAYER_EVENT_NAMES, PrayerEventName
 from .weather import WeatherSettings
 
 
-SETTINGS_SCHEMA_VERSION = 2
+SETTINGS_SCHEMA_VERSION = 3
 DEFAULT_EVENT_PRE_ALERT_MINUTES = 10
 DEFAULT_IQAMA_ALERT_BEFORE_MINUTES = 5
 DEFAULT_CURRENT_PRAYER_DURATION_MINUTES = 20
@@ -102,6 +102,11 @@ class SoundReference:
 
 	value: str
 
+	@property
+	def source(self):
+		from .sound_layout import validate_reference
+		return validate_reference(self.value)
+
 
 @dataclass(slots=True)
 class StoredLocation:
@@ -135,6 +140,7 @@ class IqamaAlertSettings:
 	delay_minutes: int
 	alert_before_minutes: int = DEFAULT_IQAMA_ALERT_BEFORE_MINUTES
 	alert: AlertOutputSettings = field(default_factory=AlertOutputSettings)
+	at_time_alert: AlertOutputSettings = field(default_factory=lambda: AlertOutputSettings(AlertAction.SILENT))
 
 
 @dataclass(slots=True)
@@ -175,6 +181,8 @@ class PrayerSettings:
 	events: dict[PrayerEventName, PrayerEventAlertSettings] = field(default_factory=_default_prayer_events)
 	current_prayer_after_iqama_minutes: int = DEFAULT_CURRENT_PRAYER_DURATION_MINUTES
 	open_daily_prayer_times_window: bool = False
+	fajr_angle_override: float | None = None
+	isha_angle_override: float | None = None
 
 
 @dataclass(slots=True)
@@ -310,15 +318,11 @@ def _validate_sound(value: SoundReference | None, path: str) -> None:
 		return
 	_require_type(value, SoundReference, path)
 	reference = value.value
-	if not isinstance(reference, str) or not reference or "\\" in reference:
-		_fail(f"{path} must be a non-empty canonical relative path", path, "invalidSound")
-	if reference.startswith("/") or re.match(r"^[A-Za-z]:", reference):
-		_fail(f"{path} must not be absolute", path, "invalidSound")
-	parts = reference.split("/")
-	if any(part in ("", ".", "..") or ":" in part for part in parts):
-		_fail(f"{path} must remain inside the Awqati sound root", path, "invalidSound")
-	if len(parts) < 3 or parts[0] != "sounds" or parts[1] not in {"alerts", "clock", "adhkar", "adhan"}:
-		_fail(f"{path} must be under a supported Awqati sound category", path, "invalidSound")
+	from .sound_layout import validate_reference, settings_context
+	try:
+		validate_reference(reference, settings_context(path))
+	except ValueError:
+		_fail(f"{path} is outside the supported sound context", path, "invalidSound")
 
 
 def _validate_output(value: AlertOutputSettings, allowed: set[AlertAction], path: str) -> None:
@@ -390,6 +394,12 @@ def validate_settings(settings: AwqatiSettings) -> None:
 	_require_type(prayer, PrayerSettings, "prayer")
 	_require_bool(prayer.alerts_enabled, "prayer.alertsEnabled")
 	_require_bool(prayer.open_daily_prayer_times_window, "prayer.openDailyPrayerTimesWindow")
+	for field_name, value in (("fajrAngleOverride", prayer.fajr_angle_override),
+			("ishaAngleOverride", prayer.isha_angle_override)):
+		try:
+			validate_angle_override(value)
+		except ValueError:
+			_fail("Prayer angle must be finite and between 0 and 30 degrees", "prayer." + field_name, "invalidChoice")
 	for path, value, kind in (
 		("prayer.calculationMethod", prayer.calculation_method, CalculationMethod),
 		("prayer.asrMethod", prayer.asr_method, AsrMethod),
@@ -421,6 +431,7 @@ def validate_settings(settings: AwqatiSettings) -> None:
 			if event.iqama.delay_minutes > 0 and event.iqama.alert_before_minutes >= event.iqama.delay_minutes:
 				_fail(f"prayer.events.{name.value}.iqama.alertBeforeMinutes must be below the Iqama delay", f"prayer.events.{name.value}.iqama.alertBeforeMinutes", "iqamaBeforeDelay")
 			_validate_output(event.iqama.alert, prayer_actions, f"prayer.events.{name.value}.iqama.alert")
+			_validate_output(event.iqama.at_time_alert, prayer_actions, f"prayer.events.{name.value}.iqama.atTimeAlert")
 		else:
 			if event.iqama is not None or event.post_alert_minutes is None or event.post_alert is None:
 				_fail(f"prayer.events.{name.value} must use a post alert and no Iqama", f"prayer.events.{name.value}", "invalidShape")

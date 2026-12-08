@@ -95,6 +95,7 @@ class CommandContent:
 		config = settings.prayer
 		return PrayerCalculationRequest(day, location.latitude, location.longitude, location.timezone_id,
 			config.calculation_method, config.asr_method, config.high_latitude_rule,
+			fajr_angle_override=config.fajr_angle_override, isha_angle_override=config.isha_angle_override,
 			country_code=settings.location.country_code, corrections=PrayerCorrections(**{
 				name.value: config.corrections_minutes[PrayerEventName(name.value)] for name in PrayerName}))
 

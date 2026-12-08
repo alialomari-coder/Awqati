@@ -39,5 +39,5 @@ class Countdown:
             raise ValueError("invalid countdown repeats")
         if any(type(x) is not bool for x in (self.saved, self.repeat, self.obey_quiet_hours, self.ticking)):
             raise ValueError("invalid countdown switch")
-        if self.sound_ref is not None and (not isinstance(self.sound_ref, str) or not self.sound_ref.startswith("sounds/timers/") or any(p in ("", ".", "..") or ":" in p or "\\" in p for p in self.sound_ref.split("/"))):
-            raise ValueError("invalid countdown sound")
+        from .sound_layout import validate_reference
+        validate_reference(self.sound_ref, "time.countdown")

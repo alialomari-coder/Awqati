@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta, tzinfo
 from enum import Enum
 import math
@@ -14,6 +14,29 @@ SUNRISE_SUNSET_ANGLE = 0.833
 NEAREST_LATITUDE = 48.5
 MIN_USER_CORRECTION_MINUTES = -30
 MAX_USER_CORRECTION_MINUTES = 30
+
+# Native choices cover every bundled angle (12..20), with room for adjustment.
+PRAYER_ANGLE_CHOICES = tuple(value / 2 for value in range(20, 45))
+
+
+def validate_angle_override(value: float | None) -> None:
+	if value is None:
+		return
+	if isinstance(value, bool) or not isinstance(value, (int, float)):
+		raise ValueError("angle override must be numeric or None")
+	if not math.isfinite(value) or not 0 < value < 30:
+		raise ValueError("angle override must be finite and strictly between 0 and 30 degrees")
+
+
+def effective_method_definition(definition, request):
+	"""Return a per-request definition; never mutate the shared method repository."""
+	changes = {}
+	if request.fajr_angle_override is not None:
+		changes['fajr_angle'] = request.fajr_angle_override
+	if request.isha_angle_override is not None:
+		changes.update(isha_angle=request.isha_angle_override,
+			isha_interval_minutes=None, isha_ramadan_interval_minutes=None)
+	return replace(definition, **changes) if changes else definition
 
 
 class CalculationMethod(Enum):
@@ -131,6 +154,8 @@ class PrayerCalculationRequest:
 	country_code: str | None = None
 	corrections: PrayerCorrections = field(default_factory=PrayerCorrections)
 	is_ramadan: bool | None = None
+	fajr_angle_override: float | None = None
+	isha_angle_override: float | None = None
 
 	def __post_init__(self) -> None:
 		if not isinstance(self.local_date, date) or isinstance(self.local_date, datetime):
@@ -148,6 +173,8 @@ class PrayerCalculationRequest:
 			if len(code) != 2 or not code.isascii() or not code.isalpha():
 				raise ValueError("country_code must be a two-letter ISO code")
 			object.__setattr__(self, "country_code", code)
+		validate_angle_override(self.fajr_angle_override)
+		validate_angle_override(self.isha_angle_override)
 		if self.is_ramadan is not None and not isinstance(self.is_ramadan, bool):
 			raise TypeError("is_ramadan must be true, false, or omitted")
 
@@ -228,6 +255,9 @@ class PrayerCalculator:
 			timezone: tzinfo, *, effective_method: CalculationMethod) -> PrayerTimes:
 		if definition.code is not effective_method:
 			raise ValueError("method definition does not match the effective method")
+		# Keep the original path and original object when neither override is set.
+		if request.fajr_angle_override is not None or request.isha_angle_override is not None:
+			definition = effective_method_definition(definition, request)
 		fallback_latitude: float | None = None
 		raw = self._calculate_hours(request.local_date, request.latitude, request.longitude,
 			request.asr_method, definition)
@@ -383,7 +413,10 @@ class PrayerCalculator:
 
 	@staticmethod
 	def _round_minute(value: datetime) -> datetime:
-		return (value + timedelta(seconds=30)).replace(second=0, microsecond=0)
+		# Round the absolute instant. Local datetime arithmetic can discard fold=1
+		# at the autumn clock change or create a nonexistent spring clock time.
+		rounded = (value.astimezone(_UTC) + timedelta(seconds=30)).replace(second=0, microsecond=0)
+		return rounded.astimezone(value.tzinfo)
 
 
 class _Utc(tzinfo):

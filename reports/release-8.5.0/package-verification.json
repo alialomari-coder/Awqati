@@ -1,0 +1,25 @@
+{
+  "path": "C:\\Users\\alial\\Awqati\\dist\\awqati-8.5.0.nvda-addon",
+  "bytes": 62791071,
+  "sha256": "e3ae77f595f77f52abb1fecee0ca39109c8a4c4b02327faa932e0a7dd9fae07a",
+  "entries": 1774,
+  "sourceMatches": true,
+  "zipCRC": true,
+  "changedFrom8214": [
+    "doc/ar/readme.html",
+    "doc/ar/readme.md",
+    "doc/en/readme.html",
+    "doc/en/readme.md",
+    "locale/ar/LC_MESSAGES/calendar_converter.mo",
+    "locale/ar/LC_MESSAGES/nvda.mo",
+    "locale/ar/LC_MESSAGES/nvda.po",
+    "locale/ar/manifest.ini",
+    "manifest.ini"
+  ],
+  "runtimeUnchanged": true,
+  "previousPackageSHA256": "6ba7dd2ff1cbc2a23af4fbec7dba5e7f0efd659b480bcf134379c55e5d7c65db",
+  "pythonModulesCompiled": 152,
+  "addedEntries": [
+    "changelog.md"
+  ]
+}

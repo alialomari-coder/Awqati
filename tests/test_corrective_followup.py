@@ -168,16 +168,28 @@ class InputGestureDescriptionTests(unittest.TestCase):
 	def test_all_twenty_one_visible_commands_have_direct_english_and_arabic_descriptions(self) -> None:
 		descriptions = self.descriptions()
 		legacy = {name: value for name, value in descriptions.items() if not name.startswith(("script_stopwatch", "script_countdown", "script_worldClock"))}
-		self.assertEqual(28, len(legacy))
-		self.assertEqual(50, len(descriptions))
-		self.assertEqual(50, len({english for english, _arabic in descriptions.values()}))
+		self.assertEqual(34, len(legacy))
+		self.assertEqual(56, len(descriptions))
+		self.assertEqual(56, len({english for english, _arabic in descriptions.values()}))
 		self.assertIn("script_worldClock", descriptions)
+		unpunctuated = {
+			"script_stopCurrentAudio": ("Stop current audio", "إيقاف الصوت الجاري"),
+			"script_openDateConverter": ("Open date converter", "فتح محوّل التاريخ"),
+			"script_weatherReport": ("Open weather information in a text window", "فتح معلومات الطقس في نافذة نصية"),
+			"script_weatherRefresh": ("Refresh weather information now", "تحديث معلومات الطقس الآن"),
+		}
 		for method, (english, arabic) in descriptions.items():
 			with self.subTest(method=method):
-				self.assertEqual(english, "Open date converter") if method == "script_openDateConverter" else self.assertTrue(english.endswith("."))
-				self.assertEqual(arabic, "فتح محوّل التاريخ") if method == "script_openDateConverter" else self.assertTrue(arabic.endswith("."))
+				if method in unpunctuated:
+					self.assertEqual((english, arabic), unpunctuated[method])
+				else:
+					self.assertTrue(english.endswith("."))
+					self.assertTrue(arabic.endswith("."))
 				self.assertNotEqual(english, arabic)
-				self.assertNotIn("في أوقاتي", arabic)
+				if method == "script_weatherSettings":
+					self.assertEqual(arabic, "فتح إعدادات الطقس في أوقاتي.")
+				else:
+					self.assertNotIn("في أوقاتي", arabic)
 				self.assertNotIn("غير معين", arabic)
 
 	def test_owner_approved_arabic_descriptions_are_exact(self) -> None:

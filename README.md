@@ -2,7 +2,11 @@
 
 Awqati is an NVDA add-on for prayer times, timekeeping, calendars, astronomy, and weather. It brings daily information and time management tools together in interfaces designed for keyboard and screen-reader use.
 
-**Stable release: 8.2.1.** [Release notes](https://github.com/alialomari-coder/Awqati/releases/tag/v8.2.1) · [Download Awqati 8.2.1](https://github.com/alialomari-coder/Awqati/releases/download/v8.2.1/awqati-8.2.1.nvda-addon) · [Latest release](https://github.com/alialomari-coder/Awqati/releases/latest)
+**Published stable release: 8.5.0.** [Release page and downloads](https://github.com/alialomari-coder/Awqati/releases/tag/v8.5.0) · [Latest release](https://github.com/alialomari-coder/Awqati/releases/latest).
+
+## Release 8.5.0
+
+Published with the owner's approval on 9 December 2026, without rebuilding the approved package. See [release notes](docs/release/8.5.0.md), `reports/release-8.5.0/DELIVERY-AR.txt` for the preparation checks and their limits, and [manual store submission instructions](docs/release/8.5.0-store-submission.md). The owner submits the store update separately.
 
 ## Features
 
@@ -27,19 +31,19 @@ Core prayer-time, clock, calendar, Qibla, and astronomy functions work offline. 
 
 ## Download, install, and upgrade
 
-1. Download [awqati-8.2.1.nvda-addon](https://github.com/alialomari-coder/Awqati/releases/download/v8.2.1/awqati-8.2.1.nvda-addon) from the official release.
+1. Download the `.nvda-addon` package from the [official 8.5.0 release page](https://github.com/alialomari-coder/Awqati/releases/tag/v8.5.0).
 2. With NVDA running, open the downloaded file and follow NVDA's installation prompts. Alternatively, use the Add-on Store's **Install from external source** action and select the file.
 3. Restart NVDA when requested. On first use, choose a location when prompted, or configure it later in Awqati settings.
 
 To upgrade, install this package over the existing Awqati add-on and restart NVDA. Existing settings are retained by the add-on's migration support. Use Awqati's actions in the installed add-ons list to disable or remove it.
 
-The approved package has SHA-256:
+The approved 8.5.0 package has SHA-256:
 
 ```text
-ad925257005d160315bf30069fd5f51da44b103d36b5ef86f430838075db2851
+e3ae77f595f77f52abb1fecee0ca39109c8a4c4b02327faa932e0a7dd9fae07a
 ```
 
-To check a downloaded file in PowerShell, run `Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\path\to\awqati-8.2.1.nvda-addon'`, replacing the example path with the actual file path.
+To check a downloaded file in PowerShell, run `Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\path\to\awqati-8.5.0.nvda-addon'`, replacing the example path with the actual file path.
 
 ## User guides
 
@@ -52,7 +56,7 @@ The same guides are included in the add-on and available through NVDA's add-on h
 
 Awqati currently supports **Arabic and English**. We welcome volunteers who would like to help bring Awqati to other languages.
 
-Read [TRANSLATING.md](TRANSLATING.md) to find the translation files, extraction instructions, and how to coordinate and submit contributions through GitHub. Complete support for a new language also requires coordinated build and runtime changes; translated catalogs alone are not sufficient in 8.2.1. Community translation-platform integration remains a future step.
+Read [TRANSLATING.md](TRANSLATING.md) to find the translation files, extraction instructions, and how to coordinate and submit contributions through GitHub. Complete support for a new language also requires coordinated build and runtime changes; translated catalogs alone are not sufficient. Community translation-platform integration remains a future step.
 
 ## Support and contributions
 

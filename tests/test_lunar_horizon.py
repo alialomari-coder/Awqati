@@ -37,6 +37,20 @@ class LunarHorizonTests(unittest.TestCase):
         values = json.loads((ROOT/'docs/lunar_horizon_task21/preservation.json').read_text())
         from daily_synopsis_baseline import APPROVED_SYNOPSIS_SHA256
         values.update({path:sha for path,sha in APPROVED_SYNOPSIS_SHA256.items() if path in values})
+        # Approved clock-tool extraction in .6 supersedes the old UI hash.
+        values["addon/globalPlugins/awqati/nvda_adapter/settings_panel.py"] = 'f90d69e348571dc436e91386e287db9f90d07a9732e266c21b09bf1e4d6516db'
+        from weather_history import APPROVED_SETTINGS_SHA256
+        values.update({path: sha for path, sha in APPROVED_SETTINGS_SHA256.items() if path in values})
+        # Task 1 moves General into the existing section system; engines stay pinned.
+        from settings_reorganization_baseline import SETTINGS_UI_SHA256
+        values.update({path: sha for path, sha in SETTINGS_UI_SHA256.items() if path in values})
+        from prayer_angles_history import PRAYER_ANGLES_SHA256
+        values.update({path: sha for path, sha in PRAYER_ANGLES_SHA256.items() if path in values})
+        # Reviewed later Iqamah, sound/schema and DST changes only; lunar pins stay fixed.
+        from reviewed_release import REVIEWED_MOON_DEPENDENCIES, approved_bytes
+        for relative in REVIEWED_MOON_DEPENDENCIES:
+            if relative in values:
+                values[relative] = hashlib.sha256(approved_bytes(relative)).hexdigest()
         for path, expected in values.items():
             with self.subTest(path=path):
                 self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(), expected)

@@ -29,6 +29,8 @@ class TimerShortcutTests(unittest.TestCase):
         self.control,self.messages,self.ns=self.model.control()
         self.service=self.model.service;self.identity=self.model.identity
         self.driver,self.queue=plugin_driver();self.driver._countdowns=self.control
+        from awqati.infrastructure.audio_files import SoundFileService
+        self.control.runtime.audio = NS(files=SoundFileService(ROOT, ROOT/"addon/globalPlugins/awqati"))
 
     def press(self, name, count=0):
         with patch.object(compat,'script_repeat_count',return_value=count):

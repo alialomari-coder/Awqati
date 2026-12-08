@@ -286,8 +286,8 @@ class FocusAndAccessibilityContractTests(unittest.TestCase):
 			SettingsSection.CLOCK, clock_type=ClockType.GHURUBI)
 		self.assert_target("calendar.formats.PERSIAN_SOLAR_HIJRI", "calendar.format",
 			SettingsSection.DATE, calendar_id=CalendarId.PERSIAN_SOLAR_HIJRI)
-		self.assert_target("general.quietHours.end.minute", "quietEnd")
-		self.assert_target("location.location.timezoneId", "location")
+		self.assert_target("general.quietHours.end.minute", "quietEnd", SettingsSection.GENERAL)
+		self.assert_target("location.location.timezoneId", "location", SettingsSection.GENERAL)
 
 	def test_arabic_is_rtl_and_english_is_ltr(self) -> None:
 		for language in ("ar", "ar_SA", "ar-SA"):

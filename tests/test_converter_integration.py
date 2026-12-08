@@ -93,7 +93,11 @@ class ContextTests(unittest.TestCase):
 		for domain in ('nvda', 'calendar_converter'):
 			with (folder / (domain + '.po')).open('rb') as stream:
 				catalog = read_po(stream, locale='ar')
-			with (folder / (domain + '.mo')).open('rb') as stream:
+			import io, zipfile, buildVars
+			from artifact_under_test import package_path
+			with zipfile.ZipFile(package_path(ROOT, buildVars.addon_info['addon_version'])) as archive:
+				compiled = archive.read('locale/ar/LC_MESSAGES/' + domain + '.mo')
+			with io.BytesIO(compiled) as stream:
 				translate = gettext.GNUTranslations(stream).gettext
 			for message in catalog:
 				if message.id and isinstance(message.id, str) and message.string:
